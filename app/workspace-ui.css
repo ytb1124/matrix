@@ -1,0 +1,200 @@
+/* Registration and administration share the venue marketplace's neutral surfaces and controls. */
+.workspace-page{--ws-ink:#171717;--ws-muted:#65625d;--ws-line:#deddd9;--ws-soft:#f7f6f3;--ws-chrome:140px;background:#fff;color:var(--ws-ink)}
+.workspace-subnav .market-filter-controls{min-height:38px}
+.workspace-breadcrumb-arrow{width:13px;height:13px;color:#96928b}
+.workspace-subnav a{font-weight:550}
+.workspace-current{border-color:#171717;background:#171717;color:#fff;font-weight:650}
+.workspace-page :is(button,a,input,select,textarea):focus-visible{outline:2px solid #171717;outline-offset:3px}
+.workspace-page button:disabled{cursor:not-allowed;opacity:.45}
+.workspace-page .workspace-eyebrow,.workspace-page .ep-header>p{color:#8a867f;font-size:10px;font-weight:650;letter-spacing:.08em}
+.workspace-page .ep-shell{max-width:1080px;min-height:calc(100vh - 300px);padding:32px 32px 64px;color:#171717}
+.workspace-page .ep-top{align-items:center;color:#65625d;font-size:12px;font-weight:500}
+.workspace-page .ep-top button{min-height:34px;border:1px solid #c9c7c2;border-radius:18px;padding:0 13px;color:#34322e;font-weight:550}
+.workspace-page .ep-header{margin:30px 0 28px}
+.workspace-page .ep-header h1{margin:5px 0 10px;font-size:32px;font-weight:760;letter-spacing:-.055em}
+.workspace-page .ep-header>span{color:#77736d;font-size:12px}
+.workspace-page .ep-field,.workspace-page .ep-tags-editor>label{gap:8px;color:#65625d;font-size:12px;font-weight:550}
+.workspace-page .ep-field :is(input,select,textarea),.workspace-page .ep-tags-editor input,.workspace-page .admin-field :is(input,select,textarea),.workspace-page .ep-review textarea,.workspace-page .correction-admin-card textarea{width:100%;min-width:0;min-height:42px;border:1px solid #c9c7c2;border-radius:4px;background:#fff;padding:10px 12px;color:#171717;font-size:13px;font-weight:400;line-height:1.5}
+.workspace-page input::placeholder,.workspace-page textarea::placeholder{color:#96928b}
+.workspace-page .ep-field textarea{min-height:120px}
+.workspace-page .ep-unified-fields{gap:0;margin-top:8px}
+.workspace-page .ep-unified-fields>section{gap:20px;border:0;border-top:1px solid var(--ws-line);background:#fff;padding:26px 0 30px}
+.workspace-page .ep-unified-fields>section h2,.workspace-page .ep-unified-photo h2{font-size:16px;font-weight:700;letter-spacing:-.02em}
+.workspace-page .ep-field-grid{gap:20px 24px}
+.workspace-page .ep-unified-photo{gap:20px;flex-wrap:wrap;margin:24px 0 0;border:0;border-top:1px solid var(--ws-line);background:#fff;padding:24px 0}
+.workspace-page .ep-unified-photo img{width:72px;height:72px;border:1px solid var(--ws-line);border-radius:4px}
+.workspace-page .ep-unified-photo input[type=file]{margin-top:8px;color:#77736d;font-size:11px}
+.workspace-page .ep-unified-photo button{border-bottom:1px solid #77736d;color:#65625d;font-size:12px;font-weight:500}
+.workspace-page .ep-chips{gap:6px;margin-top:10px}
+.workspace-page .ep-chips button,.workspace-page .ep-chips span{border:1px solid #c9c7c2;border-radius:16px;background:#f7f6f3;padding:6px 10px;color:#34322e;font-size:11px;font-weight:500}
+.workspace-page .ep-tags-editor .ep-chips{margin:10px 0 0}
+.workspace-page .ep-suggestions{gap:6px}
+.workspace-page .ep-suggestions button{border-color:#deddd9;border-radius:4px;background:#fff;color:#34322e;font-weight:450}
+.workspace-page .ep-row{gap:16px;border-color:#e3e3e0;border-radius:4px;background:#fafaf8;padding:28px 16px 16px}
+.workspace-page .ep-remove{top:7px;right:12px;color:#a42b22;font-weight:500}
+.workspace-page .ep-add{min-height:36px;border:1px solid #c9c7c2;border-radius:18px;background:#fff;padding:7px 14px;color:#34322e;font-weight:550}
+.workspace-page .ep-add:hover{border-color:#171717;background:#f7f6f3}
+.workspace-page .ep-submit{position:sticky;bottom:0;z-index:4;gap:20px;margin-top:8px;border-top:1px solid var(--ws-line);background:#fff;padding:18px 0}
+.workspace-page .ep-submit p,.workspace-page .ep-edit-help{color:#77736d;font-size:12px;line-height:1.7}
+.workspace-page .ep-submit>div{flex:none;gap:8px}
+.workspace-page .ep-submit button,.workspace-page .ep-start button,.workspace-page .ep-auth button{min-height:42px;border:1px solid #171717;border-radius:22px;background:#171717;padding:0 20px;color:#fff;font-size:12px;font-weight:650}
+.workspace-page .ep-submit button.ep-secondary{border-color:#c9c7c2;background:#fff;color:#34322e}
+.workspace-page .ep-status{flex-wrap:wrap;border:1px solid var(--ws-line);border-radius:4px;background:#fafaf8;padding:13px 15px;font-size:12px}
+.workspace-page .ep-status.approved{border-color:#a9d4bc;background:#f5fcf7}
+.workspace-page .ep-status.pending{border-color:#d9ccad;background:#fbfaf5}
+.workspace-page .ep-status.rejected{border-color:#e0b8b2;background:#fff7f5}
+.workspace-page .ep-status span{color:#65625d;line-height:1.6}
+.workspace-page .ep-status a{color:#34322e;text-decoration:underline;text-underline-offset:3px}
+.workspace-page .ep-message,.workspace-page .admin-message{border:1px solid var(--ws-line);border-radius:4px;background:var(--ws-soft);padding:12px 15px;color:#34322e;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+.workspace-page .ep-message[role=alert]{border-color:#e0b8b2;color:#a42b22}
+.workspace-page .ep-start{border:1px solid var(--ws-line);border-radius:4px;background:#fff;padding:28px}
+.workspace-page .ep-start h2{font-size:20px;font-weight:650}
+.workspace-page .ep-start p{color:#77736d;font-size:13px;line-height:1.8}
+
+/* Email authentication entry. */
+.workspace-page .ep-auth-shell{width:100%;max-width:580px;min-height:calc(100vh - 300px);padding:58px 32px 64px}
+.workspace-page .ep-auth-header h1{margin:9px 0 14px;font-size:30px;font-weight:760;letter-spacing:-.05em}
+.workspace-page .ep-auth-header>p:last-child{color:#77736d;font-size:13px;line-height:1.8;word-break:keep-all}
+.workspace-page .ep-auth-steps{display:flex;justify-content:space-between;gap:10px;margin:28px 0 30px;border-top:1px solid var(--ws-line);border-bottom:1px solid var(--ws-line);padding:17px 0;list-style:none}
+.workspace-page .ep-auth-steps li{display:flex;align-items:center;gap:6px;color:#96928b;font-size:11px;white-space:nowrap}
+.workspace-page .ep-auth-steps li span{font-size:10px}
+.workspace-page .ep-auth-steps [aria-current=step]{color:#171717;font-weight:650}
+.workspace-page .ep-auth{display:grid;max-width:none;gap:16px;margin:0}
+.workspace-page .ep-auth button{width:100%;margin:0}
+.workspace-page .ep-auth-help{margin-top:20px;color:#8a867f;font-size:11px;line-height:1.9}
+
+/* Admin workspace. */
+.workspace-admin,.workspace-admin .admin-shell,.workspace-admin .engineer-admin{background:#fff}
+.workspace-admin .admin-shell{max-width:1680px;height:calc(100dvh - var(--ws-chrome));min-height:500px;margin:auto;grid-template-columns:260px minmax(0,1fr)}
+.workspace-admin .admin-sidebar{max-height:none;border-right-color:var(--ws-line);background:#fff}
+.workspace-admin .admin-sidebar-head{gap:12px;border-bottom-color:var(--ws-line);padding:24px 20px 20px}
+.workspace-admin .admin-sidebar-head span{margin-bottom:5px;color:#8a867f;font-size:9px;font-weight:650;letter-spacing:.08em}
+.workspace-admin .admin-sidebar-head strong{font-size:18px;font-weight:700;letter-spacing:-.03em}
+.workspace-admin .admin-sidebar-head button,.workspace-admin .engineer-admin-head button{min-height:34px;border:1px solid #c9c7c2;border-radius:18px;padding:6px 11px;color:#34322e;font-size:11px;font-weight:550}
+.workspace-admin .admin-panel-switch{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;border-bottom-color:var(--ws-line);padding:14px 16px}
+.workspace-admin .admin-panel-switch button{min-height:34px;border-color:#c9c7c2;border-radius:18px;background:#fff;padding:6px 8px;color:#65625d;font-size:11px;font-weight:550}
+.workspace-admin .admin-panel-switch button.active{border-color:#171717;background:#171717;color:#fff}
+.workspace-admin .admin-venue-list{flex:1;padding:10px 12px}
+.workspace-admin .admin-venue-list button{margin:2px 0;border:1px solid transparent;border-radius:4px;padding:11px 12px}
+.workspace-admin .admin-venue-list button:hover,.workspace-admin .admin-venue-list button.selected{border-color:#deddd9;background:#f7f6f3}
+.workspace-admin .admin-venue-list strong{color:#34322e;font-size:12px;font-weight:600}
+.workspace-admin .admin-venue-list span{color:#8a867f;font-size:11px}
+.workspace-admin .admin-logout{min-height:48px;flex:none;gap:8px;border-color:var(--ws-line);padding:12px 22px;color:#65625d;font-weight:500}
+.workspace-admin .admin-editor,.workspace-admin .engineer-admin-editor,.workspace-admin .ep-review{min-width:0;height:calc(100dvh - var(--ws-chrome));padding:30px 32px 64px;background:#fff}
+.workspace-admin .admin-editor>header,.workspace-admin .engineer-admin-editor>header{position:sticky;top:-30px;z-index:5;gap:20px;margin-bottom:18px;border-bottom:1px solid var(--ws-line);background:#fff;padding:0 0 23px}
+.workspace-admin .admin-editor header p,.workspace-admin .engineer-admin-editor header p,.workspace-admin .ep-review>header p{color:#8a867f;font-size:10px;font-weight:650;letter-spacing:.08em}
+.workspace-admin .admin-editor header h1,.workspace-admin .engineer-admin-editor header h1,.workspace-admin .ep-review>header h1{margin-top:5px;font-size:28px;font-weight:760;letter-spacing:-.045em}
+.workspace-admin .admin-editor header button,.workspace-admin .engineer-admin-editor header button{height:38px;border:1px solid #c9c7c2;border-radius:20px;background:#fff;padding:0 14px;color:#34322e;font-size:12px;font-weight:600}
+.workspace-admin .admin-editor header button.save,.workspace-admin .engineer-admin-editor header button.save{border-color:#171717;background:#171717;color:#fff}
+.workspace-admin .admin-editor header button.danger{color:#a42b22}
+.workspace-admin .admin-section{margin-bottom:4px;border:0;border-top:1px solid var(--ws-line);background:#fff}
+.workspace-admin .admin-section>h2{border:0;padding:24px 0 18px;color:#171717;font-size:16px;font-weight:700}
+.workspace-admin .admin-form-grid{gap:20px 24px;padding:0 0 28px}
+.workspace-admin .admin-field{min-width:0;gap:8px}
+.workspace-admin .admin-field>span{color:#65625d;font-size:12px;font-weight:550}
+.workspace-admin .admin-field textarea{min-height:90px;height:auto}
+.workspace-admin .admin-editor-hint,.workspace-admin .admin-geocode-status,.workspace-admin .admin-updated{color:#77736d;font-size:11px;line-height:1.7}
+.workspace-admin .admin-login,.workspace-admin .admin-setup{width:min(440px,calc(100% - 40px));margin:64px auto;border:1px solid var(--ws-line);border-radius:4px;background:#fff;padding:32px}
+.workspace-admin .admin-login{gap:20px}
+.workspace-admin .admin-login>p{color:#8a867f;font-size:10px;font-weight:600;letter-spacing:.08em}
+.workspace-admin .admin-login h1,.workspace-admin .admin-setup h1{margin:0 0 4px;font-size:28px;font-weight:760;letter-spacing:-.045em}
+.workspace-admin .admin-login label{gap:8px;color:#65625d;font-size:12px;font-weight:550}
+.workspace-admin .admin-login input{height:44px;border:1px solid #c9c7c2;border-radius:4px;padding:0 12px;color:#171717;font-size:13px}
+.workspace-admin .admin-login button,.workspace-admin .admin-setup button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;margin-top:4px;border-radius:22px;background:#171717;color:#fff;font-size:12px;font-weight:650}
+.workspace-admin .admin-login>a{color:#77736d;font-size:11px;text-underline-offset:3px}
+.workspace-admin .admin-login>span{color:#a42b22;font-size:12px;line-height:1.6}
+.workspace-admin .engineer-admin-editor>.ep-unified-fields{padding:0}
+.workspace-admin .engineer-admin-sidebar{border-right:0;background:#fff}
+.workspace-admin .engineer-admin-head{border-bottom:1px solid var(--ws-line);padding:16px}
+.workspace-admin .engineer-admin-head h2{font-size:14px;font-weight:650}
+.workspace-admin .engineer-admin-sidebar>button{margin:2px 12px;border:1px solid transparent;border-radius:4px;padding:10px 12px;width:calc(100% - 24px)}
+.workspace-admin .engineer-admin-sidebar>button:hover,.workspace-admin .engineer-admin-sidebar>button.selected{border-color:#deddd9;background:#f7f6f3}
+.workspace-admin .engineer-admin-sidebar>button strong{font-size:12px;font-weight:600}
+.workspace-admin .image-upload,.workspace-admin .image-delete-button{min-height:38px;border-color:#c9c7c2;border-radius:20px;background:#fff;font-size:12px;font-weight:550}
+.workspace-admin .profile-image-manager{grid-template-columns:120px minmax(0,1fr);gap:20px}
+.workspace-admin .profile-image-manager>img,.workspace-admin .profile-image-manager>.admin-no-image{width:120px;height:120px;border:1px solid var(--ws-line);border-radius:4px;background:var(--ws-soft)}
+.workspace-admin .admin-venue-checkboxes{gap:12px;padding:0 0 24px}
+.workspace-admin .admin-venue-checkboxes label{color:#65625d;font-size:12px}
+.workspace-admin input[type=checkbox]{accent-color:#171717}
+.workspace-admin .ep-review{overflow-y:auto}
+.workspace-admin .ep-review>header>span,.workspace-admin .ep-update-review>header p{color:#77736d;font-size:12px;line-height:1.7}
+.workspace-admin .ep-review-grid{gap:20px;grid-template-columns:230px minmax(0,1fr)}
+.workspace-admin .ep-review-list,.workspace-admin .ep-review-detail{border-color:var(--ws-line);border-radius:4px;background:#fff}
+.workspace-admin .ep-review-list button{border-color:#e3e3e0;padding:14px}
+.workspace-admin .ep-review-list button.selected,.workspace-admin .ep-review-list button:hover{background:var(--ws-soft)}
+.workspace-admin .ep-review-list span,.workspace-admin .ep-review-list small,.workspace-admin .ep-review-detail section p{color:#77736d;font-size:12px;line-height:1.7}
+.workspace-admin .ep-review-heading span,.workspace-admin .ep-review-detail section p strong{color:#34322e}
+.workspace-admin .ep-review-detail h3{color:#34322e;font-weight:650}
+.workspace-admin .ep-review-detail section{border-color:#e3e3e0;padding:16px 0}
+.workspace-admin .ep-review-actions>button{min-height:36px;border:1px solid #c9c7c2;border-radius:18px;background:#fff;padding:7px 16px;color:#34322e;font-weight:600}
+.workspace-admin .ep-review-actions>button:first-child{border-color:#171717;background:#171717;color:#fff}
+.workspace-admin .ep-update-review{border-color:var(--ws-line)}
+.workspace-admin .correction-admin-card{border-color:var(--ws-line);border-radius:4px;background:#fff;padding:22px}
+.workspace-admin .correction-admin-head span,.workspace-admin .correction-admin-card a{color:#34322e}
+.workspace-admin .correction-admin-card dl>div{border-color:#e3e3e0}
+.workspace-admin .correction-admin-actions button{min-height:36px;border-color:#c9c7c2;border-radius:18px;background:#fff;padding:7px 14px;color:#34322e;font-size:12px}
+.workspace-admin .correction-admin-actions button:nth-child(2){border-color:#171717;background:#171717;color:#fff}
+@media(max-width:1100px){.workspace-admin .admin-shell{grid-template-columns:220px minmax(0,1fr)}.workspace-admin .admin-editor,.workspace-admin .engineer-admin-editor,.workspace-admin .ep-review{padding-right:24px;padding-left:24px}.workspace-admin .ep-review-grid{grid-template-columns:1fr}.workspace-admin .ep-review-list{max-height:240px;overflow-y:auto}}
+@media(max-width:767px){
+ .workspace-page{--ws-chrome:172px;padding-top:172px}
+ .workspace-page .workspace-subnav .market-filter-scroll{padding-top:9px;padding-bottom:9px}
+ .workspace-page .workspace-subnav .market-filter-controls{min-height:36px}
+ .workspace-page .workspace-subnav .market-filter-more{font-size:11px}
+ .workspace-page .ep-shell{padding:26px 20px 40px}
+ .workspace-page .ep-header{margin:24px 0}
+ .workspace-page .ep-header h1{font-size:27px}
+ .workspace-page .ep-auth-shell{max-width:520px;padding:38px 22px 50px}
+ .workspace-page .ep-auth-header h1{font-size:27px}
+ .workspace-page .ep-field-grid,.workspace-page .ep-row{grid-template-columns:1fr}
+ .workspace-page .ep-field-grid{gap:16px}
+ .workspace-page .ep-unified-fields>section{padding:24px 0}
+ .workspace-page .ep-submit{align-items:stretch;flex-direction:column;gap:12px;padding:14px 0}
+ .workspace-page .ep-submit>div{display:grid;width:100%;grid-template-columns:1fr 1fr}
+ .workspace-page .ep-submit button{padding:0 12px;font-size:11px}
+ .workspace-page .ep-auth-steps{gap:6px}
+ .workspace-page .ep-auth-steps li{gap:4px;font-size:10px}
+ .workspace-admin .admin-shell{height:auto;min-height:0;grid-template-columns:1fr}
+ .workspace-admin .admin-sidebar{border-right:0;border-bottom:1px solid var(--ws-line)}
+ .workspace-admin .admin-sidebar-head{padding:16px 20px}
+ .workspace-admin .admin-panel-switch{display:flex;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
+ .workspace-admin .admin-panel-switch button{min-width:max-content;padding:6px 13px}
+ .workspace-admin .admin-venue-list{max-height:160px;flex:auto;padding:6px 12px}
+ .workspace-admin .admin-venue-list button{display:inline-flex;width:calc(50% - 4px);margin:2px;padding:9px;vertical-align:top}
+ .workspace-admin .admin-logout{min-height:40px;padding:9px 20px;font-size:11px}
+ .workspace-admin .admin-editor,.workspace-admin .engineer-admin-editor,.workspace-admin .ep-review{height:auto;padding:24px 20px 48px;overflow:visible}
+ .workspace-admin .admin-editor>header,.workspace-admin .engineer-admin-editor>header{position:static;align-items:center;gap:12px;padding-bottom:20px}
+ .workspace-admin .admin-editor header h1,.workspace-admin .engineer-admin-editor header h1{font-size:24px}
+ .workspace-admin .admin-editor header>div:last-child,.workspace-admin .engineer-admin-editor header>div:last-child{flex-direction:row}
+ .workspace-admin .admin-editor header button,.workspace-admin .engineer-admin-editor header button{height:34px;gap:4px;padding:0 10px;font-size:11px}
+ .workspace-admin .admin-form-grid{grid-template-columns:1fr;gap:16px;padding-bottom:24px}
+ .workspace-admin .admin-login,.workspace-admin .admin-setup{margin:32px auto;padding:26px 24px}
+ .workspace-admin .admin-engineer-list-slot{max-height:220px}
+ .workspace-admin .ep-review-grid{gap:14px;grid-template-columns:1fr}
+ .workspace-admin .ep-review-list{max-height:220px}
+ .workspace-admin .profile-image-manager{grid-template-columns:90px minmax(0,1fr);gap:14px}
+ .workspace-admin .profile-image-manager>img,.workspace-admin .profile-image-manager>.admin-no-image{width:90px;height:90px}
+ .workspace-admin .admin-venue-checkboxes{grid-template-columns:1fr}
+ .workspace-admin .correction-admin-card{padding:16px}
+ .workspace-admin .correction-admin-card dl>div{grid-template-columns:1fr;gap:5px}
+}
+@media(prefers-reduced-motion:reduce){.workspace-page *{scroll-behavior:auto}}
+
+.workspace-admin .admin-editor>.admin-section:first-of-type,.workspace-admin .engineer-admin-editor>.admin-section:first-of-type{border-top:0}
+
+/* Anchor the desktop workspace to the viewport. Safari must not scroll the
+   document behind the independently scrolling admin panels. */
+@media(min-width:768px){
+ html:has(.workspace-admin),body:has(.workspace-admin){height:100%;overflow:hidden;overscroll-behavior:none}
+ body:has(.workspace-admin){background:#fff}
+}
+.workspace-admin{--ws-chrome:78px;position:fixed;inset:0;display:flex;flex-direction:column;height:auto;min-height:0;overflow:hidden;overscroll-behavior:none;padding-top:0}
+.workspace-admin>.market-header{flex:none}
+.workspace-admin .admin-shell{flex:1;min-height:0;height:auto;width:100%;overflow:hidden}
+.workspace-admin .admin-sidebar{overflow-y:auto}
+.workspace-admin .admin-shell>:not(.admin-sidebar){min-height:0;height:100%;overflow:auto;overscroll-behavior:contain}
+@media(max-width:767px){
+ .workspace-admin{--ws-chrome:124px;position:relative;inset:auto;height:auto;min-height:100dvh;overflow:visible;overscroll-behavior:auto;padding-top:0}
+ .workspace-admin>.market-header{position:relative;height:auto}
+ .workspace-admin .admin-shell{flex:none;overflow:visible}
+ .workspace-admin .admin-shell>:not(.admin-sidebar){height:auto;overflow:visible}
+}

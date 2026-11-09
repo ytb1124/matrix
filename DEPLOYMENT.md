@@ -17,6 +17,6 @@ MATRIX의 기본 운영 배포 대상은 Cloudflare Workers입니다. Next.js Ap
 
 - 공개 설정 세 개만 Cloudflare Build Variables와 Runtime Variables에 등록합니다.
 - Supabase Secret Key와 Naver Geocoding Secret은 로컬 `.env.local`에만 둡니다.
-- Cloudflare Worker 이름은 `matrix-venue`로 통일합니다.
+- Cloudflare Worker 이름은 `matrix`로 통일합니다.
 - 커스텀 도메인 연결 후 Naver Maps 허용 URL과 Supabase Auth URL을 갱신합니다.
 - DB 수정은 Supabase에 즉시 반영되며 Worker 재배포가 필요 없습니다.

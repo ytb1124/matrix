@@ -3,7 +3,7 @@
  * node --env-file=.env.local --experimental-strip-types scripts/seed-supabase.ts
  */
 import { createClient } from "@supabase/supabase-js";
-// @ts-expect-error Node's type-stripping loader requires the explicit .ts extension.
+// Node's type-stripping loader requires the explicit .ts extension.
 import { venues } from "../lib/venues.ts";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;

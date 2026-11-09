@@ -1,0 +1,272 @@
+/* 엔지니어 찾기 — 상세 페이지와 같은 규칙으로 정리.
+   알약 모양 필터·갈색 강조·9~11px 글자를 없애고, 카드의 요금 줄을 같은 높이에 맞춥니다.
+   공연장 찾기와 같이 쓰는 클래스는 이 페이지 안에서만 바꿉니다. */
+
+.engineer-directory-page {
+  --ed-text: #1c1917;
+  --ed-muted: #6b665f;
+  --ed-line: #e5e2dd;
+  --ed-line-strong: #d6d3ce;
+}
+
+/* 필터: 알약 대신 모서리 6px 상자 */
+.engineer-directory-page .market-filter-control {
+  border-color: var(--ed-line-strong);
+  border-radius: 6px;
+}
+
+.engineer-directory-page .market-filter-control:hover,
+.engineer-directory-page .market-filter-control:focus-within {
+  border-color: var(--ed-text);
+}
+
+.engineer-directory-page .market-filter-control > b {
+  color: var(--ed-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.engineer-directory-page .market-filter-control select {
+  color: var(--ed-muted);
+  font-size: 13px;
+}
+
+/* 제목 줄 */
+.engineer-directory-page .ed-main {
+  max-width: 1380px;
+  padding: 32px 32px 64px;
+}
+
+.engineer-directory-page .market-results-heading {
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.engineer-directory-page .market-results-heading h1 {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+
+.engineer-directory-page .market-results-heading h1 span {
+  margin-left: 4px;
+  color: var(--ed-muted);
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.engineer-directory-page .market-results-heading > div > button {
+  color: var(--ed-muted);
+  font-size: 13px;
+}
+
+.engineer-directory-page .ed-list-actions {
+  gap: 8px 16px;
+}
+
+.engineer-directory-page .ed-list-actions .ed-register {
+  min-height: 38px;
+  border: 1px solid var(--ed-line-strong);
+  border-radius: 6px;
+  padding: 0 14px;
+  color: var(--ed-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.engineer-directory-page .ed-list-actions .ed-register:hover {
+  border-color: var(--ed-text);
+  text-decoration: none;
+}
+
+.engineer-directory-page .ed-list-actions label {
+  color: var(--ed-muted);
+  font-size: 13px;
+}
+
+.engineer-directory-page .ed-list-actions select {
+  color: var(--ed-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* 카드 격자 */
+.engineer-directory-page .ed-grid {
+  align-items: stretch;
+  gap: 40px 20px;
+}
+
+/* 카드: 위에서부터 같은 순서, 요금 줄은 맨 아래에 모아 가로로 맞춤 */
+.engineer-directory-page .ed-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.engineer-directory-page .ed-card .ed-photo {
+  border-radius: 8px;
+}
+
+.engineer-directory-page .ed-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 14px 0 0;
+}
+
+.engineer-directory-page .ed-copy .market-card-title-row {
+  align-items: baseline;
+}
+
+.engineer-directory-page .ed-copy .market-card-title-row > a {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -.015em;
+}
+
+.engineer-directory-page .ed-copy .market-card-title-row > span {
+  color: var(--ed-muted);
+  font-size: 13px;
+}
+
+.engineer-directory-page .ed-copy .market-card-place {
+  margin-top: 4px;
+  color: var(--ed-muted);
+  font-size: 13px;
+}
+
+.engineer-directory-page .ed-role {
+  margin-top: 8px;
+  color: var(--ed-text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.engineer-directory-page .ed-headline,
+.engineer-directory-page .ed-skills,
+.engineer-directory-page .ed-credits {
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.engineer-directory-page .ed-headline {
+  color: #3f3a35;
+}
+
+.engineer-directory-page .ed-skills,
+.engineer-directory-page .ed-credits {
+  color: var(--ed-muted);
+}
+
+.engineer-directory-page .ed-credits > span {
+  color: var(--ed-muted);
+  font-size: 12px;
+}
+
+.engineer-directory-page .ed-service-price {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  border-top: 1px solid var(--ed-line);
+  padding-top: 12px;
+}
+
+/* 요금이 없는 카드도 아래 링크 위치를 맞춤 */
+.engineer-directory-page .ed-copy > p:last-of-type + .ed-profile-link {
+  margin-top: auto;
+  border-top: 1px solid var(--ed-line);
+  padding-top: 12px;
+}
+
+.engineer-directory-page .ed-service-price > span {
+  min-width: 0;
+  color: var(--ed-muted);
+  font-size: 13px;
+}
+
+.engineer-directory-page .ed-service-price > strong {
+  flex: none;
+  color: var(--ed-text);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.engineer-directory-page .ed-profile-link {
+  min-height: 36px;
+  margin-top: 4px;
+  color: var(--ed-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.engineer-directory-page .ed-profile-link svg {
+  width: 14px;
+  height: 14px;
+}
+
+@media (max-width: 1179px) {
+  .engineer-directory-page .ed-main {
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+
+  .engineer-directory-page .ed-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 36px 16px;
+  }
+}
+
+@media (max-width: 767px) {
+  .engineer-directory-page .ed-main {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .engineer-directory-page .ed-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 12px;
+  }
+
+  .engineer-directory-page .market-results-heading h1 {
+    font-size: 24px;
+  }
+
+  .engineer-directory-page .market-results-heading h1 span {
+    font-size: 15px;
+  }
+
+  .engineer-directory-page .ed-list-actions .ed-register {
+    min-height: 40px;
+    font-size: 13px;
+  }
+
+  .engineer-directory-page .ed-copy .market-card-title-row > a {
+    font-size: 16px;
+  }
+
+  .engineer-directory-page .ed-copy .market-card-title-row > span,
+  .engineer-directory-page .ed-copy .market-card-place,
+  .engineer-directory-page .ed-role,
+  .engineer-directory-page .ed-headline,
+  .engineer-directory-page .ed-skills,
+  .engineer-directory-page .ed-credits,
+  .engineer-directory-page .ed-credits > span,
+  .engineer-directory-page .ed-service-price > span {
+    font-size: 12px;
+  }
+
+  .engineer-directory-page .ed-service-price {
+    display: grid;
+    gap: 2px;
+  }
+
+  .engineer-directory-page .ed-service-price > strong {
+    font-size: 14px;
+  }
+
+  .engineer-directory-page .ed-profile-link {
+    font-size: 13px;
+  }
+}

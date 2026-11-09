@@ -1,0 +1,33 @@
+.account-shell{width:min(100%,520px);min-height:calc(100vh - 220px);margin:auto;padding:72px 24px;color:#302b27}
+.account-shell h1{margin:8px 0 12px;font-size:32px;font-weight:760;letter-spacing:-.04em}
+.account-shell>p{color:#77736d;font-size:13px;line-height:1.8}
+.account-eyebrow{font-size:10px!important;letter-spacing:.12em;font-weight:750}
+.account-login{margin-top:28px}
+.account-login .kakao-button{display:flex;width:100%;min-height:48px;align-items:center;justify-content:center;gap:9px;border:1px solid #fee500;border-radius:8px;background:#fee500;padding:12px 18px;color:#191919;font-size:15px;font-weight:650}
+.kakao-button svg{width:20px;height:20px}
+.account-login button:disabled,.site-account-popover button:disabled{cursor:wait;opacity:.55}
+.account-help{margin-top:12px;color:#77736d;font-size:12px;line-height:1.7;text-align:center}
+.account-email{margin-top:28px;border-top:1px solid #dededb;padding-top:20px}
+.account-email summary{cursor:pointer;color:#68645d;font-size:12px}
+.account-email p{margin:12px 0;color:#77736d;font-size:12px;line-height:1.8}
+.account-email form{display:grid;gap:12px;margin-top:16px}
+.account-email-button{min-height:42px;border:1px solid #171717;border-radius:6px;background:#171717;color:#fff;font-size:12px;font-weight:650}
+.account-message{margin-top:18px;border-left:3px solid #a63b2d;padding:10px 14px;color:#a63b2d;font-size:12px;line-height:1.8}
+.account-signed-in{display:grid;gap:16px;margin-top:24px;font-size:14px}
+.account-signed-in a,.account-shell>a{color:#8e3b27;font-weight:650}
+.site-account-menu{position:relative;flex:none;color:#5a5853;font-size:12px;white-space:nowrap}
+.site-account-menu>summary{cursor:pointer;list-style:none;font-weight:650}
+.site-account-menu>summary::-webkit-details-marker{display:none}
+.site-account-menu>summary::after{content:" ▾"}
+.site-account-popover{position:absolute;top:calc(100% + 18px);right:0;z-index:250;display:grid;min-width:220px;gap:14px;border:1px solid #dededb;border-radius:8px;background:#fff;padding:20px;box-shadow:0 8px 24px #00000014;white-space:normal}
+.site-account-popover>span{color:#77736d;font-size:11px}
+.site-account-popover>button{text-align:left;font-size:12px;font-weight:600}
+.site-account-popover>p{color:#a63b2d;font-size:12px;line-height:1.7}
+.site-account-loading{min-width:32px;color:#77736d;text-align:center}
+/* Keep navigation readable after adding the account action on small screens. */
+@media(max-width:767px){.site-nav .site-account-menu{font-size:10px}.account-shell{padding-top:40px}}
+@media(max-width:420px){.market-header .site-nav{gap:6px}.site-nav .site-account-menu{font-size:9px}.site-account-popover{min-width:210px}}
+
+.ec-claim{margin-top:20px;border:1px solid #e4e0da;border-radius:8px;background:#fff;padding:24px}.ec-claim h2{font-size:18px;font-weight:700}.ec-claim>p,.ec-claim details>p{margin-top:10px;color:#6d6761;font-size:12px;line-height:1.8}.ec-claim summary{margin-top:18px;cursor:pointer;font-size:13px;font-weight:650}.ec-search{display:flex;gap:8px;margin:18px 0}.ec-search input{min-width:0;flex:1;border:1px solid #d0d5dd;padding:8px 10px;font-size:13px}.ec-claim button{border:1px solid #433c37;border-radius:6px;background:#fff;padding:8px 12px;font-size:12px;font-weight:650}.ec-claim button:disabled{opacity:.45}.ec-options{display:grid;gap:8px;max-height:240px;overflow:auto}.ec-options>label{display:flex;gap:9px;border:1px solid #e4e0da;padding:12px;font-size:13px}.ec-options small{display:block;margin-top:4px;color:#777;font-size:11px}.ec-request{display:grid;gap:14px;margin:16px 0}.ec-request>label:not(.ec-confirm){display:grid;gap:7px;font-size:12px;font-weight:650}.ec-request textarea{border:1px solid #d0d5dd;padding:10px;font-size:13px;resize:vertical}.ec-confirm{display:flex;align-items:start;gap:8px;font-size:12px;line-height:1.7}.ec-confirm input{margin-top:4px}.ec-request>button{justify-self:start;background:#433c37;color:white}.ec-requests{display:grid;gap:10px;margin-top:22px}.ec-requests h3{font-size:14px;font-weight:700}.ec-requests article{display:grid;gap:8px;border-top:1px solid #e4e0da;padding-top:12px;font-size:12px}.ec-requests article>span,.ec-requests article>p{color:#777;font-size:11px;line-height:1.7}.ec-requests button{justify-self:start}.ec-notice,.ec-error{margin-top:14px;font-size:12px;line-height:1.7}.ec-error{color:#b42318}
+
+@media(max-width:767px){.ec-claim{padding:20px 16px}.ec-search{flex-wrap:wrap}}

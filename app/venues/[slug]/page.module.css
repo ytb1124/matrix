@@ -1,0 +1,29 @@
+.page { background: #fff; }
+.page > header { position: sticky; top: 0; z-index: 45; }
+.back { display: inline-flex; min-height: 44px; align-items: center; gap: 7px; margin-bottom: 11px; color: #5c5851; font-size: 14px; font-weight: 650; }
+.back svg { width: 16px; }
+.back:hover, .index a:hover { color: #8e321e; text-decoration: underline; text-underline-offset: 3px; }
+.index { display: flex; flex-wrap: wrap; gap: 0 25px; margin-top: 22px; border-block: 1px solid #e3e0db; }
+.index a { display: inline-flex; min-height: 46px; align-items: center; color: #413e39; font-size: 14px; font-weight: 680; }
+.page :global(.detail-layout) { margin-top: 26px; }
+.page :global(.detail-layout) [id] { scroll-margin-top: 76px; }
+.page .equipment > section { border-top: 1px solid #d7d4cf; }
+.page :global(.detail-aside-sticky) { display: grid; align-content: start; gap: 18px; top: 76px; }
+.contact { display: grid; gap: 11px; border-top: 2px solid #171717; padding: 16px 0 4px; }
+.contact h2 { font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+.contact :global(.detail-primary-contact) { margin: 0; border-radius: 3px; }
+.contact p { display: flex; align-items: baseline; gap: 7px; color: #45413c; font-size: 14px; overflow-wrap: anywhere; }
+.contact p svg { width: 13px; height: 13px; flex: none; align-self: center; }
+.contact p a { text-decoration: underline; text-underline-offset: 3px; }
+.page :global(.cost-calculator) { border: 0; border-top: 1px solid #171717; border-radius: 0; background: none; padding-left: 0; padding-right: 0; color: #171717; }
+.page :global(.cost-calculator > p), .page :global(.cost-unavailable) { color: #595650; }
+.page :global(.cost-tabs button) { border-color: #c9c5bd; color: #45413c; }
+.page :global(.cost-tabs button.active) { border-color: #252321; background: #252321; color: #fff; }
+.page :global(.cost-line), .page :global(.cost-vat), .page :global(.cost-total) { border-color: #dedbd4; color: #282623; }
+@media (max-width: 767px) {
+  .page :global(.detail-title-meta) { flex-direction: row; align-items: center; gap: 7px 14px; }
+  .back { margin-top: -8px; margin-bottom: 5px; }
+  .index { margin-top: 14px; }
+  .page :global(.detail-layout) { margin-top: 18px; }
+  .page :global(.detail-aside-sticky) { margin-top: 24px; }
+}

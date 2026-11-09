@@ -1,0 +1,29 @@
+import { localizedMetadata } from "@/lib/localized-metadata";
+import type { Metadata } from "next";
+import { MatrixIntro } from "@/components/matrix-intro";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import styles from "./page.module.css";
+import { getIntroData } from "@/lib/intro-data";
+import { ResourcePreview } from "@/components/resource-directory";
+
+export const dynamic = "force-dynamic";
+
+const pageMetadata: Metadata = {
+  title: "서비스 소개 | MATRIX 공연장 정보 비영리 플랫폼",
+  description:
+    "공연을 준비하는 엔지니어와 아티스트를 위해. 동아방송예술대학교 음향제작학과 학생 네 명이 시작한 비영리 프로젝트 MATRIX입니다.",
+};
+
+export default async function AboutPage() {
+  const data = await getIntroData();
+  return (
+    <div className={`matrix-page about-page ${styles.page}`}>
+      <SiteHeader active="about" />
+      <MatrixIntro data={data} />
+      <ResourcePreview />
+      <SiteFooter />
+    </div>
+  );
+}
+
+export async function generateMetadata(): Promise<Metadata> { return localizedMetadata(pageMetadata); }

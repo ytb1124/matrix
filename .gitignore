@@ -49,3 +49,16 @@ next-env.d.ts
 /.codex/
 /outputs/
 /work/
+
+# Per-worker local runtime output
+/workers/**/.wrangler/
+
+# Generated at build time from public venue photos.
+/public/optimized-venue-images/
+
+# Local work files: screenshots, decks, raw imports
+/.deck-work/
+/artifacts/
+/output/
+/data/import/
+/main.py

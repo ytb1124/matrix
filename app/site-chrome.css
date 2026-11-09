@@ -1,0 +1,122 @@
+/* 공통 상단바·하단 — 마지막에 불러와 이전 규칙들을 정리합니다.
+   높이와 배치는 그대로 두고(소개 화면의 고정 레이어가 64px 상단바를 기준으로 함),
+   모양만 바꿉니다: 알약 버튼·지구본 아이콘 없이, 글자와 선만 사용합니다. */
+
+/* 상단바 아래 선: 연한 회색 대신 검정 한 줄 */
+.detail-topbar,
+.about-page .detail-topbar,
+.market-header {
+  border-bottom: 1px solid #171717;
+  background: #fff;
+}
+
+/* 로고 글자 */
+.site-brand {
+  gap: 10px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+
+.site-brand img {
+  border-color: #171717;
+}
+
+/* 메뉴 글자: 작은 회색 대신 읽기 좋은 크기, 현재 페이지는 밑줄 */
+:is(.detail-topbar, .market-header, .matrix-header) .site-nav {
+  gap: 28px;
+}
+
+:is(.detail-topbar, .market-header, .matrix-header) .site-nav a.site-page-link,
+.about-page .detail-topbar .site-nav a.site-page-link {
+  color: #57534e;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-decoration: none;
+}
+
+:is(.detail-topbar, .market-header, .matrix-header) .site-nav a.site-page-link:hover,
+:is(.detail-topbar, .market-header, .matrix-header) .site-nav a.site-page-link.active {
+  color: #171717;
+}
+
+:is(.detail-topbar, .market-header, .matrix-header) .site-nav a.site-page-link.active {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 8px;
+}
+
+/* 마이페이지 */
+:is(.detail-topbar, .market-header, .matrix-header) .site-nav .site-account-menu > summary {
+  color: #57534e;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+:is(.detail-topbar, .market-header, .matrix-header) .site-nav .site-account-menu > summary:hover {
+  color: #171717;
+}
+
+.site-account-popover {
+  border-color: #171717;
+  border-radius: 2px;
+  box-shadow: none;
+}
+
+/* 언어 전환: 지구본이 든 알약 버튼 대신, 세로 구분선 뒤의 글자 */
+.language-switch {
+  gap: 0;
+  border: 0;
+  border-left: 1px solid #d6d3ce;
+  border-radius: 0;
+  min-height: 24px;
+  padding: 0 0 0 20px;
+  background: none;
+  color: #57534e;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.language-switch svg {
+  display: none;
+}
+
+.language-switch:hover {
+  border-color: #d6d3ce;
+  background: none;
+  color: #171717;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* 하단: 본문과 같은 폭, 위쪽 검정 선 */
+.matrix-footer {
+  width: calc(100% - 64px);
+  max-width: 1316px;
+  padding-left: 0;
+  padding-right: 0;
+  border-top: 1px solid #171717;
+}
+
+.matrix-footer strong {
+  color: #171717;
+  font-weight: 700;
+}
+
+@media (max-width: 767px) {
+  .matrix-footer {
+    width: calc(100% - 40px);
+  }
+
+  :is(.detail-topbar, .market-header, .matrix-header) .site-nav {
+    gap: 4px;
+  }
+
+  /* 모바일은 누르기 쉬운 크기 유지 */
+  .language-switch {
+    min-height: 44px;
+    border-left: 0;
+    padding: 0 6px;
+    font-size: 14px;
+  }
+}

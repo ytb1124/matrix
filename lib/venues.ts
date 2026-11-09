@@ -1,6 +1,70 @@
 export type Ternary = true | false | null;
+export type RegistrationStatus = "registered" | "not_registered" | "unknown" | "verification_pending";
+export const VENUE_CATEGORIES = ["라이브 클럽 및 카페", "대중음악 공연장"] as const;
+export type VenueCategory = (typeof VENUE_CATEGORIES)[number];
+
+/** 화면에서 사용하는 두 단계 분류. 원본 venue_type 값은 DB에 그대로 보존한다. */
+export function normalizeVenueCategory(value: unknown, name?: unknown): VenueCategory {
+  const raw = String(value ?? "").trim().toLowerCase();
+  const venueName = String(name ?? "").trim().toLowerCase();
+  if (raw === VENUE_CATEGORIES[0]) return VENUE_CATEGORIES[0];
+  if (/대중음악|전문 공연장/.test(raw)) return VENUE_CATEGORIES[1];
+  if (/kt&g|상상마당|yes24|감마홀/.test(venueName)) return "대중음악 공연장";
+  return VENUE_CATEGORIES[0];
+}
+export type SourceType = "official" | "mule" | "phone" | "social" | "on_site" | "other";
+export type SourceVerificationStatus = "official" | "online_post" | "direct" | "unknown";
+
+export type VenueSource = {
+  type: SourceType;
+  url: string | null;
+  title: string | null;
+  postedAt: string | null;
+  checkedAt: string | null;
+  verificationStatus: SourceVerificationStatus;
+};
+
+export type VenueEquipmentAttachment = {
+  id: string;
+  fileUrl: string;
+  fileName: string;
+  fileType: "pdf" | "image";
+  mimeType: string | null;
+  sortOrder: number;
+};
+
+export type Engineer = {
+  id: string;
+  ownerManaged?: boolean;
+  slug: string;
+  displayName: string;
+  profileImageUrl: string | null;
+  roles: string[];
+  activityAreas: string[];
+  specialties: string[];
+  bio: string | null;
+  contactUrl: string | null;
+  snsUrl: string | null;
+  portfolioUrl: string | null;
+  isPublic: boolean;
+  headline?: string | null;
+  region?: string | null;
+  careerStartYear?: number | null;
+  genres?: string[];
+  skills?: string[];
+  equipment?: Array<{ category: string; name: string }>;
+  credits?: import("./engineer-profile").EngineerCredit[];
+  services?: import("./engineer-services").EngineerService[];
+  careerHistory?: import("./engineer-services").CareerEntry[];
+  certifications?: import("./engineer-profile").EngineerCertification[];
+  venueExperiences?: Array<{ venueId: string | null; venueName: string; role: string; period: string; projectName: string }>;
+  links?: Array<{ kind: string; label: string; url: string }>;
+  updatedAt?: string | null;
+  venues: Array<{ slug: string; name: string; experienceNote: string | null }>;
+};
 
 export type Venue = {
+  id?: string;
   slug: string;
   name: string;
   type: string;
@@ -14,8 +78,25 @@ export type Venue = {
   sourceUrl: string;
   status: string;
   capacity: number | null;
+  seatedCapacity?: number | null;
+  standingCapacity?: number | null;
   images?: string[];
+  equipmentAttachments?: VenueEquipmentAttachment[];
   stageSize?: string | null;
+  editorComment?: {
+    performance: string | null;
+    stageAndFlow: string | null;
+    operations: string | null;
+    externalEngineer: string | null;
+    suitableFor: string | null;
+  };
+  stageWidthM?: number | null;
+  stageDepthM?: number | null;
+  stageHeightM?: number | null;
+  ceilingHeightM?: number | null;
+  fohPosition?: string | null;
+  videoEquipment?: string | null;
+  projectionScreen?: string | null;
   prices: {
     weekday: string | null;
     weekend: string | null;
@@ -30,6 +111,8 @@ export type Venue = {
   };
   staff: {
     soundEngineer: Ternary;
+    houseEngineerAvailable?: Ternary;
+    externalEngineerAllowed?: Ternary;
     monitorEngineer?: Ternary;
     lightingOperator: Ternary;
     stageStaff: Ternary;
@@ -47,9 +130,13 @@ export type Venue = {
   };
   backline: {
     drums: string | null;
+    drumsIncluded?: Ternary;
     guitarAmp: string | null;
+    guitarAmpIncluded?: Ternary;
     bassAmp: string | null;
+    bassAmpIncluded?: Ternary;
     keyboard: string | null;
+    keyboardIncluded?: Ternary;
     notes: string | null;
   };
   facilities: {
@@ -72,6 +159,13 @@ export type Venue = {
   geocodedAt?: string | null;
   lastCheckedAt: string | null;
   verificationStatus: "verified" | "needs_review" | "unverified";
+  registrationStatus?: RegistrationStatus;
+  registrationSource?: string | null;
+  registrationCheckedAt?: string | null;
+  registrationNote?: string | null;
+  updatedAt?: string | null;
+  sources?: VenueSource[];
+  engineers?: Engineer[];
   accent: string;
 };
 
@@ -79,13 +173,13 @@ export const venues: Venue[] = [
   {
     slug: "hongdae-flex-lounge",
     name: "홍대 플렉스라운지",
-    type: "라이브클럽 및 소공연장",
+    type: "라이브 클럽 및 카페",
     district: "마포구",
     neighborhood: "서교동",
     area: "합정",
     address: "서울 마포구 독막로7길 51 지하1층",
     nearestStation: "합정역 (2·6호선) / 상수역 (6호선)",
-    contact: "02-322-2935",
+    contact: "010-3180-4620 / 010-2207-0100",
     officialUrl: "https://www.instagram.com/flex.lounge/",
     sourceUrl: "https://www.mule.co.kr/bbs/info/club?idx=5949876",
     status: "운영 중",
@@ -128,13 +222,13 @@ export const venues: Venue[] = [
   {
     slug: "susanghan-street-2",
     name: "수상한 거리 2호점",
-    type: "복합문화 소공연장",
+    type: "라이브 클럽 및 카페",
     district: "마포구",
     neighborhood: "서교동",
     area: "합정",
     address: "서울 마포구 잔다리로 28 지하1층",
     nearestStation: "합정역 (2·6호선) / 홍대입구역 (2호선)",
-    contact: "010-7521-7220",
+    contact: "010-3180-4620 / 010-2207-0100",
     officialUrl: "https://susanghanstno2.creatorlink.net/",
     sourceUrl: "https://www.mule.co.kr/bbs/info/club?idx=62603581",
     status: "운영 중",
@@ -149,13 +243,13 @@ export const venues: Venue[] = [
   {
     slug: "club-steelface",
     name: "클럽 스틸페이스",
-    type: "라이브 클럽 & 루프탑 공연장",
+    type: "라이브 클럽 및 카페",
     district: "마포구",
     area: "홍대",
     neighborhood: "서교동",
     address: "서울 마포구 어울마당로 136-3 3층/옥상",
     nearestStation: "홍대입구역 (2·경의중앙·공항철도)",
-    contact: "공식 인스타그램 @steelface_",
+    contact: "010-4448-9505",
     officialUrl: "https://www.instagram.com/clubsteelface",
     sourceUrl: "https://www.mule.co.kr/bbs/info/club?idx=69174749",
     status: "운영 중",
@@ -170,13 +264,13 @@ export const venues: Venue[] = [
   {
     slug: "flex-no-3",
     name: "플렉스 3호점",
-    type: "라이브클럽 및 소공연장",
+    type: "라이브 클럽 및 카페",
     district: "마포구",
     area: "상수",
     neighborhood: "상수동",
     address: "서울 마포구 독막로 68 (상수동 321-1) 지하1층",
     nearestStation: "상수역 (6호선 1번 출구 도보 약 2분) / 합정역 (2·6호선)",
-    contact: "010-9348-4620 / 010-2207-0100",
+    contact: "010-3180-4620 / 010-2207-0100",
     officialUrl: "https://www.instagram.com/flexno3/",
     sourceUrl: "https://www.mule.co.kr/bbs/info/club?idx=63966471",
     status: "운영 중",
@@ -191,7 +285,7 @@ export const venues: Venue[] = [
   {
     slug: "space-hong",
     name: "SPACE HONG",
-    type: "복합문화 소공연장",
+    type: "라이브 클럽 및 카페",
     district: "마포구",
     neighborhood: "서교동",
     area: "홍대",
@@ -212,7 +306,7 @@ export const venues: Venue[] = [
   {
     slug: "roller-coaster",
     name: "Roller Coaster",
-    type: "라이브클럽 및 소공연장",
+    type: "라이브 클럽 및 카페",
     district: "마포구",
     neighborhood: "서교동",
     area: "합정",
@@ -233,7 +327,7 @@ export const venues: Venue[] = [
   {
     slug: "001-live-hall",
     name: "001라이브홀",
-    type: "복합문화 소공연장",
+    type: "라이브 클럽 및 카페",
     district: "마포구",
     neighborhood: "성산동",
     area: "망원",
@@ -244,7 +338,7 @@ export const venues: Venue[] = [
     sourceUrl: "https://www.mule.co.kr/bbs/info/club?idx=68352615",
     status: "운영 중",
     capacity: null,
-    prices: { weekday: "월–목 80만 원(대학생) / 90만 원(일반), 금 100만 원(대학생) / 110만 원(일반)", weekend: "토 120만 원(대학생) / 140만 원(일반), 일 100만 원(대학생) / 110만 원(일반)", weekdayMin: 800000, weekendMin: 1000000, fridayMin: 1000000, saturdayMin: 1200000, sundayMin: 1000000, rentalHours: "기본 7시간", taxIncluded: null, notes: "대관시간 초과 시 30분당 10만 원." },
+    prices: { weekday: "월–목 80만 원(대학생) / 90만 원(일반), 금 100만 원(대학생) / 110만 원(일반)", weekend: "토 130만 원(대학생) / 140만 원(일반), 일 100만 원(대학생) / 110만 원(일반)", weekdayMin: 800000, weekendMin: 1000000, fridayMin: 1000000, saturdayMin: 1300000, sundayMin: 1000000, rentalHours: "기본 7시간", taxIncluded: false, notes: "8·11·12월 기본료 10만 원 추가(VAT 별도). 대관 7시간 또는 본공연 3시간 초과 시 30분당 10만 원 추가." },
     staff: { soundEngineer: true, lightingOperator: null, stageStaff: null, includedNotes: null, extraFee: null, notes: null },
     audio: { console: null, mainPa: null, monitor: null, wiredMic: null, wirelessMic: null, diBox: null },
     backline: { drums: null, guitarAmp: null, bassAmp: null, keyboard: null, notes: null },
@@ -254,18 +348,18 @@ export const venues: Venue[] = [
   {
     slug: "the-mascagni",
     name: "The Mascagni",
-    type: "라이브클럽 및 소공연장",
+    type: "라이브 클럽 및 카페",
     district: "마포구",
     area: "상수",
     neighborhood: "상수동",
     address: "서울특별시 마포구 와우산로15길 29 지층(지하 1층)",
     nearestStation: "상수역",
-    contact: "02-6954-7777",
+    contact: "02-6954-7777 / 010-7678-9578",
     officialUrl: "https://www.instagram.com/mascagni_manager/",
     sourceUrl: "https://www.mule.co.kr/bbs/info/club?idx=66353496",
     status: "운영 중",
     capacity: null,
-    prices: { weekday: "월–목 시간당 10만 원", weekend: "80만 원", weekdayMin: 100000, weekendMin: 800000, fridayMin: null, saturdayMin: null, sundayMin: null, rentalHours: null, taxIncluded: false, notes: null },
+    prices: { weekday: "월–목 시간당 10만 원", weekend: "토·일 80만 원", weekdayMin: 100000, weekendMin: 800000, fridayMin: null, saturdayMin: 800000, sundayMin: 800000, rentalHours: null, taxIncluded: false, notes: "음향·조명·영상 감독 비용 포함. 토·일 기본 이용시간과 금요일 요금은 별도 확인." },
     staff: { soundEngineer: true, lightingOperator: true, stageStaff: null, includedNotes: "음향·조명·영상 엔지니어", extraFee: null, notes: null },
     audio: { console: null, mainPa: null, monitor: null, wiredMic: null, wirelessMic: null, diBox: null },
     backline: { drums: null, guitarAmp: null, bassAmp: null, keyboard: null, notes: null },

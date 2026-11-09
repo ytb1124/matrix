@@ -1,0 +1,106 @@
+/* Venue marketplace classes provide the shared header, search, filters and typography.
+   SoundBetter /s/mixing-engineers informs only the compact photo/name/role/credits grid. */
+.engineer-directory-page{background:#fff;color:#171717}
+.ed-main{max-width:1680px;min-height:calc(100vh - 141px);margin:0 auto;padding:34px 32px 64px}
+.ed-filter-controls{width:auto;min-width:max-content}
+.ed-register{white-space:nowrap}
+.ed-top-actions{display:flex;justify-content:flex-end;margin-bottom:20px}
+.engineer-directory-page .ed-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 18px}
+.ed-card{min-width:0}
+.ed-card .ed-photo{aspect-ratio:1/1;background:#efefec}
+.ed-photo>a{position:absolute;inset:0}
+.ed-photo img{display:block;object-fit:cover;object-position:center center}
+.ed-photo-fallback{display:grid;width:100%;height:100%;place-items:center;color:#99958e;font-size:38px;font-weight:450}
+.ed-copy .market-card-title-row>span{font-size:11px;color:#77736d}
+.ed-role{display:-webkit-box;overflow:hidden;min-height:0;white-space:normal;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ed-headline,.ed-skills,.ed-credits{overflow:hidden;margin-top:7px;color:#65625d;font-size:12px;line-height:1.5;text-overflow:ellipsis;white-space:nowrap}
+.ed-headline{color:#34322e}
+.ed-skills{color:#77736d;font-size:11px}
+.ed-credits{margin-top:10px;font-size:11px}
+.ed-credits>span{margin-right:6px;color:#96928b;font-size:10px}
+.ed-profile-link{display:inline-flex;min-height:30px;align-items:center;gap:6px;margin-top:6px;color:#171717;font-size:12px;font-weight:650}
+.ed-profile-link svg{width:13px;height:13px}
+.ed-card a:hover{color:#171717;text-decoration:underline;text-underline-offset:3px}
+.ed-card .market-card-photo>a:hover{text-decoration:none}
+.engineer-directory-page :is(button,select,a):focus-visible{outline:2px solid #171717;outline-offset:3px}
+.engineer-directory-page .market-empty{min-height:300px}
+.engineer-directory-page .market-empty>a{margin-top:18px;text-decoration:underline;text-underline-offset:4px;font-size:12px}
+/* Keep the desktop grid compact and use two readable columns on mobile. */
+@media(max-width:1179px){.ed-main{padding-right:22px;padding-left:22px}.engineer-directory-page .ed-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 14px}}
+@media(max-width:767px){
+ .ed-main{min-height:100vh;padding:192px 12px 40px}
+ .engineer-directory-page .ed-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}
+ .ed-card{min-width:0}
+ .ed-copy{min-width:0;padding:8px 0 0}
+ .ed-copy .market-card-title-row{gap:4px;flex-wrap:wrap}
+ .ed-copy .market-card-title-row>a{font-size:16px;white-space:normal;line-height:1.35;overflow-wrap:anywhere}
+ .ed-copy .market-card-title-row>span{display:inline;font-size:9px}
+ .ed-copy .market-card-place{margin-top:4px;font-size:12px;line-height:1.5}
+ .ed-role{min-height:0;margin-top:5px;font-size:12px;line-height:1.5;-webkit-line-clamp:3;overflow-wrap:anywhere}
+ .ed-headline,.ed-skills,.ed-credits{margin-top:5px;font-size:11px}
+ .ed-credits>span{display:block;font-size:9px}
+ .ed-profile-link{min-height:28px;gap:3px;margin-top:3px;font-size:12px;white-space:nowrap}
+ .ed-profile-link svg{width:10px;height:10px}
+ .ed-photo-fallback{font-size:clamp(20px,4vw,30px)}
+ .ed-filter-controls{gap:6px}
+ .ed-main .market-results-heading{margin-bottom:22px}
+ .ed-main .market-results-heading>div>button{display:inline;font-size:10px}
+ .ed-main .market-results-heading>div{gap:8px}
+}
+@media(max-width:420px){.engineer-directory-page .ed-grid{gap:26px 10px}.ed-main{padding-right:10px;padding-left:10px}}
+@media(prefers-reduced-motion:reduce){.engineer-directory-page .market-card-photo img{transition:none}.engineer-directory-page .market-venue-card:hover .market-card-photo img{transform:none}}
+
+/* Public engineer detail only; registration and administration retain their own controls. */
+.engineer-profile-page{background:#fff;color:#171717}
+.engineer-profile-page .ep-detail{max-width:1248px;padding:32px 32px 72px}
+.engineer-profile-page .ep-detail-toolbar{margin-bottom:26px;min-height:36px}
+.engineer-profile-page .ep-back{color:#77736d;font-size:12px;font-weight:500}
+.engineer-profile-page .ep-owner-edit{border-color:#c9c7c2;border-radius:4px;color:#5f5c57;font-size:11px;font-weight:550}
+.engineer-profile-page .ep-hero{grid-template-columns:128px minmax(0,1fr);gap:28px;border:0;border-bottom:1px solid #deddd9;background:transparent;padding:10px 0 35px}
+.engineer-profile-page .ep-hero-image{width:128px;height:128px;border:1px solid #deddd9;border-radius:0;background:#efefec;color:#77736d;font-size:44px;font-weight:500}
+.engineer-profile-page .engineer-kicker{color:#8a867f;font-size:10px;font-weight:600;letter-spacing:.14em}
+.engineer-profile-page .ep-hero h1{margin:9px 0 8px;font-size:36px;font-weight:750;letter-spacing:-.04em;line-height:1.25}
+.engineer-profile-page .ep-hero strong{color:#34322e;font-size:13px;font-weight:550;line-height:1.7}
+.engineer-profile-page .ep-hero .ep-hero-meta{margin-top:10px;color:#65625d;font-size:12px}
+.engineer-profile-page .ep-hero h2{margin-top:13px;color:#34322e;font-size:15px;font-weight:400;line-height:1.65;word-break:keep-all}
+.engineer-profile-page .ep-detail-grid{grid-template-columns:minmax(0,1fr) 276px;gap:48px;margin-top:32px}
+.engineer-profile-page .ep-detail-section{margin:0;border:0;border-bottom:1px solid #deddd9;background:transparent;padding:27px 0 30px}
+.engineer-profile-page .ep-detail-section:first-child{padding-top:0}
+.engineer-profile-page .ep-detail-section:last-child{border-bottom:0}
+.engineer-profile-page .ep-detail-section>h2{margin-bottom:18px;font-size:17px;font-weight:700;letter-spacing:-.025em}
+.engineer-profile-page .ep-detail-section>p{color:#77736d;font-size:13px;line-height:1.8}
+.engineer-profile-page .ep-credits{grid-template-columns:1fr;gap:0}
+.engineer-profile-page .ep-credits article,.engineer-profile-page .ep-credits>a{margin:0;border:0;border-top:1px solid #e3e3e0;padding:17px 0;color:#34322e}
+.engineer-profile-page .ep-credits>:first-child{border-top:0;padding-top:0}
+.engineer-profile-page .ep-credits strong{color:#171717;font-size:14px;font-weight:600;line-height:1.6}
+.engineer-profile-page .ep-credits p,.engineer-profile-page .ep-credits small{margin-top:6px;color:#77736d;font-size:12px;line-height:1.8;overflow-wrap:anywhere}
+.engineer-profile-page .ep-credits article>a{margin-top:10px;color:#34322e;font-size:12px;font-weight:500}
+.engineer-profile-page .ep-chips{gap:7px;margin-top:0}
+.engineer-profile-page .ep-chips span{border-color:#deddd9;border-radius:4px;background:#fff;padding:7px 11px;color:#5f5c57;font-size:12px;font-weight:450;line-height:1.5}
+.engineer-profile-page .ep-gear-group{border:1px solid #deddd9;border-radius:0;background:#fff;padding:16px 18px}
+.engineer-profile-page .ep-gear-group h3{color:#34322e;font-size:12px;font-weight:600}
+.engineer-profile-page .ep-gear-group li{border:0;border-radius:3px;background:#f7f6f3;padding:6px 9px;color:#5f5c57;font-size:12px;font-weight:450}
+.engineer-profile-page .ep-public-links a{border-color:#c9c7c2;border-radius:4px;background:#fff;padding:10px 13px;color:#34322e;font-weight:500}
+.engineer-profile-page .ep-detail-grid aside{position:sticky;top:90px;border-color:#deddd9;border-radius:0;background:#fff;padding:24px}
+.engineer-profile-page .ep-aside-label{margin-bottom:15px;color:#8a867f;font-size:9px;font-weight:600;letter-spacing:.12em}
+.engineer-profile-page .ep-detail-grid aside h2{margin-bottom:20px;font-size:16px;font-weight:650}
+.engineer-profile-page .ep-detail-grid dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:14px;border-color:#e3e3e0;padding:14px 0}
+.engineer-profile-page .ep-detail-grid dt{flex:none;color:#77736d;font-size:12px}
+.engineer-profile-page .ep-detail-grid dd{margin:0;color:#34322e;font-size:12px;font-weight:500;text-align:right;overflow-wrap:anywhere}
+.engineer-profile-page .ep-aside-links{display:grid;gap:7px;margin:15px 0 20px}
+.engineer-profile-page .ep-aside-links a{display:block;border:1px solid #c9c7c2;border-radius:4px;padding:10px 12px;color:#34322e;font-size:12px;overflow-wrap:anywhere}
+.engineer-profile-page .ep-aside-links a:hover{background:#f7f6f3}
+.engineer-profile-page .ep-detail-grid aside>small{display:block;margin-top:15px;border-top:1px solid #e3e3e0;padding-top:15px;color:#8a867f;font-size:10px;line-height:1.7}
+@media(max-width:900px){.engineer-profile-page .ep-detail-grid{grid-template-columns:minmax(0,1fr) 230px;gap:28px}.engineer-profile-page .ep-detail-grid aside{padding:20px}.engineer-profile-page .ep-detail-grid aside{order:0}}
+@media(max-width:700px){.engineer-profile-page .ep-detail{padding:23px 20px 48px}.engineer-profile-page .ep-detail-toolbar{margin-bottom:23px}.engineer-profile-page .ep-hero{grid-template-columns:76px minmax(0,1fr);gap:18px;align-items:start;padding-bottom:26px}.engineer-profile-page .ep-hero-image{width:76px;height:76px;font-size:29px}.engineer-profile-page .engineer-kicker{font-size:8px}.engineer-profile-page .ep-hero h1{font-size:28px}.engineer-profile-page .ep-hero strong{font-size:12px}.engineer-profile-page .ep-hero h2{font-size:13px}.engineer-profile-page .ep-detail-grid{grid-template-columns:1fr;gap:26px;margin-top:25px}.engineer-profile-page .ep-detail-grid aside{position:static;order:-1}.engineer-profile-page .ep-aside-label{display:none}.engineer-profile-page .ep-detail-grid aside h2{margin-bottom:12px}.engineer-profile-page .ep-detail-grid dl{display:grid;grid-template-columns:1fr 1fr;gap:18px}.engineer-profile-page .ep-detail-grid dl>div{align-items:flex-start;flex-direction:column;gap:7px}.engineer-profile-page .ep-aside-links{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:0}.engineer-profile-page .ep-detail-section{padding:24px 0}.engineer-profile-page .ep-detail-section h2{font-size:16px}}
+.ed-service-price{display:grid;gap:4px;margin-top:11px;border-top:1px solid #eee9e2;padding-top:10px;font-size:11px}.ed-service-price>span{overflow:hidden;color:#77736d;text-overflow:ellipsis;white-space:nowrap}.ed-service-price>strong{font-size:12px;color:#8e3b27;font-weight:650}
+
+.engineer-directory-page .market-results-heading .ed-list-actions { display: flex; align-items: center; justify-content: flex-end; flex: none; gap: 6px 18px; }
+.ed-list-actions label { display: inline-flex; min-height: 36px; align-items: center; gap: 5px; color: #595650; font-size: 12px; }
+.ed-list-actions .ed-register { display: inline-flex; min-height: 36px; align-items: center; gap: 5px; color: #913620; font-size: 13px; font-weight: 700; }
+.ed-list-actions .ed-register:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 767px) {
+  .engineer-directory-page .market-results-heading { flex-wrap: wrap; gap: 8px; }
+  .engineer-directory-page .market-results-heading .ed-list-actions { gap: 8px; }
+  .ed-list-actions label > span { display: none; }
+}

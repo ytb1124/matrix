@@ -1,0 +1,331 @@
+/* 공연장 상세 — 구성은 그대로, 정리만 합니다.
+   본문 폭을 상단바·하단과 같은 1316px 선에 맞추고, 둥근 상자 대신 선으로 구분합니다.
+   작은 회색 글자는 읽을 수 있는 크기로 키웁니다. */
+
+@media (min-width: 768px) {
+  .matrix-detail-page .detail-main {
+    width: 100%;
+    max-width: 1380px;
+    padding: 28px 32px 64px;
+  }
+
+  .matrix-detail-page .detail-layout {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 64px;
+  }
+}
+
+/* 제목 영역 */
+.matrix-detail-page .detail-title-block > p {
+  color: #6b665f;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.matrix-detail-page .detail-title-meta {
+  color: #45413c;
+  font-size: 14px;
+}
+
+.matrix-detail-page .detail-title-price span {
+  color: #6b665f;
+  font-size: 12px;
+}
+
+.matrix-detail-page .detail-title-price strong {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+
+/* 정보 표 */
+.matrix-detail-page .detail-section h2 {
+  padding: 22px 0 10px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -.015em;
+}
+
+.matrix-detail-page .detail-field {
+  grid-template-columns: 168px minmax(0, 1fr);
+  padding: 13px 0;
+}
+
+.matrix-detail-page .detail-field dt {
+  color: #6b665f;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.matrix-detail-page .detail-field dd {
+  color: #252321;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.matrix-detail-page .detail-editor-note {
+  color: #6b665f;
+  font-size: 13px;
+}
+
+/* 오른쪽 열: 상자 대신 위쪽 선 */
+.matrix-detail-page .detail-source,
+.matrix-detail-page .detail-correction {
+  border-top: 1px solid #171717;
+  padding: 18px 0;
+}
+
+.matrix-detail-page .detail-source h2,
+.matrix-detail-page .detail-correction h2 {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.matrix-detail-page .detail-source-item small,
+.matrix-detail-page .detail-source > p {
+  color: #6b665f;
+  font-size: 12px;
+}
+
+.matrix-detail-page .cost-tabs button {
+  border-radius: 2px;
+}
+
+/* 공연장 사진: 큰 사진 + 회색 여백 대신 같은 크기의 사진 3열 */
+.matrix-detail-page .venue-photo-section {
+  margin-top: 48px;
+  border-top: 1px solid #171717;
+  padding-top: 22px;
+}
+
+.matrix-detail-page .venue-photo-section > h2 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -.015em;
+}
+
+.matrix-detail-page .venue-photo-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.matrix-detail-page .venue-photo-list > button {
+  grid-column: auto;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 0;
+  background: #e7e7e4;
+}
+
+.matrix-detail-page .venue-photo-list > button img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 767px) {
+  .matrix-detail-page .detail-field {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+
+  .matrix-detail-page .venue-photo-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .matrix-detail-page .venue-photo-list > button:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ── 2차 정리: 여백 줄이기 · 찾기 쉽게 ── */
+
+/* 첫 화면에서 대관 조건이 보이도록 대표 사진 높이를 줄임 */
+@media (min-width: 768px) {
+  .matrix-detail-page .venue-gallery-mosaic {
+    height: clamp(300px, 30vw, 420px);
+    border-radius: 2px;
+  }
+}
+
+.matrix-detail-page .detail-main > a:first-child {
+  min-height: 36px;
+  margin-bottom: 4px;
+}
+
+/* 대관·공간·장비·출처 메뉴: 스크롤해도 상단바 아래에 붙어 있음 */
+.matrix-detail-page .detail-main > nav {
+  position: sticky;
+  top: 64px;
+  z-index: 20;
+  margin-top: 16px;
+  border-top: 0;
+  border-bottom: 1px solid #171717;
+  background: #fff;
+}
+
+.matrix-detail-page .detail-layout {
+  margin-top: 8px;
+}
+
+.matrix-detail-page .detail-layout [id] {
+  scroll-margin-top: 120px;
+}
+
+/* 표: 제목과 행 간격을 줄임 */
+.matrix-detail-page .detail-section h2 {
+  padding: 18px 0 6px;
+  font-size: 18px;
+}
+
+.matrix-detail-page .detail-field {
+  padding: 10px 0;
+}
+
+.matrix-detail-page .detail-field dd {
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+/* 오른쪽 열: 상단바·메뉴 아래에 붙도록 */
+.matrix-detail-page .detail-aside-sticky {
+  top: 128px;
+  gap: 4px;
+}
+
+/* 사진 영역 아래 빈 공간 줄이기 */
+.matrix-detail-page .venue-photo-section {
+  margin: 40px 0 0;
+}
+
+@media (min-width: 768px) {
+  .matrix-detail-page .detail-main {
+    padding-bottom: 40px;
+  }
+}
+
+/* 중간 폭(노트북·창 분할): 오른쪽 열과 라벨 칸을 좁혀 본문을 넓힘 */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .matrix-detail-page .detail-layout {
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 36px;
+  }
+
+  .matrix-detail-page .detail-field {
+    grid-template-columns: 112px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .matrix-detail-page .detail-main > nav {
+    top: 64px;
+    gap: 0 20px;
+  }
+}
+
+/* ── 3차: 엔지니어 상세와 같은 규칙으로 맞춤 (프리랜서 사이트 방식) ──
+   탭 메뉴 모양, 오른쪽 문의·계산 박스, 모서리 반경(8~10px)을 두 페이지에서 같게 씁니다. */
+
+.matrix-detail-page .venue-gallery-mosaic {
+  border-radius: 8px;
+}
+
+/* 탭 메뉴: 엔지니어 상세와 같은 모양 */
+.matrix-detail-page .detail-main > nav {
+  gap: 0 24px;
+  margin-top: 24px;
+  border-bottom: 1px solid #e5e2dd;
+}
+
+.matrix-detail-page .detail-main > nav a {
+  min-height: 52px;
+  border-bottom: 2px solid transparent;
+  color: #6b665f;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.matrix-detail-page .detail-main > nav a:hover {
+  border-bottom-color: #1c1917;
+  color: #1c1917;
+  text-decoration: none;
+}
+
+.matrix-detail-page .detail-layout {
+  margin-top: 0;
+  align-items: start;
+}
+
+/* 본문 섹션: 굵은 선 대신 연한 구분선, 위아래 같은 간격 */
+.matrix-detail-page .detail-content > .detail-section,
+.matrix-detail-page .detail-content > div > .detail-section {
+  border-top: 0;
+  border-bottom: 1px solid #e5e2dd;
+  padding: 8px 0 24px;
+}
+
+.matrix-detail-page .detail-section h2 {
+  padding: 24px 0 8px;
+  font-size: 20px;
+}
+
+.matrix-detail-page .detail-field:last-child {
+  border-bottom: 0;
+}
+
+/* 오른쪽: 문의 + 대관료 계산을 하나의 박스로 */
+.matrix-detail-page .detail-aside-sticky {
+  top: 140px;
+  gap: 0;
+  padding-top: 24px;
+}
+
+.matrix-detail-page .detail-aside-sticky > section:first-child {
+  border: 1px solid #d6d3ce;
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  padding: 20px 20px 16px;
+}
+
+.matrix-detail-page .detail-aside-sticky .cost-calculator {
+  border: 1px solid #d6d3ce;
+  border-radius: 0 0 10px 10px;
+  padding: 16px 20px 20px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 4%);
+}
+
+.matrix-detail-page .detail-aside-sticky > .cost-calculator:first-child {
+  border-radius: 10px;
+}
+
+.matrix-detail-page .detail-aside-sticky > section:first-child:not(:has(+ .cost-calculator)) {
+  border-bottom: 1px solid #d6d3ce;
+  border-radius: 10px;
+}
+
+.matrix-detail-page .detail-primary-contact {
+  min-height: 48px;
+  border-radius: 6px;
+  font-size: 15px;
+}
+
+.matrix-detail-page .cost-tabs button {
+  border-radius: 6px;
+}
+
+.matrix-detail-page .detail-source {
+  margin-top: 24px;
+}
+
+.matrix-detail-page .detail-source,
+.matrix-detail-page .detail-correction {
+  border-top-color: #e5e2dd;
+}
+
+@media (max-width: 767px) {
+  .matrix-detail-page .detail-aside-sticky {
+    padding-top: 0;
+  }
+}
