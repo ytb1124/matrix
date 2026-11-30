@@ -1,3 +1,4 @@
+import { PublicDataLanguage } from "@/components/public-data-language";
 import { localizedMetadata } from "@/lib/localized-metadata";
 import { notFound } from "next/navigation";
 import { PrivateRiderEditor } from "@/components/private-rider-editor";
@@ -17,5 +18,5 @@ export default async function RiderFilePage({ params }: { params: Promise<{ id: 
   if (!/^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i.test(id)) notFound();
   const venues = (await getVenues()).map(({ slug, name, audio, backline, stageSize, updatedAt }) => ({ slug, name, audio, backline, stageSize, updatedAt }));
   return <div className="market-page rider-page"><MarketplaceHeader active="toolkit" />
-    <PrivateRiderEditor key={id} id={id} venues={venues} /><SiteFooter /></div>;
+    <PublicDataLanguage data={venues}><PrivateRiderEditor key={id} id={id} venues={venues} /></PublicDataLanguage><SiteFooter /></div>;
 }

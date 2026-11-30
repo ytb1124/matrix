@@ -2,10 +2,11 @@ import { translationModel, translationPrompt, translationInput, parseTranslation
 import seed from "./translations/seed.en.json" with { type: "json" };
 import generated from "./translations/generated.en.json" with { type: "json" };
 import sources from "./translations/source-catalog.json" with { type: "json" };
-import { hasKorean, normalizeText, type Dictionary } from "./i18n.ts";
+import { hasKorean, isSourceUrl, normalizeText, type Dictionary } from "./i18n.ts";
 
 export type TranslationBindings = { TRANSLATION_DB: D1Database; AI: { run(model: string, input: Record<string, unknown>): Promise<{ response?: string | Record<string, unknown> }> } };
 export type TranslationRow = { source: string; english: string; mode: "auto" | "manual"; status: "pending" | "ready" | "error"; updated_at: string; updated_by?: string | null; attempts: number };
+const staticSources = new Set(sources);
 const baseline: Dictionary = { ...generated, ...seed };
 export function effectiveEnglish(row: TranslationRow): string {
   return !row.updated_by && Object.hasOwn(seed,row.source) ? (seed as Dictionary)[row.source] : row.english;
@@ -14,6 +15,34 @@ export function effectiveEnglish(row: TranslationRow): string {
 export async function translationBindings(): Promise<TranslationBindings | null> {
   try { const { env } = await import("cloudflare:workers"); return (env as unknown as Partial<TranslationBindings>).TRANSLATION_DB ? env as unknown as TranslationBindings : null; }
   catch { return null; }
+}
+
+const unbundledSources = JSON.stringify(sources.filter(source => !Object.hasOwn(baseline, source)));
+
+export async function getUiDictionary(): Promise<Dictionary> {
+  const dictionary = { ...baseline };
+  const bindings = await translationBindings();
+  if (bindings) {
+    try {
+      const edits = await bindings.TRANSLATION_DB.prepare("SELECT source, english FROM translations WHERE (updated_by IS NOT NULL OR source IN (SELECT value FROM json_each(?))) AND status='ready' AND english<>''").bind(unbundledSources).all<{ source: string; english: string }>();
+      for (const row of edits.results) if (staticSources.has(row.source) || Object.hasOwn(seed, row.source)) dictionary[row.source] = row.english;
+    } catch { /* Bundled UI translations also work offline. */ }
+  }
+  return dictionary;
+}
+
+export async function translationsForPublicData(data: unknown): Promise<Dictionary> {
+  const keys = [...collectPublicStrings(data)].filter(key => !Object.hasOwn(baseline, key));
+  if (!keys.length) return {};
+  const bindings = await translationBindings();
+  if (!bindings) return {};
+  try {
+    const query = bindings.TRANSLATION_DB.prepare("SELECT source, english FROM translations WHERE source IN (SELECT value FROM json_each(?)) AND status='ready' AND english<>''");
+    const statements = [];
+    for (let i = 0; i < keys.length; i += 100) statements.push(query.bind(JSON.stringify(keys.slice(i, i + 100))));
+    const pages = await bindings.TRANSLATION_DB.batch<{ source: string; english: string }>(statements);
+    return Object.fromEntries(pages.flatMap(page => page.results.map(row => [row.source, row.english])));
+  } catch { return {}; }
 }
 
 export async function getEnglishDictionary(): Promise<Dictionary> {
@@ -28,6 +57,7 @@ export async function getEnglishDictionary(): Promise<Dictionary> {
 
 export function collectPublicStrings(value: unknown, target = new Set<string>()): Set<string> {
   if (typeof value === "string") {
+    if (!hasKorean(value) || isSourceUrl(value)) return target;
     // The detail page groups rates and equipment. Intro cards show individual entries.
     for (const part of [value, ...value.split(/\s+·\s+|[\r\n]+/)]) {
       const text = normalizeText(part);

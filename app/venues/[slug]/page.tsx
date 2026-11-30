@@ -1,3 +1,4 @@
+import { PublicDataLanguage } from "@/components/public-data-language";
 import type { Metadata } from "next";
 import { localizedMetadata } from "@/lib/localized-metadata";
 /* eslint-disable @next/next/no-html-link-for-pages */
@@ -42,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         title: `${venue.name} 대관·기술 정보 | MATRIX`,
         description: `${venue.name}의 대관료, 엔지니어, 오디오콘솔, PA, 백라인 정보를 확인하세요.`,
       }
-    : {});
+    : {}, venue);
 }
 
 function Field({ label, value }: { label: string; value: React.ReactNode }) {
@@ -202,7 +203,7 @@ export default async function VenueDetail({ params }: Props) {
     { label: "접근성", value: included(venue.facilities.accessibility) },
   ];
   return (
-    <div className={`matrix-detail-page ${styles.page}`}>
+    <PublicDataLanguage data={venue}><div className={`matrix-detail-page ${styles.page}`}>
       <header className="detail-topbar">
         <div>
           <SiteBrand />
@@ -538,6 +539,6 @@ export default async function VenueDetail({ params }: Props) {
         </div>
       )}
       <SiteFooter />
-    </div>
+    </div></PublicDataLanguage>
   );
 }

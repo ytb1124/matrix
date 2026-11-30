@@ -1,3 +1,6 @@
+import { translationsForPublicData } from "@/lib/translation-service";
+import { translateText } from "@/lib/i18n";
+import { PublicDataLanguage } from "@/components/public-data-language";
 import { localizedMetadata, requestLanguage } from "@/lib/localized-metadata";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -12,7 +15,9 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const engineer = await getEngineerByHomepageSlug((await params).slug);
   if (!engineer) return localizedMetadata({ title: "홈페이지를 찾을 수 없습니다", robots: { index: false, follow: false } });
-  const { t } = await requestLanguage();
+  const { locale, dictionary } = await requestLanguage();
+  const profileDictionary = locale === "en" ? { ...dictionary, ...await translationsForPublicData(engineer) } : dictionary;
+  const t = (text: string) => translateText(text, locale, profileDictionary);
   const title = `${t(engineer.displayName)} / ${engineer.roles.map(t).join(" · ") || "Sound Engineer"}`;
   const description = t(engineer.headline || engineer.bio || `${engineer.displayName}의 프로젝트, 작업 이력과 경력.`).slice(0, 180);
   const path = engineerHomepagePath(engineer.homepageSlug);
@@ -30,5 +35,5 @@ export default async function EngineerHomepagePage({ params }: Props) {
   // Drafts and pending revisions never enter this page or its metadata.
   const engineer = await getEngineerByHomepageSlug((await params).slug);
   if (!engineer) notFound();
-  return <EngineerHomepage engineer={engineer} />;
+  return <PublicDataLanguage data={engineer}><EngineerHomepage engineer={engineer} /></PublicDataLanguage>;
 }

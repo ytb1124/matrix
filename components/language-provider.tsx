@@ -68,6 +68,12 @@ export function LanguageProvider({ locale, dictionary: initial, children }: { lo
   return <LanguageContext.Provider value={context}>{children}{locale === "en" && status !== "idle" && <div className="language-status" role="status">{status === "loading" ? "Translating recently updated content…" : "Some new content is awaiting English translation."} <Link href="/">View Korean</Link></div>}</LanguageContext.Provider>;
 }
 
+export function ContentDictionary({ dictionary, children }: { dictionary: Dictionary; children: ReactNode }) {
+  const parent = useContext(LanguageContext);
+  const context = useMemo(() => ({ ...parent, dictionary: { ...parent.dictionary, ...dictionary } }), [parent, dictionary]);
+  return <LanguageContext.Provider value={context}>{children}</LanguageContext.Provider>;
+}
+
 export function useLanguage() {
   const context = useContext(LanguageContext);
   return { ...context, t: (text: string) => translateText(text, context.locale, context.dictionary), href: (path: string) => localizedHref(path, context.locale) };
@@ -76,7 +82,7 @@ export function useLanguage() {
 export function T({ children }: { children: ReactNode }) {
   const { locale, dictionary, request } = useContext(LanguageContext);
   const text = typeof children === "string" ? children : "";
-  useEffect(() => { if (text && !dictionary[normalizeText(text)]) request(text); }, [text, dictionary, request]);
+  useEffect(() => { if (text && !Object.hasOwn(dictionary, normalizeText(text)) && translateText(text, locale, dictionary) === text) request(text); }, [text, locale, dictionary, request]);
   if (Array.isArray(children)) return children.map((child, index) => <T key={index}>{child}</T>);
   return typeof children === "string" ? translateText(children, locale, dictionary) : children;
 }
@@ -87,7 +93,7 @@ export function L<Tag extends keyof JSX.IntrinsicElements>({ as, ...props }: { a
   const labels = ["aria-label", "title", "placeholder", "alt"];
   const optionText = as === "option" ? (Array.isArray(next.children) ? next.children.join("") : typeof next.children === "string" || typeof next.children === "number" ? String(next.children) : "") : "";
   const sourceLabels = [...labels.map(key => typeof next[key] === "string" ? next[key] as string : ""), optionText].join("\n");
-  useEffect(() => { sourceLabels.split("\n").forEach(text => { if (text && !dictionary[normalizeText(text)]) request(text); }); }, [sourceLabels, dictionary, request]);
+  useEffect(() => { sourceLabels.split("\n").forEach(text => { if (text && !Object.hasOwn(dictionary, normalizeText(text)) && translateText(text, locale, dictionary) === text) request(text); }); }, [sourceLabels, locale, dictionary, request]);
   for (const key of labels) if (typeof next[key] === "string") next[key] = translateText(next[key] as string, locale, dictionary);
   if (as === "a" && typeof next.href === "string") next.href = localizedHref(next.href, locale);
   if (as === "form" && typeof next.action === "string") next.action = localizedHref(next.action, locale);

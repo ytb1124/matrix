@@ -1,4 +1,5 @@
-import { localizedMetadata } from "@/lib/localized-metadata";
+import { translationsForPublicData } from "@/lib/translation-service";
+import { localizedMetadata, requestLanguage } from "@/lib/localized-metadata";
 import type { Metadata } from "next";
 import { MatrixIntro } from "@/components/matrix-intro";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
@@ -15,8 +16,10 @@ const pageMetadata: Metadata = {
     "공연을 준비하는 엔지니어와 아티스트를 위해. 동아방송예술대학교 음향제작학과 학생 네 명이 시작한 비영리 프로젝트 MATRIX입니다.",
 };
 
-export default function AboutPage() {
-  const data = getIntroData().then(data => ({
+export default async function AboutPage() {
+  const { locale } = await requestLanguage();
+  const data = getIntroData().then(async data => ({
+    translations: locale === "en" ? await translationsForPublicData(data) : undefined,
     ...data,
     venues: data.venues.map(venue => {
       const variants = imageManifest[venue.imageUrls[0]];

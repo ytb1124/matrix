@@ -1,23 +1,29 @@
 import { cache } from "react";
+import sourceCatalog from "./translations/source-catalog.json";
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import { hasKorean, localizedHref, translateText, translationCandidates } from "./i18n";
-import { getEnglishDictionary, publicTranslationSources, translateSources, translationBindings } from "./translation-service";
+import { getUiDictionary, collectPublicStrings, translationsForPublicData, translateSources, translationBindings } from "./translation-service";
 
 export const requestLanguage = cache(async () => {
   const incoming = await headers();
   const locale = (incoming.get("x-matrix-locale") ?? (await cookies()).get("matrix_locale")?.value) === "en" ? "en" : "ko";
   const path = incoming.get("x-matrix-pathname") || "/";
-  const dictionary = locale === "en" ? await getEnglishDictionary() : {};
+  const dictionary = locale === "en" ? await getUiDictionary() : {};
   return { locale: locale as "ko" | "en", path, dictionary, t: (text: string) => translateText(text, locale, dictionary) };
 });
 
-export async function localizedMetadata(metadata: Metadata): Promise<Metadata> {
-  const { locale, path, dictionary, t } = await requestLanguage();
+export async function localizedMetadata(metadata: Metadata, publicData?: unknown): Promise<Metadata> {
+  const language = await requestLanguage();
+  const { locale, path } = language;
+  const dictionary = locale === "en" && publicData
+    ? { ...language.dictionary, ...await translationsForPublicData(publicData) }
+    : language.dictionary;
+  const t = (text: string) => translateText(text, locale, dictionary);
   if (locale === "en") {
     const candidates=[...new Set([metadata.title,metadata.description].filter((value):value is string=>typeof value === "string").filter(value=>hasKorean(translateText(value,locale,dictionary))).flatMap(translationCandidates))].filter(source=>!Object.hasOwn(dictionary,source));
     if (candidates.length) {
-      const allowed=await publicTranslationSources();
+      const allowed=collectPublicStrings(publicData, new Set(sourceCatalog));
       const safe=candidates.filter(source=>allowed.has(source)).slice(0,8);
       const bindings=safe.length ? await translationBindings() : null;
       if (bindings) {

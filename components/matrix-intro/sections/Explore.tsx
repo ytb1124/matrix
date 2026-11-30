@@ -1,5 +1,6 @@
 // 서비스 이해 구간: 공연장 탐색 · 기술 조건 비교 · 엔지니어 탐색.
 // 공개 등록 데이터는 서버에서 전달합니다. 선택한 항목은 3D 격자의 칸으로 표시됩니다.
+import { ContentDictionary } from "@/components/language-provider";
 import { Suspense, use, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { copy } from '../content/copy';
 import type { IntroLinks } from '../content/links';
@@ -49,11 +50,16 @@ export function Explore(props: Props) {
             </div>
           </div>
         )}>
-          <ExploreDemo {...props} />
+          <LocalizedExploreDemo {...props} />
         </Suspense>
       </div>
     </section>
   );
+}
+
+function LocalizedExploreDemo(props: Props) {
+  const { translations } = use(props.data);
+  return translations ? <ContentDictionary dictionary={translations}><ExploreDemo {...props} /></ContentDictionary> : <ExploreDemo {...props} />;
 }
 
 function ExploreDemo({ data, links, onFocus }: Props) {

@@ -1,3 +1,4 @@
+import { PublicDataLanguage } from "@/components/public-data-language";
 import { localizedMetadata } from "@/lib/localized-metadata";
 import type { Metadata } from "next";
 import { getPublicEngineerDirectory } from "@/lib/engineer-data";
@@ -13,7 +14,8 @@ const pageMetadata: Metadata = {
 export const dynamic = "force-dynamic";
 export default async function EngineersPage() {
   const engineers = await getPublicEngineerDirectory();
-  return <EngineerDirectory engineers={engineers?.map(toEngineerDirectoryEntry) ?? []} unavailable={engineers === null} year={new Date().getFullYear()} />;
+  const entries = engineers?.map(toEngineerDirectoryEntry) ?? [];
+  return <PublicDataLanguage data={entries}><EngineerDirectory engineers={entries} unavailable={engineers === null} year={new Date().getFullYear()} /></PublicDataLanguage>;
 }
 
 export async function generateMetadata(): Promise<Metadata> { return localizedMetadata(pageMetadata); }

@@ -1,3 +1,4 @@
+import { PublicDataLanguage } from "@/components/public-data-language";
 import { localizedMetadata } from "@/lib/localized-metadata";
 import type { Metadata } from "next";
 import { MarketplaceSearchPage } from "@/components/marketplace/search-page";
@@ -28,11 +29,11 @@ export default async function VenuesPage({
   );
   const naverMapClientId = process.env.NEXT_PUBLIC_NAVER_MAP_CLIENT_ID ?? "";
   return (
-    <MarketplaceSearchPage
+    <PublicDataLanguage data={venues}><MarketplaceSearchPage
       initialVenues={venues}
       naverMapClientId={naverMapClientId}
       initialFilters={initialFilters}
-    />
+    /></PublicDataLanguage>
   );
 }
 

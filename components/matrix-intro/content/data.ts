@@ -37,6 +37,7 @@ export interface IntroEngineer {
   cells: number[];
 }
 export interface IntroData {
+  translations?: Record<string, string>;
   venues: IntroVenue[];
   engineers: IntroEngineer[];
   venuesAvailable: boolean;

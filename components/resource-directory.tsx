@@ -1,3 +1,4 @@
+import { PublicDataLanguage } from "@/components/public-data-language";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, AudioLines } from "lucide-react";
 import { resourceCategories, resourceSiteCount } from "@/lib/resource-sites";
@@ -12,7 +13,7 @@ export async function ResourceDirectory({ kind = "sites" }: { kind?: "sites" | "
 
   const tools = await getAudioToolkit();
   return (
-    <main className={styles.directory} id="resources-top">
+    <PublicDataLanguage data={tools.map(tool => tool.developerName)}><main className={styles.directory} id="resources-top">
       <header className={styles.heading}>
         <h1>Audio Toolkit</h1>
         <p className={styles.intro}>MATRIX 제작 도구와 라이더 작성, 음향 측정, 공연·예배 운영에 쓰는 외부 도구를 모았습니다.</p>
@@ -76,7 +77,7 @@ export async function ResourceDirectory({ kind = "sites" }: { kind?: "sites" | "
           </section>
           <a href="#resources-top" className={styles.backToTop}>맨 위로 <ArrowUpRight aria-hidden="true" /></a>
         </div>
-    </main>
+    </main></PublicDataLanguage>
   );
 }
 

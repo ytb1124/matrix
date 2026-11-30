@@ -1,3 +1,4 @@
+import { PublicDataLanguage } from "@/components/public-data-language";
 import type { Metadata } from "next";
 import { localizedMetadata } from "@/lib/localized-metadata";
 import { getVenues } from "@/lib/venue-data";
@@ -25,7 +26,7 @@ export default async function BreakEvenPage({ searchParams }: {
   }));
   return <div className="market-page">
     <MarketplaceHeader active="toolkit" />
-    <BreakEvenCalculator key={params.toString()} venues={venues} initial={parseBreakEvenState(params, venues)} />
+    <PublicDataLanguage data={venues}><BreakEvenCalculator key={params.toString()} venues={venues} initial={parseBreakEvenState(params, venues)} /></PublicDataLanguage>
     <SiteFooter />
   </div>;
 }

@@ -1,3 +1,4 @@
+import { PublicDataLanguage } from "@/components/public-data-language";
 import type { Metadata } from "next";
 import { localizedMetadata } from "@/lib/localized-metadata";
 import { notFound } from "next/navigation";
@@ -13,10 +14,10 @@ export const dynamic = "force-dynamic";
 export async function generateStaticParams() { return (await getEngineers()).map((engineer) => ({ slug: engineer.slug })); }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const engineer = await getEngineerBySlug((await params).slug);
-  return localizedMetadata({ ...(engineer ? { title: `${engineer.displayName} | MATRIX 엔지니어` } : {}), formatDetection: { telephone: false } });
+  return localizedMetadata({ ...(engineer ? { title: `${engineer.displayName} | MATRIX 엔지니어` } : {}), formatDetection: { telephone: false } }, engineer);
 }
 export default async function EngineerDetail({ params }: Props) {
   const engineer = await getEngineerBySlug((await params).slug);
   if (!engineer) notFound();
-  return <div className="matrix-page engineer-profile-page"><SiteHeader active="engineers" /><EngineerPublicProfile engineer={engineer} year={new Date().getFullYear()} /><SiteFooter /></div>;
+  return <div className="matrix-page engineer-profile-page"><SiteHeader active="engineers" /><PublicDataLanguage data={engineer}><EngineerPublicProfile engineer={engineer} year={new Date().getFullYear()} /></PublicDataLanguage><SiteFooter /></div>;
 }
