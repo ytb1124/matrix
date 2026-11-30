@@ -10,10 +10,11 @@ import { AccountLogin } from '@/components/account-login';
 import { MarketplaceVenueCard } from '@/components/marketplace/venue-card';
 import { EngineerCard } from '@/components/engineer-directory';
 import { CollectionViewToggle } from '@/components/collection-view-toggle';
-import type { Engineer, Venue } from '@/lib/venues';
+import type { EngineerDirectoryEntry } from '@/lib/engineer-directory-entry';
+import type { VenueSummary } from '@/lib/venue-data';
 import type { FavoriteKind } from '@/lib/favorites';
 
-export function FavoritesList({ venues, engineers, year }: { venues: Venue[]; engineers: Engineer[]; year: number }) {
+export function FavoritesList({ venues, engineers, year }: { venues: VenueSummary[]; engineers: EngineerDirectoryEntry[]; year: number }) {
   const { user, loading: authLoading } = useSiteAuth();
   const { items, loading, error, reload } = useFavorites();
   const [tab, setTab] = useState<FavoriteKind>('venue');
