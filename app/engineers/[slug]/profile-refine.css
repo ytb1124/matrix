@@ -97,6 +97,23 @@
   font-size: 14px;
 }
 
+.engineer-profile-page .ew-homepage-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 6px 12px;
+  border: 1px solid var(--ew-line-strong);
+  border-radius: 6px;
+  color: var(--ew-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.engineer-profile-page .ew-homepage-link:hover {
+  background: #f5f5f4;
+}
+
 /* 탭 메뉴: 스크롤하면 맨 위에 붙음 */
 .engineer-profile-page .ew-section-nav {
   position: sticky;
@@ -482,62 +499,58 @@
   font-weight: 700;
 }
 
-.engineer-profile-page .ew-primary-contact,
-.engineer-profile-page .ew-contact .ew-kakao-chat {
-  display: flex;
-  min-height: 48px;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 16px;
-  border-radius: 6px;
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.engineer-profile-page .ew-primary-contact {
-  background: var(--ew-text);
-  color: #fff;
-}
-
-.engineer-profile-page .ew-primary-contact:hover {
-  background: #000;
-}
-
 .engineer-profile-page .ew-contact-title {
-  margin: 20px 0 0;
-  color: var(--ew-muted);
-  font-size: 13px;
-  font-weight: 600;
+  margin: 20px 0 6px;
+  font-size: 15px;
+  font-weight: 700;
 }
 
 .engineer-profile-page .ew-contact-links {
-  gap: 0;
-  margin-top: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.engineer-profile-page .ew-contact-links > a,
-.engineer-profile-page .ew-contact-text {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  min-height: 0;
+.engineer-profile-page .ew-contact-links > li {
   border-bottom: 1px solid var(--ew-line);
-  padding: 10px 0;
-  font-size: 14px;
 }
 
-.engineer-profile-page .ew-contact-links > a > span,
-.engineer-profile-page .ew-contact-text > span {
+.engineer-profile-page .ew-contact-links a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  border-radius: 5px;
+  padding: 7px 6px;
+}
+
+.engineer-profile-page .ew-contact-links a:hover {
+  background: #f5f4f2;
+}
+
+.ew-contact-link-copy {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+
+.ew-contact-link-copy strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ew-contact-link-copy small {
+  color: var(--ew-muted);
+  font-size: 12px;
+}
+
+.ew-contact-icon,
+.ew-contact-arrow {
   flex: none;
   color: var(--ew-muted);
-  font-size: 13px;
-}
-
-.engineer-profile-page .ew-contact-links > a > strong {
-  min-width: 0;
-  text-align: right;
 }
 
 .engineer-profile-page .ew-contact-help {

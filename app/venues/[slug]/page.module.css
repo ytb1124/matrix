@@ -15,6 +15,10 @@
 .contact p { display: flex; align-items: baseline; gap: 7px; color: #45413c; font-size: 14px; overflow-wrap: anywhere; }
 .contact p svg { width: 13px; height: 13px; flex: none; align-self: center; }
 .contact p a { text-decoration: underline; text-underline-offset: 3px; }
+.preparationActions { display: grid; gap: 8px; }
+.preparationActions a { display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid #c9c5bd; border-radius: 6px; padding: 0 14px; color: #252321; font-size: 14px; font-weight: 650; }
+.preparationActions a:hover { border-color: #8e321e; color: #8e321e; }
+.preparationActions svg { width: 16px; height: 16px; flex: none; }
 .page :global(.cost-calculator) { border: 0; border-top: 1px solid #171717; border-radius: 0; background: none; padding-left: 0; padding-right: 0; color: #171717; }
 .page :global(.cost-calculator > p), .page :global(.cost-unavailable) { color: #595650; }
 .page :global(.cost-tabs button) { border-color: #c9c5bd; color: #45413c; }

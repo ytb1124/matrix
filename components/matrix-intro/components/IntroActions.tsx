@@ -1,5 +1,6 @@
 'use client';
 
+import { useLanguage } from "@/components/language-provider";
 import { useRef, useState } from 'react';
 import { MessageCircle } from 'lucide-react';
 import { useSiteAuth } from '@/components/site-auth-provider';
@@ -9,6 +10,7 @@ import type { IntroLinks } from '../content/links';
 import s from '../MatrixIntro.module.css';
 
 export function IntroActions({ links, showExplore = true }: { links: IntroLinks; showExplore?: boolean }) {
+  const { href } = useLanguage();
   const { supabase, user, loading } = useSiteAuth();
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState('');
@@ -29,7 +31,7 @@ export function IntroActions({ links, showExplore = true }: { links: IntroLinks;
           if (inFlight.current) return;
           inFlight.current = true; setPending(true); setMessage('');
           try {
-            window.location.assign(await kakaoAuthUrl(supabase.auth, authCallbackUrl(window.location.origin, '/account')));
+            window.location.assign(await kakaoAuthUrl(supabase.auth, authCallbackUrl(window.location.origin, href('/account'))));
           } catch (error) { setMessage(accountAuthError(error)); }
           finally { inFlight.current = false; setPending(false); }
         }}

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mapIntroVenue, mapIntroEngineer, loadIntroData } from '../lib/intro-data.ts';
+import { mapIntroVenue, mapIntroVenueSpecs, mapIntroEngineer, loadIntroData } from '../lib/intro-data.ts';
 import { sizeBands, roleKey } from '../components/matrix-intro/content/data.ts';
 
 const venue = (overrides = {}) => ({
@@ -34,21 +34,21 @@ function fixture(venueResult, engineerResult) {
 }
 
 test('registered equipment stays accurate and absent data never gains invented sources or dates', () => {
-  const result = mapIntroVenue(venue({
+  const specs = mapIntroVenueSpecs(venue({
     audio_systems: [{ foh_console: '실제 콘솔', main_pa: '' }],
     venue_staff: { sound_engineer_included: false, external_engineer_allowed: false },
     rental_rates: [{ day_type: 'weekday', price_krw: 0 }],
     last_checked_at: null, updated_at: '2026-10-24T03:00:00Z', sources: [],
-  }), 0);
-  assert.equal(result.specs.console.value, '실제 콘솔');
-  assert.equal(result.specs.console.status, 'provided');
-  assert.equal(result.specs.console.source, '출처 미기록');
-  assert.equal(result.specs.console.checked, '공연장 확인일 미기록');
-  assert.equal(result.specs.pa.value, undefined);
-  assert.equal(result.specs.pa.status, 'unknown');
-  assert.match(result.specs.engineer.value, /미포함/);
-  assert.match(result.specs.engineer.value, /동행 불가/);
-  assert.equal(result.rental.value, '평일 0원부터');
+  }));
+  assert.equal(specs.console.value, '실제 콘솔');
+  assert.equal(specs.console.status, 'provided');
+  assert.equal(specs.console.source, '출처 미기록');
+  assert.equal(specs.console.checked, '공연장 확인일 미기록');
+  assert.equal(specs.pa.value, undefined);
+  assert.equal(specs.pa.status, 'unknown');
+  assert.match(specs.engineer.value, /미포함/);
+  assert.match(specs.engineer.value, /동행 불가/);
+  assert.equal(mapIntroVenue(venue({ rental_rates: [{ day_type: 'weekday', price_krw: 0 }] }), 0).rental.value, '평일 0원부터');
   assert.equal(mapIntroVenue(venue({ slug: '' }), 0), null);
 });
 

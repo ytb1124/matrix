@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element, @next/next/no-html-link-for-pages */
-import { MessageCircle } from "lucide-react";
+import { ArrowUpRight, Link2, Mail, MessageCircle, Phone } from "lucide-react";
 import type { Engineer } from "@/lib/venues";
-import { groupedGear, profileLinks } from "@/lib/engineer-profile";
+import { engineerHomepagePath, groupedGear, profileLinks } from "@/lib/engineer-profile";
 import { careerTypes, formatServicePrice, safeContactLink, safeKakaoChatLink, safeProfileLink } from "@/lib/engineer-services";
 import { EngineerServiceCards } from "@/components/engineer-service-cards";
 import { formatKst } from "@/lib/date-format";
@@ -24,21 +24,33 @@ export function EngineerPublicProfile({ engineer: e, year }: { engineer: Enginee
   const publicLinks = directContact && !links.some((link) => safeContactLink(link.url) === directContact)
     ? [{ kind: "Contact", label: "연락처", url: directContact }, ...links] : links;
   const kakaoChat = publicLinks.map((link) => safeKakaoChatLink(link.url)).find(Boolean);
-  const otherLinks = publicLinks.filter((link) => safeKakaoChatLink(link.url) !== kakaoChat);
   const credits = (e.credits ?? []).filter((credit) => (credit.artist ?? "").trim() || (credit.project ?? "").trim());
   const featured = [...credits.filter((item) => item.featured), ...credits.filter((item) => !item.featured)];
   const featuredCredits = featured.slice(0,4);
   const remainingCredits = featured.slice(4);
   const hasSkills = Boolean(e.genres?.length || e.skills?.length || gear.length);
   const creditCard = (credit: (typeof credits)[number], index: number) => <article key={`${credit.project}-${index}`} className="ew-work"><div className="ew-work-label">{credit.role || "참여 작업"}{credit.featured && <span>대표 작업</span>}</div><h3>{credit.project || credit.artist}</h3>{credit.artist && credit.artist !== credit.project && <strong>{credit.artist}</strong>}<p>{[credit.venue,credit.date].filter(Boolean).join(" · ")}</p>{credit.description && <p className="ew-description">{credit.description}</p>}{credit.url && safeProfileLink(credit.url) && <a href={safeProfileLink(credit.url)!} target="_blank" rel="noreferrer">작업 보기 ↗</a>}</article>;
-  const primaryContact = kakaoChat ?? (otherLinks[0] ? safeContactLink(otherLinks[0].url) : null);
+  const primaryContact = kakaoChat ?? (publicLinks[0] ? safeContactLink(publicLinks[0].url) : null);
   const primaryIsWeb = Boolean(primaryContact && !/^(?:tel|mailto):/.test(primaryContact));
   const amounts = services.map((service) => service.priceType !== "quote" ? service.amount : null).filter((amount): amount is number => amount != null);
   const lowest = amounts.length ? Math.min(...amounts) : null;
   return <main className="engineer-detail-main ew-profile">
     <div className="ew-toolbar"><a href="/engineers">← 엔지니어 목록</a>{e.ownerManaged && <a href={`/engineers/me?profile=${encodeURIComponent(e.slug)}`}>내 프로필 수정</a>}</div>
     <div className="ew-layout"><div className="ew-content">
-    <section className="ew-hero"><div className="ew-photo">{e.profileImageUrl ? <img src={e.profileImageUrl} alt={`${e.displayName} 프로필`} /> : <span>{e.displayName.slice(0,1)}</span>}<FavoriteButton kind="engineer" id={e.id} name={e.displayName} /></div><div className="ew-identity"><h1>{e.displayName}</h1><p className="ew-role">{e.roles.join(" · ") || "Sound Engineer"}</p>{e.headline && <p className="ew-headline">{e.headline}</p>}<div className="ew-meta">{e.region && <span>{e.region}</span>}{years !== null && <span>경력 {years}년 · {e.careerStartYear}년 시작</span>}</div></div></section>
+    <section className="ew-hero">
+      <div className="ew-photo">{e.profileImageUrl ? <img src={e.profileImageUrl} alt={`${e.displayName} 프로필`} /> : <span>{e.displayName.slice(0,1)}</span>}<FavoriteButton kind="engineer" id={e.id} name={e.displayName} /></div>
+      <div className="ew-identity">
+        <h1>{e.displayName}</h1>
+        <p className="ew-role">{e.roles.join(" · ") || "Sound Engineer"}</p>
+        {e.headline && <p className="ew-headline">{e.headline}</p>}
+        <div className="ew-meta">{e.region && <span>{e.region}</span>}{years !== null && <span>경력 {years}년 · {e.careerStartYear}년 시작</span>}</div>
+        {e.homepageSlug && (
+          <a className="ew-homepage-link" href={engineerHomepagePath(e.homepageSlug)}>
+            개인 페이지로 보기
+          </a>
+        )}
+      </div>
+    </section>
     <nav className="ew-section-nav" aria-label="프로필 섹션">{services.length > 0 && <a href="#services">업무 · 요금</a>}{e.bio && <a href="#about">소개</a>}{credits.length > 0 && <a href="#works">대표 작업</a>}{career.length > 0 && <a href="#career">경력</a>}{certifications.length > 0 && <a href="#certifications">자격증</a>}{hasSkills && <a href="#skills">기술 · 장비</a>}{Boolean(experiences.length || unmatched.length) && <a href="#venues">공연장 경험</a>}</nav>
       {services.length > 0 ? <section className="ew-section" id="services"><header><h2>라이브 업무 · 요금</h2><span>KRW</span></header><EngineerServiceCards services={services}/><p className="ew-rate-note">최종 견적은 작업 범위와 일정에 따라 달라질 수 있습니다.</p></section> : <div className="ew-unlisted">공개된 업무 요금이 없습니다.</div>}
       {e.bio && <section className="ew-section" id="about"><header><h2>소개</h2></header><p className="ew-bio">{e.bio}</p></section>}
@@ -53,22 +65,32 @@ export function EngineerPublicProfile({ engineer: e, year }: { engineer: Enginee
           <h2 id="ew-panel-rates">업무 · 요금</h2>
           {services.length > 0 ? <ul>{services.map((service) => <li key={service.id}><a href="#services"><span>{service.title}</span><strong>{formatServicePrice(service)}</strong></a></li>)}</ul> : <p className="ew-contact-help">공개된 업무 요금이 없습니다.</p>}
         </section>
-        {kakaoChat ? <a className="ew-kakao-chat" href={kakaoChat} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden="true" />카카오톡으로 문의 <span aria-hidden="true">↗</span></a>
-          : primaryContact && <a className="ew-primary-contact" href={primaryContact} target={primaryIsWeb ? "_blank" : undefined} rel={primaryIsWeb ? "noreferrer" : undefined}>문의하기{primaryIsWeb && <span aria-hidden="true"> ↗</span>}</a>}
         <h2 className="ew-contact-title">연락처</h2>
-        {otherLinks.length > 0 && (
-          <div className="ew-contact-links">
-            {otherLinks.map((link, index) => {
+        {publicLinks.length > 0 && (
+          <ul className="ew-contact-links">
+            {publicLinks.map((link) => {
               const href = safeContactLink(link.url)!;
-              const direct = href.startsWith("tel:") || href.startsWith("mailto:");
+              const phone = href.startsWith("tel:");
+              const email = href.startsWith("mailto:");
+              const direct = phone || email;
+              const chat = Boolean(safeKakaoChatLink(href));
+              const Icon = phone ? Phone : email ? Mail : chat ? MessageCircle : Link2;
+              const detail = direct ? href.slice(href.indexOf(":") + 1) : new URL(href).hostname.replace(/^www\./i, "");
+              const label = link.label?.trim() || (phone ? "전화번호" : email ? "이메일" : chat ? "카카오톡 오픈채팅" : link.kind?.trim() || detail);
               return (
-                <a key={index} href={href} target={direct ? undefined : "_blank"} rel={direct ? undefined : "noreferrer"}>
-                  <span>{link.label || (href.startsWith("tel:") ? "전화번호" : link.kind)}</span>
-                  <strong>{href.replace(/^(?:mailto:|tel:)/, "")}{!direct && <span aria-hidden="true"> ↗</span>}</strong>
-                </a>
+                <li key={link.url}>
+                  <a href={href} target={direct ? undefined : "_blank"} rel={direct ? undefined : "noreferrer"}>
+                    <Icon className="ew-contact-icon" size={16} aria-hidden="true" />
+                    <span className="ew-contact-link-copy">
+                      <strong>{label}</strong>
+                      {label !== detail && <small>{detail}</small>}
+                    </span>
+                    {!direct && <ArrowUpRight className="ew-contact-arrow" size={15} aria-hidden="true" />}
+                  </a>
+                </li>
               );
             })}
-          </div>
+          </ul>
         )}
         {!publicLinks.length && <p className="ew-contact-help">공개된 연락처가 없습니다.</p>}
         <p className="ew-contact-note">업무·요금·경력은 엔지니어가 등록한 정보입니다.</p>

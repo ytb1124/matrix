@@ -4,7 +4,7 @@ import { createContext, createElement, useCallback, useContext, useEffect, useMe
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Globe } from "lucide-react";
-import { hasKorean, localizedHref, normalizeText, translateText, translationKey, unlocalizedPath, type Dictionary, type Locale } from "@/lib/i18n";
+import { hasKorean, isSourceUrl, localizedHref, normalizeText, translateText, translationKey, unlocalizedPath, type Dictionary, type Locale } from "@/lib/i18n";
 
 const LanguageContext = createContext({ locale: "ko" as Locale, dictionary: {} as Dictionary, request: (() => {}) as (text: string) => void });
 
@@ -49,7 +49,10 @@ export function LanguageProvider({ locale, dictionary: initial, children }: { lo
     }
   }, []);
   const request = useCallback((source: string) => {
-    if (locale !== "en" || !hasKorean(source) || /^https?:\/\/\S+$/.test(source)) return;
+    if (locale !== "en" || !hasKorean(source) || isSourceUrl(source)) return;
+    // Member-entered text on private pages stays in the browser. Their UI copy
+    // already ships in the English dictionary.
+    if (/^\/en\/(?:tools\/rider|account|engineers\/me)(?:\/|$)/.test(window.location.pathname)) return;
     const text = normalizeText(source);
     if (!text || Object.hasOwn(initial,text) || text.length > 4000 || !hasKorean(translateText(text,"en",initial))) return;
     for (const candidate of new Set([text, translationKey(text)])) {
@@ -99,8 +102,9 @@ export function L<Tag extends keyof JSX.IntrinsicElements>({ as, ...props }: { a
 }
 
 export function LocaleLink(props: ComponentPropsWithRef<typeof Link>) {
-  const { locale } = useContext(LanguageContext);
-  return <Link {...props} href={typeof props.href === "string" ? localizedHref(props.href, locale) : props.href} />;
+  const { t, href } = useLanguage();
+  return <Link {...props} href={typeof props.href === "string" ? href(props.href) : props.href}
+    aria-label={props["aria-label"] && t(props["aria-label"])} title={props.title && t(props.title)} />;
 }
 
 export function LanguageSwitch() {

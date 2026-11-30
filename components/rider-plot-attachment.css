@@ -1,0 +1,50 @@
+.rider-plot-attachment {
+  background: #fff;
+  color: #111;
+  margin: 0;
+  padding: 0;
+}
+.rider-plot-attachment input[hidden] { display: none; }
+.rider-plot-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding-block: 5px;
+}
+.rider-shell .rider-plot-controls :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 2px 0;
+  background: white;
+  border: 0;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rider-plot-empty {
+  min-height: clamp(120px, 23vw, 265px);
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  text-align: center;
+  border: 1px dashed #888;
+}
+.rider-plot-empty span { color: #555; font-size: 14px; }
+.rider-plot-preview canvas {
+  display: block;
+  width: 100%;
+  max-height: min(60vh, 520px);
+  object-fit: contain;
+  margin: 0 auto;
+  background: white;
+}
+.rider-plot-preview canvas[hidden] { display: none; }
+.rider-plot-delete { margin-block: 8px; }
+.rider-plot-pagination { align-items: center; }
+@media print {
+  .rider-plot-pagination, .rider-plot-empty { display: none; }
+  .rider-plot-preview canvas { max-height: 33vh; }
+}

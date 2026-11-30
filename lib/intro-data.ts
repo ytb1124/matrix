@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { publicDataClient } from './public-data-cache.ts';
-import type { IntroData, IntroVenue, IntroEngineer, SpecValue } from '../components/matrix-intro/content/data';
+import type { IntroData, IntroVenue, IntroEngineer, IntroVenueSpecs, SpecValue } from '../components/matrix-intro/content/data';
 
 type Row = Record<string, unknown>;
 const text = (value: unknown) => typeof value === 'string' ? value.trim() : '';
@@ -39,19 +39,10 @@ function publicImageUrl(raw: unknown, path: unknown, bucket: string, supabaseUrl
 export function mapIntroVenue(row: Row, index: number, supabaseUrl = ''): IntroVenue | null {
   const id = text(row.id), slug = text(row.slug), name = text(row.name);
   if (!id || !slug || !name) return null;
-  const audio = first(row.audio_systems), staff = first(row.venue_staff);
-  const equipment = rows(row.venue_equipment), sources = rows(row.sources);
   const imageUrls = [...new Set(rows(row.venue_images)
     .sort((a, b) => (number(a.sort_order) ?? 0) - (number(b.sort_order) ?? 0) || text(a.created_at).localeCompare(text(b.created_at)))
     .map((image) => publicImageUrl(image.public_url, image.storage_path, 'venue-images', supabaseUrl))
     .filter((url): url is string => url !== null))];
-  const source = sources.length ? `공연장 출처 ${sources.length}건` : '출처 미기록';
-  // Venue-level provenance is labelled as such, never as verification of a field.
-  const checked = date(row.last_checked_at);
-  const value = (raw: unknown): SpecValue => text(raw)
-    ? { value: text(raw), status: 'provided', source, checked: checked ? `공연장 확인 ${checked}` : '공연장 확인일 미기록' }
-    : unknown();
-  const byCategory = (categories: string[]) => join(equipment.filter((item) => categories.includes(text(item.category))).map((item) => item.raw_description));
   const seated = number(row.seated_capacity), standing = number(row.standing_capacity), general = number(row.capacity_people);
   const capacities = [general, seated, standing].filter((v): v is number => v !== null);
   const capacityLabel = seated !== null || standing !== null
@@ -65,22 +56,34 @@ export function mapIntroVenue(row: Row, index: number, supabaseUrl = ''): IntroV
     const amount = number(rate.price_krw);
     rental = amount !== null ? `${dayLabels[text(rate.day_type)]} ${amount.toLocaleString('ko-KR')}원부터` : text(rate.raw_text);
   }
+  return {
+    id, name, href: `/venues/${encodeURIComponent(slug)}`, imageUrls, area: text(row.area_label) || '기타',
+    capacity: capacities.length ? Math.max(...capacities) : null, capacityLabel,
+    rental: rental ? { value: rental, status: 'provided' } : unknown(), cells: cells(index),
+  };
+}
+
+export function mapIntroVenueSpecs(row: Row): IntroVenueSpecs {
+  const audio = first(row.audio_systems), staff = first(row.venue_staff);
+  const equipment = rows(row.venue_equipment), sources = rows(row.sources);
+  const source = sources.length ? `공연장 출처 ${sources.length}건` : '출처 미기록';
+  // Venue-level provenance is labelled as such, never as verification of a field.
+  const checked = date(row.last_checked_at);
+  const value = (raw: unknown): SpecValue => text(raw)
+    ? { value: text(raw), status: 'provided', source, checked: checked ? `공연장 확인 ${checked}` : '공연장 확인일 미기록' }
+    : unknown();
+  const byCategory = (categories: string[]) => join(equipment.filter((item) => categories.includes(text(item.category))).map((item) => item.raw_description));
   const support = join([
     typeof staff.sound_engineer_included === 'boolean' ? `음향 엔지니어 ${staff.sound_engineer_included ? '포함' : '미포함'}` : '',
     typeof staff.house_engineer_available === 'boolean' ? `상주 엔지니어 ${staff.house_engineer_available ? '가능' : '없음'}` : '',
     typeof staff.external_engineer_allowed === 'boolean' ? `외부 엔지니어 ${staff.external_engineer_allowed ? '동행 가능' : '동행 불가'}` : '',
   ]);
   return {
-    id, name, href: `/venues/${encodeURIComponent(slug)}`, imageUrls, area: text(row.area_label) || '기타',
-    capacity: capacities.length ? Math.max(...capacities) : null, capacityLabel,
-    rental: value(rental), cells: cells(index),
-    specs: {
-      console: value(audio.foh_console), pa: value(audio.main_pa), monitor: value(audio.monitor_system),
-      mic: value(join([audio.wired_mics, audio.wireless_mics])), di: value(audio.di_boxes),
-      backline: value(byCategory(['drums', 'guitar_amp', 'bass_amp', 'keyboard', 'backline_notes'])),
-      light: value(byCategory(['lighting_fixture', 'moving_light', 'follow_spot', 'lighting_console', 'lighting_notes'])),
-      engineer: value(support),
-    },
+    console: value(audio.foh_console), pa: value(audio.main_pa), monitor: value(audio.monitor_system),
+    mic: value(join([audio.wired_mics, audio.wireless_mics])), di: value(audio.di_boxes),
+    backline: value(byCategory(['drums', 'guitar_amp', 'bass_amp', 'keyboard', 'backline_notes'])),
+    light: value(byCategory(['lighting_fixture', 'moving_light', 'follow_spot', 'lighting_console', 'lighting_notes'])),
+    engineer: value(support),
   };
 }
 
@@ -99,7 +102,7 @@ const unavailable = (): IntroData => ({ venues: [], engineers: [], venuesAvailab
 
 export async function loadIntroData(client: Pick<SupabaseClient, 'from'>, supabaseUrl = ''): Promise<IntroData> {
   const results = await Promise.allSettled([
-    client.from('venues').select('id,slug,name,area_label,capacity_people,seated_capacity,standing_capacity,last_checked_at,venue_images(public_url,storage_path,sort_order,created_at),venue_staff(sound_engineer_included,house_engineer_available,external_engineer_allowed),audio_systems(foh_console,main_pa,monitor_system,wired_mics,wireless_mics,di_boxes),rental_rates(day_type,price_krw,raw_text),venue_equipment(category,raw_description),sources(source_type)').order('name').abortSignal(AbortSignal.timeout(6000)),
+    client.from('venues').select('id,slug,name,area_label,capacity_people,seated_capacity,standing_capacity,venue_images(public_url,storage_path,sort_order,created_at),rental_rates(day_type,price_krw,raw_text)').order('name').abortSignal(AbortSignal.timeout(6000)),
     client.from('engineers').select('id,slug,display_name,profile_image_url,profile_image_storage_path,roles,genres,headline,region,activity_areas,status,is_public,consent_confirmed').eq('status', 'approved').eq('is_public', true).eq('consent_confirmed', true).order('display_name').abortSignal(AbortSignal.timeout(6000)),
   ]);
   const read = (index: number) => {
@@ -121,5 +124,20 @@ export async function getIntroData(): Promise<IntroData> {
     return await loadIntroData(publicDataClient(url, key), url);
   } catch {
     return unavailable();
+  }
+}
+
+export async function getIntroVenueSpecs(ids: string[]): Promise<Record<string, IntroVenueSpecs> | null> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) return null;
+  try {
+    const { data, error } = await publicDataClient(url, key).from('venues')
+      .select('id,last_checked_at,venue_staff(sound_engineer_included,house_engineer_available,external_engineer_allowed),audio_systems(foh_console,main_pa,monitor_system,wired_mics,wireless_mics,di_boxes),venue_equipment(category,raw_description),sources(source_type)')
+      .in('id', ids)
+      .abortSignal(AbortSignal.timeout(6000));
+    if (error || !data) return null;
+    return Object.fromEntries(rows(data).map(row => [text(row.id), mapIntroVenueSpecs(row)]));
+  } catch {
+    return null;
   }
 }

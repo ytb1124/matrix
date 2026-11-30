@@ -2,8 +2,10 @@
 
 import type { VenueSummary } from "@/lib/venue-data";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, ChevronLeft, ChevronRight, List, Map, Search, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { ChevronDown, ChevronLeft, ChevronRight, Map, Search, X } from "lucide-react";
+import { CollectionViewToggle, type CollectionLayout } from "@/components/collection-view-toggle";
+import { createBrowserPreference } from "@/lib/browser-preference";
 import { MarketplaceComparison } from "@/components/marketplace/comparison";
 import { MarketplaceFilterBar } from "@/components/marketplace/filter-bar";
 import {
@@ -21,11 +23,14 @@ import { MarketplaceHeader } from "@/components/marketplace/header";
 import { formatWon, normalizeVenueCategory, VENUE_CATEGORIES } from "@/lib/venues";
 import { useLanguage } from "@/components/language-provider";
 import { translateText } from "@/lib/i18n";
+import { comparisonSearchParams, readComparisonSelection } from "@/lib/venue-comparison";
+import "./comparison.css";
 
 import { CONSOLE_FILTERS, consoleMatches, parseConsoleFilter, type ConsoleType } from "@/lib/venue-console-filter";
 
 type SortKey = "price" | "capacity" | "updated";
-type ViewMode = "list" | "map";
+type ViewMode = "split" | "list" | "map";
+const mapViewPreference = createBrowserPreference<ViewMode>("matrix:venue-map-view", "split", ["split", "list", "map"]);
 const PRICE_MAX = 3_000_000;
 const PAGE_SIZE = 21;
 
@@ -127,12 +132,19 @@ export function MarketplaceSearchPage({
       ? initialFilters.sort
       : "updated") as SortKey,
   );
-  const [view, setView] = useState<ViewMode>(
-    initialFilters.view === "map" ? "map" : "list",
+  const [viewParam, setViewParam] = useState<ViewMode | undefined>(
+    initialFilters.view === "map" || initialFilters.view === "list" ? initialFilters.view : undefined,
+  );
+  const savedView = useSyncExternalStore(mapViewPreference.subscribe, mapViewPreference.getSnapshot, mapViewPreference.getServerSnapshot);
+  const view = viewParam ?? savedView;
+  const mapCollapsed = view === "list";
+  const mapFocused = view === "map";
+  const [layoutParam, setLayoutParam] = useState<CollectionLayout | undefined>(
+    initialFilters.layout === "list" || initialFilters.layout === "grid" ? initialFilters.layout : undefined,
   );
   const [filterOpen, setFilterOpen] = useState(false);
-  const [selectedSlugs, setSelectedSlugs] = useState<string[]>([]);
-  const [compareOpen, setCompareOpen] = useState(false);
+  const [selectedSlugs, setSelectedSlugs] = useState(() => readComparisonSelection(initialFilters.compare, initialVenues.map(venue => venue.slug)));
+  const [compareOpen, setCompareOpen] = useState(initialFilters.comparison === "true" && selectedSlugs.length >= 2);
 
   useEffect(() => {
     if (!filterOpen && !compareOpen) return;
@@ -271,15 +283,21 @@ export function MarketplaceSearchPage({
   const pageVenues = venues.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   useEffect(() => {
-    const params = new URLSearchParams(filterKey);
-    if (view !== "list") params.set("view", view);
+    const params = comparisonSearchParams(filterKey, selectedSlugs, compareOpen);
+    if (viewParam) params.set("view", viewParam);
+    if (layoutParam) params.set("layout", layoutParam);
     if (page > 1) params.set("page", String(page));
     window.history.replaceState(
       null,
       "",
       `${window.location.pathname}${params.size ? `?${params}` : ""}`,
     );
-  }, [filterKey, page, view]);
+  }, [filterKey, page, viewParam, layoutParam, selectedSlugs, compareOpen]);
+
+  function setView(nextView: ViewMode) {
+    mapViewPreference.set(nextView);
+    setViewParam(undefined);
+  }
 
   function goToPage(nextPage: number) {
     setPagination({ filterKey, page: nextPage });
@@ -365,30 +383,35 @@ export function MarketplaceSearchPage({
       </MarketplaceHeader>
 
       <section className="market-filter-bar" aria-label="공연장 필터">
-        <MarketplaceFilterBar
-          area={area}
-          areas={areas}
-          venueType={venueType}
-          venueTypes={venueTypes}
-          day={day}
-          capacity={capacity}
-          hasCapacity={hasCapacity}
-          advancedCount={advancedCount}
-          onArea={setArea}
-          onVenueType={setVenueType}
-          onDay={setDay}
-          onCapacity={setCapacity}
-          onOpenAdvanced={() => setFilterOpen(true)}
-        />
+        <div className="market-venue-filter-row">
+          <MarketplaceFilterBar
+            area={area}
+            areas={areas}
+            venueType={venueType}
+            venueTypes={venueTypes}
+            day={day}
+            capacity={capacity}
+            hasCapacity={hasCapacity}
+            advancedCount={advancedCount}
+            onArea={setArea}
+            onVenueType={setVenueType}
+            onDay={setDay}
+            onCapacity={setCapacity}
+            onOpenAdvanced={() => setFilterOpen(true)}
+          />
+          <button type="button" className="market-filter-more market-map-toggle" aria-controls="venue-map" aria-expanded={!mapCollapsed} onClick={() => setView(mapCollapsed ? "split" : "list")}>
+            <Map aria-hidden="true" />
+            {mapCollapsed ? "지도 펼치기" : "지도 접기"}
+          </button>
+          <button type="button" className="market-filter-more market-map-toggle market-mobile-map-toggle" aria-controls="venue-map" aria-expanded={mapFocused} onClick={() => setView(mapFocused ? "list" : "map")}>
+            <Map aria-hidden="true" />
+            {mapFocused ? "지도 접기" : "지도 펼치기"}
+          </button>
+        </div>
       </section>
 
-      <div className="market-mobile-switch" role="group" aria-label="공연장 보기 방식">
-        <button type="button" className={view === "list" ? "is-active" : ""} aria-pressed={view === "list"} onClick={() => setView("list")}><List aria-hidden="true" />목록</button>
-        <button type="button" className={view === "map" ? "is-active" : ""} aria-pressed={view === "map"} onClick={() => setView("map")}><Map aria-hidden="true" />지도</button>
-      </div>
-
-      <main className={`market-results${view === "map" ? " map-focus" : ""}`}>
-        <section className="market-list-pane">
+      <main className={`market-results${mapFocused ? " map-focus" : ""}${mapCollapsed ? " map-collapsed" : ""}`}>
+        <section className="market-list-pane" data-collection>
           <div className="market-results-heading">
             <div>
               <div>
@@ -405,19 +428,28 @@ export function MarketplaceSearchPage({
                 </button>
               )}
             </div>
-            <label>
-              <span>정렬</span>
-              <select
-                value={sort}
-                onChange={(event) => setSort(event.target.value as SortKey)}
-              >
-                <option value="updated">최근 수정순</option>
-                <option value="price">대관료 낮은 순</option>
-                <option value="capacity">수용 인원 많은 순</option>
-              </select>
-              <ChevronDown />
-            </label>
+            <div className="market-result-actions">
+              <label>
+                <span>정렬</span>
+                <select aria-label="공연장 정렬" value={sort} onChange={(event) => setSort(event.target.value as SortKey)}>
+                  <option value="updated">최근 수정순</option>
+                  <option value="price">대관료 낮은 순</option>
+                  <option value="capacity">수용 인원 많은 순</option>
+                </select>
+                <ChevronDown aria-hidden="true" />
+              </label>
+              <CollectionViewToggle layout={layoutParam} onChange={() => setLayoutParam(undefined)} />
+            </div>
           </div>
+          <nav className="market-condition-presets" aria-label="공연장 조건 바로 찾기">
+            {/* Full navigation reinitializes the search form from the preset's server-provided query parameters. */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a className="market-filter-more" aria-current={filterKey === "capacityMin=100" ? "page" : undefined} href="/venues?capacityMin=100">100명 이상 수용</a>
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a className="market-filter-more" aria-current={filterKey === "maxPrice=500000&sort=price" ? "page" : undefined} href="/venues?day=saturday&maxPrice=500000&sort=price">토요일 50만 원 이하</a>
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a className="market-filter-more" aria-current={filterKey === "bandEquipment=true" ? "page" : undefined} href="/venues?bandEquipment=true">드럼·기타·베이스 앰프 구비</a>
+          </nav>
           {venues.length === 0 ? (
             <div className="market-empty">
               <h2>조건에 맞는 공연장이 없습니다</h2>
@@ -455,8 +487,8 @@ export function MarketplaceSearchPage({
             </>
           )}
         </section>
-        <aside className="market-map-pane" aria-label="공연장 위치 지도">
-          <NaverVenueMap key={view} venues={venues} clientId={naverMapClientId} />
+        <aside id="venue-map" className="market-map-pane" aria-label="공연장 위치 지도" hidden={mapCollapsed}>
+          {!mapCollapsed && <NaverVenueMap key={view} venues={venues} clientId={naverMapClientId} />}
         </aside>
       </main>
 
@@ -485,6 +517,8 @@ export function MarketplaceSearchPage({
       {compareOpen && (
         <MarketplaceComparison
           venues={selected}
+          day={day}
+          sharePath={`/venues?${comparisonSearchParams(filterKey, selectedSlugs, true)}`}
           onClose={() => setCompareOpen(false)}
         />
       )}

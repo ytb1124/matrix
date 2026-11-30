@@ -1,7 +1,8 @@
+import { isSourceUrl } from '../lib/i18n.ts';
 import fs from 'node:fs';
 import os from 'node:os';
 import { createClient } from '@supabase/supabase-js';
-import { translationModel, translationPrompt, parseTranslations } from '../lib/translations/model.ts';
+import { translationModel, translationPrompt, translationInput, parseTranslations } from '../lib/translations/model.ts';
 
 // Deployment/backfill utility. Uses the existing Wrangler login in memory;
 // credentials are never written to translation data or browser bundles.
@@ -43,7 +44,7 @@ const persist = async (values, manual = false) => {
   }
 };
 await persist(Object.fromEntries(Object.entries(seed).filter(([text]) => !cached[text])), true);
-const missing = [...sourceSet].filter(text => !Object.hasOwn(translations,text) && !/^https?:\/\/\S+$/.test(text));
+const missing = [...sourceSet].filter(text => !Object.hasOwn(translations,text) && !isSourceUrl(text));
 console.log(`Translation backfill: ${missing.length} new strings; ${Object.keys(translations).length} cached or curated.`);
 fs.mkdirSync('.codex/translation-review',{recursive:true});
 let position=0, complete=0, errors=0;
@@ -53,7 +54,7 @@ const worker = async () => {
   while(position < missing.length) {
     const batch=missing.slice(position, position+batchSize); position+=batch.length;
     try {
-      const result=await call(`ai/run/${translationModel}`,{messages:[{role:'system',content:translationPrompt},{role:'user',content:JSON.stringify(Object.fromEntries(batch.map((text,i)=>[String(i),text])))}],temperature:0,max_tokens:4096,response_format:{type:'json_object'}});
+      const result=await call(`ai/run/${translationModel}`,{messages:[{role:'system',content:translationPrompt},{role:'user',content:translationInput(batch)}],temperature:0,max_tokens:4096,response_format:{type:'json_object'}});
       const values=parseTranslations(result.response ?? result.choices?.[0]?.message?.content,batch);
       await persist(values);
       complete+=batch.length;

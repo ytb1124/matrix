@@ -24,6 +24,9 @@
 .favorite-login-kakao[aria-disabled]{opacity:.6;cursor:wait}
 .favorite-login-help{color:#77736d;font-size:12px;line-height:1.7;text-align:center}.favorite-login-error{color:#a63b2d;font-size:13px;line-height:1.7}
 .favorites-page{background:#fff;color:#171717}
+.favorites-view-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 30px; border-bottom: 1px solid #dedbd5; }
+.favorites-view-bar .favorites-tabs { margin-bottom: 0; border-bottom: 0; }
+.favorites-view-bar .collection-view-toggle { margin-bottom: 8px; }
 .favorites-main{max-width:1280px;min-height:calc(100svh - 220px);margin:auto;padding:56px 28px 72px}
 .favorites-heading{margin-bottom:32px}.favorites-heading>p{font-size:11px;font-weight:750;letter-spacing:.12em;color:#8e3b27}.favorites-heading h1{margin:10px 0 14px;font-size:36px;font-weight:750;letter-spacing:-.05em}.favorites-heading>span{font-size:14px;line-height:1.8;color:#77736d}
 .favorites-tabs{display:flex;gap:28px;border-bottom:1px solid #dedbd5;margin-bottom:30px}.favorites-tabs>button{display:flex;min-height:52px;align-items:center;gap:9px;margin-bottom:-1px;border-bottom:2px solid transparent;padding:4px 0 16px;color:#77736d;font-size:16px;font-weight:650}.favorites-tabs>button[aria-selected=true]{border-color:#171717;color:#171717}.favorites-tabs span{border-radius:20px;background:#f3f2ef;padding:2px 8px;font-size:12px;font-weight:550}

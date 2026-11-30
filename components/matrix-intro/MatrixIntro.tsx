@@ -21,7 +21,7 @@ import { Finale } from './sections/Finale';
 import s from './MatrixIntro.module.css';
 
 export interface MatrixIntroProps {
-  data: IntroData;
+  data: Promise<IntroData>;
   /** CTA 링크 덮어쓰기 */
   links?: Partial<IntroLinks>;
   className?: string;

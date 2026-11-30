@@ -6,6 +6,7 @@ type AudioTool = {
   thumbnail: string;
   subtitle?: string;
   href: string;
+  tutorialHref?: string;
   overviewHref?: string;
   downloadHref?: string;
   description: string;
@@ -38,6 +39,7 @@ export const audioTools: readonly AudioTool[] = [
     thumbnail: "/toolkit-thumbnails/tutti.jpg",
     subtitle: "Immersive Processor",
     href: "https://taebin.link/tutti/",
+    tutorialHref: "https://youtu.be/c9AyIaGlUN0",
     overviewHref: "https://taebin.link/ko/projects/spatial-renderer-system-identification",
     description: "유명 제조사의 패닝 알고리즘을 구현한 이머시브 프로세서입니다.",
     developerId: "173b85bb-d701-41f4-88c5-07514dbde825",
@@ -45,12 +47,23 @@ export const audioTools: readonly AudioTool[] = [
   },
   {
     id: "trackform",
-    name: "Trackform",
-    thumbnail: "/toolkit-thumbnails/trackform.png",
+    name: "Passaggio",
+    thumbnail: "/toolkit-thumbnails/passaggio.webp",
     subtitle: "Audio to MIDI Converter",
-    href: "https://taebin.link/ko/projects/audio-to-midi-system",
-    downloadHref: "https://github.com/ytb1124/audio-to-midi/releases/tag/v0.3.0",
+    href: "https://taebin.link/ko/projects/passaggio",
+    downloadHref: "https://github.com/ytb1124/passaggio/releases/tag/v0.3.1",
     description: "오디오를 MIDI로 변환하고, 편집·미리 듣기·MIDI 내보내기를 지원하는 도구입니다.",
+    developerId: "173b85bb-d701-41f4-88c5-07514dbde825",
+    developerName: "유태빈",
+  },
+  {
+    id: "ponte",
+    name: "Ponte",
+    thumbnail: "/toolkit-thumbnails/ponte.webp",
+    subtitle: "AES67 Virtual Sound Card for macOS",
+    href: "https://github.com/ytb1124/ponte/tree/v0.1.1#readme",
+    downloadHref: "https://github.com/ytb1124/ponte/releases/tag/v0.1.1",
+    description: "Ponte는 DVS(Dante Virtual Soundcard)처럼 Mac을 가상 사운드카드로 쓰는 무료 앱입니다. AES67로 최대 64채널씩 주고받을 수 있고, Mac에서 보내는 오디오는 Dante Controller 목록에 표시됩니다. Brooklyn II, Brooklyn 3, Broadway, Dante HC, Dante IP Core, Dante PCIe 기반 Dante 장비 중 AES67을 지원하는 모델은 AES67 모드를 켜면 Ponte와 오디오를 주고받을 수 있습니다.",
     developerId: "173b85bb-d701-41f4-88c5-07514dbde825",
     developerName: "유태빈",
   },
@@ -65,6 +78,51 @@ export const audioTools: readonly AudioTool[] = [
     developerName: "안유림",
   },
 ];
+
+type ExternalAudioTool = {
+  id: string;
+  name: string;
+  href: string;
+  provider: string;
+  environment: string;
+  description: string;
+};
+
+// Link to the publisher's current product page so installation and licensing
+// information remains with the provider rather than a copied download.
+export const externalAudioTools: readonly ExternalAudioTool[] = [
+  {
+    id: "ridermaker",
+    name: "Ridermaker",
+    href: "https://ridermaker.com/",
+    provider: "Ridermaker",
+    environment: "웹 브라우저 · 무료 PDF 출력 / 유료 확장 기능",
+    description: "악기와 음향 장비를 배치해 스테이지 플롯과 인풋 리스트를 만들고, 공연장에 보낼 테크니컬 라이더를 PDF로 내보냅니다.",
+  },
+  {
+    id: "church-live-pro",
+    name: "Church Live Pro",
+    href: "https://churchlivepro.com/",
+    provider: "최가이버",
+    environment: "Windows · macOS · 베타 무료 / 유료 전환 예정",
+    description: "가사·성경·PPT 화면과 녹화·송출, 디지털 믹서와 휴대폰 원격 제어를 한곳에서 운영하는 국내 개인 개발 예배 통합 프로그램입니다.",
+  },
+  {
+    id: "ring-out",
+    name: "Ring Out",
+    href: "https://duskaudio.com/plugins/ring-out/",
+    provider: "Dusk Audio",
+    environment: "Windows · macOS · Linux · 무료 오픈소스",
+    description: "최대 20개의 자동 노치 필터로 피드백 주파수를 억제하는 플러그인입니다. 사전 링아웃과 수동 CATCH를 지원하며, 오디오 호스트에서 사용합니다.",
+  },
+];
+
+export const planningTools = [
+  { name: "라이더 작업실", href: "/tools/rider", description: "연주자별 장비 요청, Ridermaker 무대도, 인풋 리스트를 공연장에 보낼 PDF로 정리하세요." },
+  { name: "공연 손익분기 계산기", href: "/tools/break-even", description: "공연장 대관료와 제작비를 입력하고 손익분기 관객 수, 예상 손익과 팀별 부담금을 계산합니다." },
+] as const;
+
+export const audioToolCount = audioTools.length + externalAudioTools.length + planningTools.length;
 
 export async function getAudioToolkit() {
   const engineers = await getEngineers();

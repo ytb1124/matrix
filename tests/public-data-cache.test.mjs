@@ -9,11 +9,10 @@ const request = (query = 'select=*', headers = {}) => new Request(`${origin}/res
 });
 const json = (body = [{ slug: 'one' }]) => Response.json(body);
 
-test('anonymous reads deduplicate, vary by slug, and expire after five minutes', async () => {
+test('completed anonymous reads are reused, vary by slug, and expire after five minutes', async () => {
   let calls = 0, time = 0;
   const read = createPublicDataFetch(origin, key, { now: () => time, fetcher: async () => { calls++; return json(); } });
-  const responses = await Promise.all(Array.from({ length: 5 }, () => read(request('slug=eq.one'))));
-  for (const response of responses) assert.deepEqual(await response.json(), [{ slug: 'one' }]);
+  for (let i = 0; i < 5; i++) assert.deepEqual(await (await read(request('slug=eq.one'))).json(), [{ slug: 'one' }]);
   assert.equal(calls, 1);
   await read(request('slug=eq.one')); assert.equal(calls, 1);
   await read(request('slug=eq.two')); assert.equal(calls, 2);

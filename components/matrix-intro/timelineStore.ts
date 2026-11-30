@@ -13,7 +13,8 @@ export function createTimeline() {
   let root: HTMLElement | null = null;
   let sections: HTMLElement[] = [];
   let tops: number[] = [];
-  let marks: { el: HTMLElement; section: number; at: number; until: number; flow: boolean }[] = [];
+  let progress: number[] = [];
+  let marks: { el: HTMLElement; section: number; at: number; until: number; flow: boolean; hasControls: boolean }[] = [];
   let t = 0;
   let headerOffset = 0;
   let end = 1;
@@ -26,12 +27,18 @@ export function createTimeline() {
     headerOffset = parseFloat(getComputedStyle(root).getPropertyValue('--mx-header')) || 0;
     end = Math.max(root.getBoundingClientRect().bottom + window.scrollY - window.innerHeight + headerOffset, 1);
     tops = sections.map((s) => s.getBoundingClientRect().top + window.scrollY);
+    progress = [];
     marks = [];
     const portrait = matchMedia('(max-width: 759px) and (orientation: portrait)').matches;
     sections.forEach((s, si) => {
-      s.querySelectorAll<HTMLElement>('[data-at]').forEach((el) =>
-        marks.push({ el, section: si, at: parseFloat(el.dataset.at!), until: el.dataset.until ? parseFloat(el.dataset.until) : Infinity, flow: portrait && s.dataset?.mobileFlow !== undefined }),
-      );
+      s.querySelectorAll<HTMLElement>('[data-at]').forEach((el) => marks.push({
+        el,
+        section: si,
+        at: parseFloat(el.dataset.at!),
+        until: el.dataset.until ? parseFloat(el.dataset.until) : Infinity,
+        flow: portrait && s.dataset?.mobileFlow !== undefined,
+        hasControls: el.tagName !== 'BUTTON' && !!el.querySelector('a, button, input, select'),
+      }));
     });
   };
 
@@ -50,15 +57,21 @@ export function createTimeline() {
       }
     }
     t = next;
-    sections.forEach((s, i) => s.style.setProperty('--p', String(Math.min(1, Math.max(0, t - i)))));
+    sections.forEach((s, i) => {
+      const value = Math.min(1, Math.max(0, t - i));
+      if (progress[i] === value) return;
+      s.style.setProperty('--p', String(value));
+      progress[i] = value;
+    });
     for (const m of marks) {
       const local = t - m.section;
       m.el.toggleAttribute('data-on', m.flow || (local >= m.at && local < m.until));
       m.el.toggleAttribute('data-past', !m.flow && local >= m.until);
       // Hide whole control groups outside their scene, while keeping all three
       // step buttons available when their navigation rail is on screen.
-      if (m.el.tagName !== 'BUTTON' && m.el.querySelector('a, button, input, select')) {
-        m.el.inert = !m.flow && (local < m.at || local >= m.until);
+      if (m.hasControls) {
+        const inert = !m.flow && (local < m.at || local >= m.until);
+        if (m.el.inert !== inert) m.el.inert = inert;
       }
     }
     listeners.forEach((l) => l(t));

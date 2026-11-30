@@ -6,6 +6,8 @@
   "workers_dev": false,
   "preview_urls": false,
   "routes": [
-    { "pattern": "stagematrix.site/files/audio-toolkit/sound-tools*", "zone_name": "stagematrix.site" }
+    { "pattern": "stagematrix.site/files/audio-toolkit/sound-tools*", "zone_name": "stagematrix.site" },
+    { "pattern": "stagematrix.site/files/audio-toolkit/stereo-microphone*", "zone_name": "stagematrix.site" },
+    { "pattern": "stagematrix.site/files/audio-toolkit/unison-audio*", "zone_name": "stagematrix.site" }
   ]
 }

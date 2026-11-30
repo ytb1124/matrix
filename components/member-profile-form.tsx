@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/language-provider";
 import { useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useSiteAuth } from "@/components/site-auth-provider";
@@ -19,6 +20,7 @@ export function MemberProfileForm({ next = "/", setup = false }: { next?: string
 }
 
 export function MemberProfileFields({ supabase, initial, initialRevision = null, existing, setup, next, onSaved }: { supabase: SupabaseClient; initial: MemberDraft; initialRevision?: string | null; existing: boolean; setup: boolean; next: string; onSaved: () => Promise<void> }) {
+  const { href } = useLanguage();
   const [draft, setDraft] = useState(initial);
   const [revision, setRevision] = useState(initialRevision);
   const [pending, setPending] = useState(false);
@@ -38,7 +40,7 @@ export function MemberProfileFields({ supabase, initial, initialRevision = null,
       setDraft(value);
       setRevision(result.data.updated_at ?? revision);
       await onSaved();
-      if (setup) window.location.replace(safeAuthNext(next) === "/account" ? "/" : safeAuthNext(next));
+      if (setup) window.location.replace(href(safeAuthNext(next) === "/account" ? "/" : safeAuthNext(next)));
       else setMessage("닉네임, 활동 분야와 수신동의 설정을 저장했습니다.");
     } catch (reason) { setError(memberProfileError(reason)); }
     finally { inFlight.current = false; setPending(false); }

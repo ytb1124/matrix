@@ -37,11 +37,11 @@ export function marketplaceCapacity(venue: VenueSummary) {
 export const marketplaceHasBandKit = (venue: VenueSummary) => Boolean(venue.backline.drums && venue.backline.guitarAmp && venue.backline.bassAmp);
 export const marketplaceHasEngineer = (venue: VenueSummary) => venue.staff.soundEngineer === true || venue.staff.houseEngineerAvailable === true;
 
-function VenuePhoto({ venue }: { venue: VenueSummary }) {
+export function VenuePhoto({ venue, compact = false }: { venue: VenueSummary; compact?: boolean }) {
   const [failed, setFailed] = useState(false);
   const image = venue.images?.[0];
-  if (!image || failed) return <VenueCover name={venue.name} accent={venue.accent} />;
-  return <PublicImage sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 400px" src={image} alt={`${venue.name} 공연장`} onError={() => setFailed(true)} />;
+  if (!image || failed) return <VenueCover name={venue.name} accent={venue.accent} compact={compact} />;
+  return <PublicImage sizes={compact ? "(max-width: 767px) 150px, 300px" : "(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 400px"} src={image} alt={compact ? "" : `${venue.name} 공연장`} onError={() => setFailed(true)} />;
 }
 
 export function MarketplaceVenueCard({ venue, day, selected = false, onCompare }: { venue: VenueSummary; day: MarketplaceDay; selected?: boolean; onCompare?: () => void }) {

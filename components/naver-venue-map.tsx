@@ -10,7 +10,7 @@ import { VenueCover } from "@/components/venue-cover";
 import { useLanguage } from "@/components/language-provider";
 import { translateText } from "@/lib/i18n";
 
-type NaverMap = { setCenter: (position: unknown) => void };
+type NaverMap = { destroy: () => void };
 type NaverMaps = {
   Map: new (element: HTMLElement, options: Record<string, unknown>) => NaverMap;
   LatLng: new (lat: number, lng: number) => unknown;
@@ -25,8 +25,6 @@ declare global {
 export function NaverVenueMap({ venues, clientId }: { venues: VenueSummary[]; clientId: string }) {
   const { locale, dictionary } = useLanguage();
   const mapElement = useRef<HTMLDivElement>(null);
-  const mapInstance = useRef<NaverMap | null>(null);
-  const markers = useRef<Array<{ setMap: (map: NaverMap | null) => void }>>([]);
   const [ready, setReady] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [selected, setSelected] = useState<VenueSummary | null>(null);
@@ -58,14 +56,15 @@ export function NaverVenueMap({ venues, clientId }: { venues: VenueSummary[]; cl
     const centerVenue = mapped[0];
     const center = centerVenue ? new maps.LatLng(centerVenue.latitude as number, centerVenue.longitude as number) : new maps.LatLng(37.5665, 126.9780);
     const map = new maps.Map(mapElement.current, { center, zoom: centerVenue ? 14 : 11, minZoom: 9, zoomControl: true, zoomControlOptions: { position: 3 } });
-    mapInstance.current = map;
-    markers.current.forEach((marker) => marker.setMap(null));
-    markers.current = mapped.map((venue) => {
+    const markers = mapped.map((venue) => {
       const marker = new maps.Marker({ position: new maps.LatLng(venue.latitude as number, venue.longitude as number), map, title: translateText(venue.name,locale,dictionary) });
       maps.Event.addListener(marker, "click", () => { setPreviewImageFailed(false); setSelected(venue); });
       return marker;
     });
-    return () => { markers.current.forEach((marker) => marker.setMap(null)); markers.current = []; };
+    return () => {
+      markers.forEach((marker) => marker.setMap(null));
+      map.destroy();
+    };
   }, [ready, mapped, locale, dictionary]);
 
   if (!clientId) return <MapNotice title={process.env.NODE_ENV === "development" ? "Naver Maps Client ID가 필요합니다" : "지도를 준비 중입니다"} body={process.env.NODE_ENV === "development" ? "NEXT_PUBLIC_NAVER_MAP_CLIENT_ID를 설정해 주세요." : "현재 지도 정보를 불러올 수 없습니다. 목록에서 공연장을 확인해 주세요."} />;

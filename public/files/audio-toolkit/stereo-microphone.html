@@ -1,862 +1,1131 @@
 <!DOCTYPE html>
 <html lang="ko" class="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Stereo Microphone & Photo SRA Overlay Calculator</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- HEIC conversion support -->
-  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
-  <style>
-    input[type=range] { accent-color: #3b82f6; }
-    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
-    .custom-scrollbar::-webkit-scrollbar-track { background: #0f172a; }
-    .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stereo Microphone & Preamp Gain Calculator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#152033', 950: '#090d16' }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Font Awesome & HEIC2ANY for Apple Photo Support -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            user-select: none;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        .slider-thumb::-webkit-slider-thumb {
+            appearance: none; width: 16px; height: 16px; border-radius: 50%;
+            background: #3b82f6; cursor: pointer; box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+        .slider-thumb::-moz-range-thumb {
+            width: 16px; height: 16px; border-radius: 50%; background: #3b82f6;
+            cursor: pointer; box-shadow: 0 0 10px rgba(59, 130, 246, 0.5); border: none;
+        }
+    </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans antialiased overflow-x-hidden">
 
-  <!-- Header -->
-  <header class="bg-slate-900 border-b border-slate-800 px-6 py-3.5 flex flex-wrap justify-between items-center sticky top-0 z-50">
-    <div class="flex items-center space-x-3">
-      <div class="bg-gradient-to-tr from-blue-600 to-indigo-500 p-2.5 rounded-xl shadow-lg shadow-blue-500/20 text-white">
-        🎙️
-      </div>
-      <div>
-        <h1 class="text-base sm:text-lg font-bold text-white tracking-tight flex items-center gap-2">
-          Stereo Mic & Photo SRA Calculator
-          <span class="text-xs font-semibold px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">v6.0 Fixed</span>
-        </h1>
-        <p class="text-xs text-slate-400">현장 사진(JPG/PNG/HEIC) SRA 오버레이, 마이크 각도 역산 및 콘솔 게인 계산기</p>
-      </div>
+    <!-- Header Navigation -->
+    <header class="bg-slate-900 border-b border-slate-800 px-6 py-3.5 flex flex-wrap justify-between items-center sticky top-0 z-50">
+        <div class="flex items-center space-x-3">
+            <div class="bg-gradient-to-tr from-blue-600 to-indigo-500 p-2.5 rounded-xl shadow-lg shadow-blue-500/20">
+                <i class="fa-solid font-bold fa-microphone-lines text-white text-xl"></i>
+            </div>
+            <div>
+                <h1 class="text-lg font-bold text-white tracking-tight flex items-center gap-2">
+                    Stereo Mic & Preamp Gain Calculator
+                    <span class="text-xs font-semibold px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">v3.0 Ultimate</span>
+                </h1>
+                <p class="text-xs text-slate-400">현장 사진 업로드, 마이크 동적 일러스트 및 인터랙티브 드래그 시뮬레이션</p>
+            </div>
+        </div>
+        <div class="hidden lg:flex items-center space-x-4 text-xs text-slate-400 bg-slate-950/60 px-4 py-2 rounded-lg border border-slate-800">
+            <span class="text-slate-300 font-medium"><i class="fa-solid fa-keyboard mr-1 text-blue-400"></i> 단축키:</span>
+            <span><kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-200">1-7</kbd> 기법</span>
+            <span class="text-slate-700">|</span>
+            <span><kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-200">Q-U</kbd> 음원</span>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 p-4 md:p-6 max-w-[1920px] mx-auto w-full">
+
+        <!-- LEFT SIDEBAR: CONTROLS (5 Cols) -->
+        <div class="lg:col-span-5 space-y-5 flex flex-col">
+
+            <!-- SECTION 0: PHOTO UPLOAD & AI -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-xl space-y-3 relative overflow-hidden">
+                <div class="absolute -right-4 -top-4 text-slate-800 opacity-20 transform rotate-12">
+                    <i class="fa-solid fa-camera text-9xl"></i>
+                </div>
+                <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2 relative z-10">
+                    <i class="fa-solid fa-image text-purple-400"></i> 0. 현장 사진 기반 AI 마이킹 추천
+                </h2>
+                
+                <div class="flex items-center justify-between relative z-10">
+                    <label class="text-xs text-slate-300 font-medium">무대/악기 사진 업로드 (HEIC 지원)</label>
+                    <input type="file" id="photo-upload" accept="image/*, .heic, .HEIC" class="hidden">
+                    <button onclick="document.getElementById('photo-upload').click()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs px-3 py-1.5 rounded-lg font-medium transition shadow">
+                        <i class="fa-solid fa-folder-open mr-1"></i> 사진 선택
+                    </button>
+                </div>
+
+                <div id="photo-loading" class="hidden text-xs text-amber-400 font-medium flex items-center gap-2 bg-amber-950/40 p-2 rounded border border-amber-800/60 relative z-10">
+                    <i class="fa-solid fa-circle-notch fa-spin"></i> HEIC 이미지 변환 중...
+                </div>
+
+                <div class="flex gap-2 relative z-10 pt-1">
+                    <input type="password" id="gemini-api-key" placeholder="Gemini API Key (입력 시 AI 멀티모달 정밀 분석)" class="w-full bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-lg px-3 py-2 outline-none focus:border-blue-500">
+                </div>
+                
+                <div class="flex gap-2 relative z-10 pt-1">
+                    <button id="btn-analyze" class="w-full bg-slate-800 hover:bg-emerald-600 text-slate-300 hover:text-white border border-slate-700 hover:border-emerald-500 text-xs px-3 py-2 rounded-lg font-bold transition">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> 사진 속 악기 AI 정밀 분석
+                    </button>
+                </div>
+                
+                <div id="ai-loading" class="hidden text-xs text-blue-400 font-medium flex items-center gap-2 bg-blue-950/40 p-2 rounded border border-blue-800/60 relative z-10">
+                    <i class="fa-solid fa-circle-notch fa-spin"></i> AI가 사진 속 악기와 구도를 분석 중입니다...
+                </div>
+
+                <div id="ai-result-box" class="hidden bg-slate-950 p-3 rounded-lg border border-emerald-800/50 space-y-2 mt-2 relative z-10">
+                    <div class="flex justify-between items-center font-semibold text-emerald-400 text-xs">
+                        <span><i class="fa-solid fa-check-circle mr-1"></i> 분석 완료: <span id="ai-instrument-name">그랜드 피아노</span></span>
+                    </div>
+                    <p id="ai-reasoning" class="text-slate-300 leading-relaxed text-[11px]">
+                        사진 속 악기는 <strong>그랜드 피아노</strong>로 파악됩니다. 건반의 어택감과 풍부한 공명을 잡기 위해 <strong>ORTF 기법</strong>을 추천합니다.
+                    </p>
+                    <div class="grid grid-cols-3 gap-2 mt-2 text-center">
+                        <div class="bg-slate-900 border border-slate-800 p-1.5 rounded">
+                            <div class="text-[10px] text-slate-500">기법</div>
+                            <div id="ai-tech-name" class="font-bold text-blue-400 text-xs">ORTF</div>
+                        </div>
+                        <div class="bg-slate-900 border border-slate-800 p-1.5 rounded">
+                            <div class="text-[10px] text-slate-500">거리 / 간격</div>
+                            <div id="ai-dist-spacing" class="font-bold text-emerald-400 text-xs">1.8m / 17cm</div>
+                        </div>
+                        <div class="bg-slate-900 border border-slate-800 p-1.5 rounded">
+                            <div class="text-[10px] text-slate-500">각도</div>
+                            <div id="ai-angle" class="font-bold text-amber-400 text-xs">110°</div>
+                        </div>
+                    </div>
+                    <button onclick="applyAiRecommendation()" class="w-full bg-emerald-900/60 hover:bg-emerald-800 text-emerald-200 border border-emerald-700 py-1.5 rounded text-xs font-semibold transition mt-1">
+                        ✓ 추천 셋업 캔버스에 즉시 적용
+                    </button>
+                </div>
+            </div>
+
+            <!-- SECTION 1: MIC SELECTOR -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-xl">
+                <div class="flex justify-between items-center mb-3">
+                    <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-microphone text-blue-400"></i> 1. 마이크 브랜드 & 모델
+                    </h2>
+                    <span id="mic-badge" class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono border border-slate-700">Neumann KM184</span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 mb-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">제조사 (Brand)</label>
+                        <select id="brand-select" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-blue-500"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">모델 (Model)</label>
+                        <select id="model-select" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-blue-500"></select>
+                    </div>
+                    <div id="pattern-container" class="opacity-50 pointer-events-none transition-opacity">
+                        <label class="block text-xs font-medium text-slate-400 mb-1">지향성 (Pattern)</label>
+                        <select id="pattern-select" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-blue-500"></select>
+                    </div>
+                </div>
+
+                <div class="bg-slate-950/70 border border-slate-800/80 rounded-lg p-3 grid grid-cols-4 gap-2 text-center text-xs">
+                    <div><div class="text-slate-500 text-[10px] mb-0.5">감도</div><div id="spec-sensitivity" class="font-bold font-mono text-blue-400">15.0 mV/Pa</div></div>
+                    <div><div class="text-slate-500 text-[10px] mb-0.5">자체 노이즈</div><div id="spec-noise" class="font-bold font-mono text-slate-300">16 dBA</div></div>
+                    <div><div class="text-slate-500 text-[10px] mb-0.5">최대 음압</div><div id="spec-maxspl" class="font-bold font-mono text-amber-400">138 dB</div></div>
+                    <div><div class="text-slate-500 text-[10px] mb-0.5">지향성</div><div id="spec-pattern" class="font-bold text-emerald-400">Cardioid</div></div>
+                </div>
+            </div>
+
+            <!-- SECTION 2: GEOMETRY & MOUNTING -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-xl space-y-4">
+                <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-indigo-400"></i> 2. 마이킹 기법 조작
+                </h2>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">스테레오 기법 프리셋 ([1~7])</label>
+                    <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
+                        <button onclick="applyPreset('ORTF')" class="preset-btn bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] py-1.5 rounded text-slate-200 transition" data-preset="ORTF">ORTF</button>
+                        <button onclick="applyPreset('NOS')" class="preset-btn bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] py-1.5 rounded text-slate-200 transition" data-preset="NOS">NOS</button>
+                        <button onclick="applyPreset('XY')" class="preset-btn bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] py-1.5 rounded text-slate-200 transition" data-preset="XY">X/Y</button>
+                        <button onclick="applyPreset('AB60')" class="preset-btn bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] py-1.5 rounded text-slate-200 transition" data-preset="AB60">AB 60</button>
+                        <button onclick="applyPreset('AB80')" class="preset-btn bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] py-1.5 rounded text-slate-200 transition" data-preset="AB80">AB 80</button>
+                        <button onclick="applyPreset('Blumlein')" class="preset-btn bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] py-1.5 rounded text-slate-200 transition" data-preset="Blumlein">Blumlein</button>
+                        <button onclick="applyPreset('MS')" class="preset-btn bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] py-1.5 rounded text-slate-200 transition" data-preset="MS">M-S</button>
+                    </div>
+                </div>
+
+                <div class="space-y-3 pt-1">
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-400">음원과의 거리 (Distance)</span>
+                            <span id="val-distance" class="font-mono text-blue-400 font-bold">2.5 m</span>
+                        </div>
+                        <input type="range" id="slider-distance" min="0.5" max="10" step="0.1" value="2.5" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer slider-thumb">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-400">마이크 간격 (Spacing) <span class="text-emerald-400">[캔버스 하단 드래그]</span></span>
+                            <span id="val-spacing" class="font-mono text-emerald-400 font-bold">17.0 cm</span>
+                        </div>
+                        <input type="range" id="slider-spacing" min="0" max="100" step="1" value="17" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer slider-thumb">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-400">마이크 각도 (Angle) <span class="text-amber-400">[캔버스 상단 드래그]</span></span>
+                            <span id="val-angle" class="font-mono text-amber-400 font-bold">110°</span>
+                        </div>
+                        <input type="range" id="slider-angle" min="0" max="180" step="5" value="110" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer slider-thumb">
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-slate-800 mt-2">
+                    <label class="block text-xs font-medium text-slate-400 mb-2">하드웨어 거치 방식</label>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <label class="flex items-center space-x-2 bg-slate-950 p-2 rounded-lg border border-slate-800 cursor-pointer hover:border-slate-700 transition">
+                            <input type="radio" name="hardware-mount" value="bar" checked class="text-blue-500 focus:ring-0 bg-slate-900 border-slate-700">
+                            <span>스테레오 바 (Single Bar)</span>
+                        </label>
+                        <label class="flex items-center space-x-2 bg-slate-950 p-2 rounded-lg border border-slate-800 cursor-pointer hover:border-slate-700 transition">
+                            <input type="radio" name="hardware-mount" value="dual" class="text-blue-500 focus:ring-0 bg-slate-900 border-slate-700">
+                            <span>독립 스탠드 2개</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3: PREAMP GAIN -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-xl space-y-4">
+                <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
+                    <i class="fa-solid fa-calculator text-emerald-400"></i> 3. 콘솔 프리앰프 게인 계산기
+                </h2>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">음원 시뮬레이션 프리셋 ([Q~U])</label>
+                    <div class="grid grid-cols-3 sm:grid-cols-6 gap-1 text-[11px]">
+                        <button onclick="selectSource('drums')" class="source-btn bg-slate-800 hover:bg-slate-700 border border-slate-700 py-1 rounded text-slate-300 font-medium transition" data-source="drums">Drum</button>
+                        <button onclick="selectSource('piano')" class="source-btn bg-slate-800 hover:bg-slate-700 border border-slate-700 py-1 rounded text-slate-300 font-medium transition" data-source="piano">Piano</button>
+                        <button onclick="selectSource('orchestra')" class="source-btn bg-slate-800 hover:bg-slate-700 border border-slate-700 py-1 rounded text-slate-300 font-medium transition" data-source="orchestra">Orchestra</button>
+                        <button onclick="selectSource('choir')" class="source-btn bg-slate-800 hover:bg-slate-700 border border-slate-700 py-1 rounded text-slate-300 font-medium transition" data-source="choir">Choir</button>
+                        <button onclick="selectSource('acoustic')" class="source-btn bg-slate-800 hover:bg-slate-700 border border-slate-700 py-1 rounded text-slate-300 font-medium transition" data-source="acoustic">Acoustic</button>
+                        <button onclick="selectSource('ambient')" class="source-btn bg-slate-800 hover:bg-slate-700 border border-slate-700 py-1 rounded text-slate-300 font-medium transition" data-source="ambient">Ambient</button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-xs mb-1">
+                        <span class="text-slate-400">음원의 1m 거리 Peak SPL</span>
+                        <span id="val-sourcespl" class="font-mono text-emerald-400 font-bold">115.0 dB SPL</span>
+                    </div>
+                    <input type="range" id="slider-sourcespl" min="60" max="140" step="1" value="115" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer slider-thumb">
+                </div>
+
+                <div class="bg-slate-950 border border-slate-800 rounded-lg p-3 space-y-2.5">
+                    <div class="flex items-center justify-between px-2 pt-1">
+                        <div>
+                            <div class="text-xs font-semibold text-slate-300">권장 콘솔 프리앰프 게인:</div>
+                            <div class="text-[11px] text-slate-500">타겟 레벨: -18 dBFS (+4 dBu)</div>
+                        </div>
+                        <div id="calc-target-gain" class="text-2xl font-black font-mono text-emerald-400 bg-emerald-950/40 border border-emerald-800/60 px-3 py-1 rounded-lg">
+                            +27.5 dB
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- RIGHT SIDEBAR: VISUALIZER (7 Cols) -->
+        <div class="lg:col-span-7 flex flex-col space-y-5">
+
+            <!-- VISUALIZER CANVAS CARD -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-xl flex-1 flex flex-col">
+                <div class="flex flex-wrap justify-between items-center mb-3 gap-2">
+                    <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-eye text-cyan-400"></i> 인터랙티브 마이크 비주얼라이저
+                    </h2>
+                    <div class="flex items-center space-x-2 text-xs">
+                        <button id="toggle-photo-btn" onclick="togglePhoto()" class="hidden bg-blue-900/60 hover:bg-blue-800 border border-blue-700 text-blue-200 px-2.5 py-1 rounded transition">
+                            <i class="fa-solid fa-image mr-1"></i> 사진 배경 ON
+                        </button>
+                        <button id="toggle-lobes-btn" onclick="toggleLobes()" class="bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded border border-slate-700 text-slate-300 transition">
+                            <i class="fa-solid fa-layer-group text-blue-400 mr-1"></i> 지향 패턴 ON
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Canvas Container -->
+                <div class="relative w-full flex-1 bg-slate-950 border border-slate-800 rounded-xl overflow-hidden min-h-[440px] flex items-center justify-center">
+                    <canvas id="micCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+                    
+                    <!-- Overlay Legend -->
+                    <div class="absolute bottom-3 left-3 bg-slate-900/80 backdrop-blur-md border border-slate-800 p-2.5 rounded-lg text-[11px] text-slate-300 space-y-1 shadow-lg pointer-events-none">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-3 h-3 rounded-full bg-blue-500 inline-block"></span>
+                            <span>Left Mic (Ch 1)</span>
+                            <span class="w-3 h-3 rounded-full bg-red-500 inline-block ml-2"></span>
+                            <span>Right Mic (Ch 2)</span>
+                        </div>
+                        <div class="text-[10px] text-amber-400">💡 마이크 캡슐 테두리를 마우스로 드래그하여 조절하세요.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- METRICS CARD -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-xl">
+                <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-chart-pie text-amber-400"></i> 스테레오 음장 분석 레포트
+                </h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
+                    <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl">
+                        <div class="text-slate-500 text-xs mb-1">녹음 각도 (SRA)</div>
+                        <div id="metric-sra" class="text-lg font-black font-mono text-amber-400">92°</div>
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl">
+                        <div class="text-slate-500 text-xs mb-1">최대 시간차 (ITD)</div>
+                        <div id="metric-itd" class="text-lg font-black font-mono text-cyan-400">0.50 ms</div>
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl">
+                        <div class="text-slate-500 text-xs mb-1">최대 레벨차 (ILD)</div>
+                        <div id="metric-ild" class="text-lg font-black font-mono text-indigo-400">9.5 dB</div>
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl">
+                        <div class="text-slate-500 text-xs mb-1">스테레오 방식</div>
+                        <div id="metric-type" class="text-sm font-bold text-emerald-400 mt-1">혼합형</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
     </div>
 
-    <div class="hidden lg:flex items-center space-x-4 text-xs text-slate-400 bg-slate-950/60 px-4 py-2 rounded-lg border border-slate-800">
-      <span><kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-200">1-7</kbd> 기법 단축키</span>
-      <span class="text-slate-700">|</span>
-      <span><kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-200">Q-Y</kbd> 음원 프리셋</span>
-    </div>
-  </header>
-
-  <!-- Main Grid Layout -->
-  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 p-4 md:p-6 max-w-[1920px] mx-auto w-full">
-    
-    <!-- LEFT SIDEBAR: CONTROLS (5 Cols) -->
-    <div class="lg:col-span-5 space-y-5 flex flex-col overflow-y-auto max-h-[calc(100vh-100px)] pr-1 custom-scrollbar">
-      
-      <!-- SECTION 0: PHOTO UPLOAD & SRA SOLVER -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-xl space-y-4">
-        <div class="flex justify-between items-center border-b border-slate-800 pb-3">
-          <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
-            📷 1. 현장 사진 업로드 & SRA Target Solver
-          </h2>
-          <label class="inline-flex items-center cursor-pointer">
-            <input type="checkbox" id="targetSolverToggle" class="sr-only peer" checked>
-            <div class="relative w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
-            <span class="ms-2 text-xs font-medium text-slate-300">SRA Solver</span>
-          </label>
-        </div>
-
-        <!-- Photo Dropzone / Selector -->
-        <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl space-y-2.5">
-          <div class="flex justify-between items-center">
-            <span class="text-xs font-bold text-blue-300 flex items-center gap-1.5">
-              🖼️ 현장 무대/악기 사진 업로드
-            </span>
-            <span class="text-[10px] bg-blue-900/60 text-blue-300 px-2 py-0.5 rounded border border-blue-700/50">HEIC / JPG / PNG</span>
-          </div>
-
-          <div id="imageDropzone" class="border-2 border-dashed border-slate-700 hover:border-blue-500 rounded-lg p-3 text-center cursor-pointer bg-slate-900/70 transition flex flex-col items-center justify-center min-h-[85px]">
-            <input type="file" id="stagePhotoInput" accept="image/*, .heic, .HEIC, .heif, .HEIF" class="hidden">
-            <div id="dropzoneContent" class="space-y-1">
-              <p class="text-xs text-slate-300 font-medium">클릭하거나 사진을 이곳으로 드래그해 업로드</p>
-              <p class="text-[10px] text-slate-500">아이폰 HEIC 및 일반 사진 자동 로드 지원</p>
-            </div>
-            <img id="photoPreviewImg" class="hidden max-h-32 rounded border border-blue-500/40 object-contain mx-auto">
-          </div>
-
-          <div id="photoStatusMsg" class="hidden text-xs text-amber-400 font-medium flex items-center gap-1.5 bg-amber-950/40 p-2 rounded border border-amber-800/60">
-            <svg class="animate-spin h-3.5 w-3.5 text-amber-400 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-            </svg>
-            <span id="photoStatusText">HEIC 이미지 변환 중...</span>
-          </div>
-        </div>
-
-        <!-- Sound Source Presets -->
-        <div>
-          <label class="text-xs text-slate-400 block mb-1.5">집음원 유형 프리셋 ([Q~Y])</label>
-          <div class="grid grid-cols-3 gap-1.5 text-[11px]" id="sourcePresetContainer"></div>
-        </div>
-
-        <!-- Width & Distance -->
-        <div class="grid grid-cols-2 gap-3 bg-slate-950 p-3 rounded-lg border border-slate-800">
-          <div>
-            <div class="flex justify-between text-xs mb-1">
-              <span class="text-slate-400">집음원 폭 (W)</span>
-              <span class="font-mono text-blue-400 font-bold" id="sourceWidthVal">8.0 m</span>
-            </div>
-            <input type="range" id="sourceWidth" min="0.5" max="25" step="0.5" value="8.0" class="w-full">
-          </div>
-          <div>
-            <div class="flex justify-between text-xs mb-1">
-              <span class="text-slate-400">마이크 거리 (D)</span>
-              <span class="font-mono text-blue-400 font-bold" id="sourceDistVal">4.0 m</span>
-            </div>
-            <input type="range" id="sourceDist" min="0.5" max="20" step="0.5" value="4.0" class="w-full">
-          </div>
-        </div>
-
-        <!-- Target SRA Solver Box -->
-        <div id="targetSraBox" class="bg-blue-950/30 border border-blue-900/50 p-3 rounded-lg space-y-2">
-          <div class="flex justify-between items-center text-xs">
-            <span class="font-semibold text-blue-300 flex items-center gap-1.5">
-              📐 목표 SRA (Target Stereo Recording Angle)
-            </span>
-            <span class="font-mono text-blue-300 font-bold text-sm" id="targetSraVal">90°</span>
-          </div>
-          <input type="range" id="targetSra" min="30" max="180" step="1" value="90" class="w-full">
-          <div class="flex justify-between text-[10px] text-slate-400">
-            <span>목표 집음 시야각: <strong id="calcSourceAngle" class="text-slate-200">90.0°</strong></span>
-            <button id="btnMatchTargetSra" class="text-blue-400 hover:underline font-semibold">↳ 집음원 시야각 일치</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- SECTION 2: TECHNIQUE & MOUNTING -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-xl space-y-4">
-        <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
-          🎛️ 2. 스테레오 기법 & 거치 방식
-        </h2>
-
-        <div>
-          <label class="text-xs text-slate-400 block mb-1.5">기법 프리셋 ([1~7])</label>
-          <div class="grid grid-cols-4 sm:grid-cols-7 gap-1" id="techPresetContainer"></div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3 bg-slate-950 p-3 rounded-lg border border-slate-800">
-          <div>
-            <div class="flex justify-between text-xs mb-1">
-              <span class="text-slate-400">캡슐 간격 (cm)</span>
-              <span class="font-mono text-emerald-400 font-bold" id="micDistVal">17 cm</span>
-            </div>
-            <input type="range" id="micDist" min="0" max="150" step="1" value="17" class="w-full">
-          </div>
-          <div>
-            <div class="flex justify-between text-xs mb-1">
-              <span class="text-slate-400">상호 각도 (도)</span>
-              <span class="font-mono text-emerald-400 font-bold" id="micAngleVal">110°</span>
-            </div>
-            <input type="range" id="micAngle" min="0" max="180" step="5" value="110" class="w-full">
-          </div>
-        </div>
-
-        <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 space-y-2">
-          <span class="text-xs text-slate-400 block font-medium">하드웨어 거치 방식 (Hardware Mount)</span>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <label class="flex items-center space-x-2 bg-slate-900 p-2 rounded border border-slate-700 cursor-pointer">
-              <input type="radio" name="mountType" value="bar" checked class="text-blue-500">
-              <span>스테레오 바 (Single Bar)</span>
-            </label>
-            <label class="flex items-center space-x-2 bg-slate-900 p-2 rounded border border-slate-700 cursor-pointer">
-              <input type="radio" name="mountType" value="stands" class="text-blue-500">
-              <span>독립 스탠드 2개</span>
-            </label>
-          </div>
-          <div class="text-[11px] text-slate-400 flex justify-between pt-1">
-            <span>권장 바 길이: <strong id="reqBarLength" class="text-emerald-400 font-mono">20 cm</strong></span>
-            <span id="barStatusTag" class="px-1.5 py-0.5 rounded text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-800">표준 25cm 바 가능</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- SECTION 3: MIC MODEL & CONSOLE GAIN -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-xl space-y-4">
-        <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
-          🎙️ 3. 마이크 모델 & 콘솔 게인 계산기
-        </h2>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="text-xs text-slate-400 block mb-1">제조사 (Brand)</label>
-            <select id="micBrand" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-slate-200 outline-none focus:border-blue-500"></select>
-          </div>
-          <div>
-            <label class="text-xs text-slate-400 block mb-1">모델 (Model)</label>
-            <select id="micModel" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-slate-200 outline-none focus:border-blue-500"></select>
-          </div>
-        </div>
-
-        <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 text-[11px] flex justify-between text-slate-400">
-          <span>지향성: <strong id="specPattern" class="text-slate-200">Cardioid</strong></span>
-          <span>감도: <strong id="specSens" class="text-emerald-400 font-mono">15.0 mV/Pa</strong></span>
-          <span>최대 SPL: <strong id="specMaxSpl" class="text-amber-400 font-mono">138 dB</strong></span>
-        </div>
-
-        <div>
-          <div class="flex justify-between text-xs mb-1">
-            <span class="text-slate-400">마이크 위치 예상 Peak SPL</span>
-            <span class="font-mono text-amber-400 font-bold" id="sourceSplVal">115 dB SPL</span>
-          </div>
-          <input type="range" id="sourceSpl" min="70" max="140" step="1" value="115" class="w-full">
-        </div>
-
-        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2.5">
-          <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-            <span class="text-xs font-semibold text-slate-300">권장 콘솔 프리앰프 게인 (-18 dBFS)</span>
-            <span id="gainValueDisplay" class="text-lg font-bold font-mono text-emerald-400">+27 dB</span>
-          </div>
-          <div class="flex justify-between text-[11px] text-slate-400">
-            <span>출력 레벨: <span id="micOutputDbu" class="font-mono text-slate-200">-23 dBu</span></span>
-            <span>헤드룸: <span id="headroomDisplay" class="font-mono text-emerald-400">23 dB Safe</span></span>
-          </div>
-          <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden flex border border-slate-700">
-            <div id="meterBar" class="bg-gradient-to-r from-emerald-500 via-amber-400 to-red-500 h-full rounded-full transition-all duration-300" style="width: 65%;"></div>
-          </div>
-        </div>
-      </div>
-
-    </div>
-
-    <!-- RIGHT SIDEBAR: VISUALIZER (7 Cols) -->
-    <div class="lg:col-span-7 flex flex-col gap-5">
-      
-      <!-- Canvas Card -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-xl flex-1 flex flex-col min-h-[480px]">
-        <div class="flex justify-between items-center mb-3">
-          <div class="flex items-center gap-2">
-            <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
-              👁️ 2D & 사진 시점 SRA 비주얼라이저
-            </h2>
-            <span id="targetMatchBadge" class="text-[11px] px-2 py-0.5 rounded font-semibold bg-emerald-950 text-emerald-300 border border-emerald-800">
-              ✓ Target Matched
-            </span>
-          </div>
-          <div class="flex items-center gap-2">
-            <button id="togglePhotoOverlay" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1 rounded border border-slate-700 transition">
-              📷 사진 배경 토글
-            </button>
-          </div>
-        </div>
-
-        <div class="relative flex-1 bg-slate-950 border border-slate-800 rounded-xl overflow-hidden flex items-center justify-center min-h-[380px]">
-          <canvas id="micCanvas" class="w-full h-full block"></canvas>
-        </div>
-
-        <div class="mt-3 grid grid-cols-4 gap-2 text-center text-xs">
-          <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
-            <div class="text-slate-500 text-[10px]">계산된 SRA</div>
-            <div id="sraValDisplay" class="font-mono font-bold text-emerald-400 text-sm mt-0.5">92°</div>
-          </div>
-          <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
-            <div class="text-slate-500 text-[10px]">목표 SRA (Target)</div>
-            <div id="targetSraDisplay" class="font-mono font-bold text-blue-400 text-sm mt-0.5">90°</div>
-          </div>
-          <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
-            <div class="text-slate-500 text-[10px]">최대 시간차 (ITD)</div>
-            <div id="itdValDisplay" class="font-mono font-bold text-cyan-400 text-sm mt-0.5">0.50 ms</div>
-          </div>
-          <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
-            <div class="text-slate-500 text-[10px]">최대 레벨차 (ILD)</div>
-            <div id="ildValDisplay" class="font-mono font-bold text-indigo-400 text-sm mt-0.5">9.5 dB</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Analytics Report Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2">
-          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">집음 커버리지 평가</h3>
-          <div class="flex justify-between items-center">
-            <span id="coverageStatusTitle" class="text-base font-bold text-emerald-400">적정 커버리지 (Optimal)</span>
-            <span id="coverageRatio" class="text-xs font-mono bg-slate-800 text-slate-300 px-2 py-0.5 rounded">102% Match</span>
-          </div>
-          <p id="coverageDesc" class="text-xs text-slate-400 leading-relaxed">
-            마이크의 SRA 영역이 집음원 가로 폭과 완벽히 부합하여 자연스러운 스테레오 정위감을 제공합니다.
-          </p>
-        </div>
-
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2">
-          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">음향적 특성 분석</h3>
-          <div class="flex justify-between items-center">
-            <span id="techTypeTitle" class="text-base font-bold text-blue-400">혼합 방식 (ILD + ITD)</span>
-            <span class="text-xs font-mono bg-emerald-950 text-emerald-300 border border-emerald-800 px-2 py-0.5 rounded">Mono-Compatible</span>
-          </div>
-          <p id="techTypeDesc" class="text-xs text-slate-400 leading-relaxed">
-            시간차와 음압차를 동시에 활용하여 뛰어난 입체감과 자연스러운 공간감을 선사합니다.
-          </p>
-        </div>
-      </div>
-
-    </div>
-
-  </main>
-
-  <script>
-    // -----------------------------------------------------------------
-    // 1. DATABASES
-    // -----------------------------------------------------------------
-    const TECHNIQUES = {
-      xy: { name: 'X-Y 90°', key: '1', dist: 0, angle: 90, type: 'ILD (Level)' },
-      ortf: { name: 'ORTF', key: '2', dist: 17, angle: 110, type: 'Mixed (ILD + ITD)' },
-      ab20: { name: 'A-B 20cm', key: '3', dist: 20, angle: 0, type: 'ITD (Time)' },
-      nos: { name: 'NOS', key: '4', dist: 30, angle: 90, type: 'Mixed (ILD + ITD)' },
-      ab40: { name: 'A-B 40cm', key: '5', dist: 40, angle: 0, type: 'ITD (Time)' },
-      blumlein: { name: 'Blumlein', key: '6', dist: 0, angle: 90, type: 'ILD (Figure 8)' },
-      ms: { name: 'M-S Stereo', key: '7', dist: 0, angle: 90, type: 'Mid-Side Matrix' }
-    };
-
-    const SOUND_SOURCES = {
-      drums: { name: '드럼 오버헤드', key: 'Q', width: 3.5, dist: 2.0, spl: 118, icon: '🥁' },
-      orchestra: { name: '오케스트라', key: 'W', width: 12.0, dist: 6.0, spl: 95, icon: '🎻' },
-      choir: { name: '합창 / 보컬', key: 'E', width: 8.0, dist: 4.0, spl: 88, icon: '👥' },
-      piano: { name: '그랜드 피아노', key: 'R', width: 2.2, dist: 1.8, spl: 98, icon: '🎹' },
-      ambient: { name: '오디언스 / 홀', key: 'T', width: 15.0, dist: 8.0, spl: 78, icon: '🏛️' },
-      custom: { name: '직접 지정', key: 'Y', width: 5.0, dist: 3.0, spl: 100, icon: '🎛️' }
-    };
-
-    const MIC_BRANDS = {
-      Neumann: [
-        { model: 'KM 184', sens: 15.0, maxSpl: 138, pattern: 'cardioid' },
-        { model: 'KM 183', sens: 12.0, maxSpl: 140, pattern: 'omni' },
-        { model: 'KM 185', sens: 10.0, maxSpl: 142, pattern: 'supercardioid' },
-        { model: 'U 87 Ai', sens: 28.0, maxSpl: 127, pattern: 'cardioid' },
-        { model: 'TLM 103', sens: 23.0, maxSpl: 138, pattern: 'cardioid' }
-      ],
-      DPA: [
-        { model: '4006A', sens: 40.0, maxSpl: 147, pattern: 'omni' },
-        { model: '4011A', sens: 10.0, maxSpl: 159, pattern: 'cardioid' },
-        { model: '2011C', sens: 10.0, maxSpl: 146, pattern: 'cardioid' }
-      ],
-      Shure: [
-        { model: 'KSM141', sens: 14.1, maxSpl: 139, pattern: 'cardioid' },
-        { model: 'SM57', sens: 1.6, maxSpl: 160, pattern: 'cardioid' },
-        { model: 'SM81', sens: 5.6, maxSpl: 136, pattern: 'cardioid' }
-      ],
-      AKG: [
-        { model: 'C414 XLS', sens: 23.0, maxSpl: 140, pattern: 'cardioid' },
-        { model: 'C451 B', sens: 9.0, maxSpl: 135, pattern: 'cardioid' }
-      ],
-      Sennheiser: [
-        { model: 'MKH 8040', sens: 20.0, maxSpl: 142, pattern: 'cardioid' },
-        { model: 'MKH 416', sens: 25.0, maxSpl: 130, pattern: 'supercardioid' }
-      ],
-      RODE: [
-        { model: 'NT5', sens: 12.0, maxSpl: 143, pattern: 'cardioid' },
-        { model: 'TF-5', sens: 14.0, maxSpl: 135, pattern: 'cardioid' },
-        { model: 'NT1 5th Gen', sens: 25.0, maxSpl: 142, pattern: 'cardioid' }
-      ],
-      Schoeps: [
-        { model: 'Colette MK 4', sens: 15.0, maxSpl: 132, pattern: 'cardioid' },
-        { model: 'Colette MK 41', sens: 13.0, maxSpl: 133, pattern: 'supercardioid' }
-      ]
-    };
-
-    // -----------------------------------------------------------------
-    // 2. STATE
-    // -----------------------------------------------------------------
-    let state = {
-      currentTech: 'ortf',
-      currentSource: 'orchestra',
-      isTargetSolverActive: true,
-      selectedBrand: 'Neumann',
-      selectedModelIdx: 0,
-      
-      sourceWidth: 8.0,
-      sourceDist: 4.0,
-      targetSra: 90,
-      micDist: 17,
-      micAngle: 110,
-      sourceSpl: 115,
-      mountType: 'bar',
-      
-      uploadedImage: null,
-      showPhotoOverlay: true
-    };
-
-    // DOM Elements Cache
-    const sourceWidthEl = document.getElementById('sourceWidth');
-    const sourceDistEl = document.getElementById('sourceDist');
-    const targetSraEl = document.getElementById('targetSra');
-    const micDistEl = document.getElementById('micDist');
-    const micAngleEl = document.getElementById('micAngle');
-    const sourceSplEl = document.getElementById('sourceSpl');
-
-    const sourceWidthVal = document.getElementById('sourceWidthVal');
-    const sourceDistVal = document.getElementById('sourceDistVal');
-    const targetSraVal = document.getElementById('targetSraVal');
-    const micDistVal = document.getElementById('micDistVal');
-    const micAngleVal = document.getElementById('micAngleVal');
-    const sourceSplVal = document.getElementById('sourceSplVal');
-
-    const targetSolverToggle = document.getElementById('targetSolverToggle');
-    const targetSraBox = document.getElementById('targetSraBox');
-    const calcSourceAngle = document.getElementById('calcSourceAngle');
-    const btnMatchTargetSra = document.getElementById('btnMatchTargetSra');
-
-    const micBrandSelect = document.getElementById('micBrand');
-    const micModelSelect = document.getElementById('micModel');
-    const stagePhotoInput = document.getElementById('stagePhotoInput');
-    const photoStatusMsg = document.getElementById('photoStatusMsg');
-    const photoStatusText = document.getElementById('photoStatusText');
-    const imageDropzone = document.getElementById('imageDropzone');
-    const photoPreviewImg = document.getElementById('photoPreviewImg');
-    const dropzoneContent = document.getElementById('dropzoneContent');
-
-    const canvas = document.getElementById('micCanvas');
-    const ctx = canvas.getContext('2d');
-
-    // -----------------------------------------------------------------
-    // 3. INITIALIZATION & SETUP
-    // -----------------------------------------------------------------
-    window.addEventListener('DOMContentLoaded', () => {
-      buildUIButtons();
-      buildBrandSelect();
-      setupListeners();
-      resizeCanvas();
-      calculateAndRender();
-    });
-
-    function buildUIButtons() {
-      // Source Presets
-      const srcContainer = document.getElementById('sourcePresetContainer');
-      srcContainer.innerHTML = '';
-      Object.keys(SOUND_SOURCES).forEach(k => {
-        const s = SOUND_SOURCES[k];
-        const btn = document.createElement('button');
-        btn.className = `p-2 rounded-lg border text-left text-xs transition flex flex-col justify-between ${k === state.currentSource ? 'bg-blue-900/40 border-blue-500 text-blue-200' : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700'}`;
-        btn.onclick = () => selectSourcePreset(k);
-        btn.innerHTML = `<div class="flex justify-between items-center"><span>${s.icon} ${s.name}</span><span class="font-mono text-[10px] bg-slate-900 px-1 rounded">${s.key}</span></div>`;
-        srcContainer.appendChild(btn);
-      });
-
-      // Tech Presets
-      const techContainer = document.getElementById('techPresetContainer');
-      techContainer.innerHTML = '';
-      Object.keys(TECHNIQUES).forEach(k => {
-        const t = TECHNIQUES[k];
-        const btn = document.createElement('button');
-        btn.className = `p-2 rounded-lg border text-left text-xs transition ${k === state.currentTech ? 'bg-blue-900/40 border-blue-500 text-blue-200' : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700'}`;
-        btn.onclick = () => selectTechPreset(k);
-        btn.innerHTML = `<div class="font-semibold">${t.name}</div><div class="text-[9px] text-slate-500 mt-0.5">단축키 [${t.key}]</div>`;
-        techContainer.appendChild(btn);
-      });
-    }
-
-    function buildBrandSelect() {
-      micBrandSelect.innerHTML = '';
-      Object.keys(MIC_BRANDS).forEach(brand => {
-        const opt = document.createElement('option');
-        opt.value = brand; opt.textContent = brand;
-        micBrandSelect.appendChild(opt);
-      });
-      micBrandSelect.value = state.selectedBrand;
-      updateModelSelect();
-    }
-
-    function updateModelSelect() {
-      state.selectedBrand = micBrandSelect.value;
-      const models = MIC_BRANDS[state.selectedBrand] || [];
-      micModelSelect.innerHTML = '';
-      models.forEach((m, idx) => {
-        const opt = document.createElement('option');
-        opt.value = idx; opt.textContent = m.model;
-        micModelSelect.appendChild(opt);
-      });
-      micModelSelect.value = state.selectedModelIdx;
-      updateSpecsDisplay();
-    }
-
-    function updateSpecsDisplay() {
-      const m = MIC_BRANDS[state.selectedBrand][state.selectedModelIdx] || MIC_BRANDS['Neumann'][0];
-      document.getElementById('specPattern').textContent = m.pattern.toUpperCase();
-      document.getElementById('specSens').textContent = `${m.sens} mV/Pa`;
-      document.getElementById('specMaxSpl').textContent = `${m.maxSpl} dB`;
-      calculateAndRender();
-    }
-
-    // -----------------------------------------------------------------
-    // 4. LISTENERS & FILE CONVERSION (HEIC/JPG/PNG)
-    // -----------------------------------------------------------------
-    function setupListeners() {
-      window.addEventListener('resize', () => { resizeCanvas(); calculateAndRender(); });
-
-      sourceWidthEl.oninput = (e) => { state.sourceWidth = parseFloat(e.target.value); sourceWidthVal.textContent = `${state.sourceWidth} m`; calculateAndRender(); };
-      sourceDistEl.oninput = (e) => { state.sourceDist = parseFloat(e.target.value); sourceDistVal.textContent = `${state.sourceDist} m`; calculateAndRender(); };
-      targetSraEl.oninput = (e) => { state.targetSra = parseInt(e.target.value); targetSraVal.textContent = `${state.targetSra}°`; calculateAndRender(); };
-      
-      micDistEl.oninput = (e) => {
-        if (!state.isTargetSolverActive) {
-          state.micDist = parseInt(e.target.value);
-          micDistVal.textContent = `${state.micDist} cm`;
-          calculateAndRender();
-        }
-      };
-      micAngleEl.oninput = (e) => {
-        if (!state.isTargetSolverActive) {
-          state.micAngle = parseInt(e.target.value);
-          micAngleVal.textContent = `${state.micAngle}°`;
-          calculateAndRender();
-        }
-      };
-
-      sourceSplEl.oninput = (e) => {
-        state.sourceSpl = parseInt(e.target.value);
-        sourceSplVal.textContent = `${state.sourceSpl} dB SPL`;
-        calculateAndRender();
-      };
-
-      targetSolverToggle.onchange = (e) => {
-        state.isTargetSolverActive = e.target.checked;
-        targetSraBox.style.opacity = state.isTargetSolverActive ? '1' : '0.4';
-        calculateAndRender();
-      };
-
-      btnMatchTargetSra.onclick = () => {
-        const angleDeg = Math.round(2 * Math.atan((state.sourceWidth / 2) / state.sourceDist) * (180 / Math.PI));
-        state.targetSra = Math.min(180, Math.max(30, angleDeg));
-        targetSraEl.value = state.targetSra;
-        targetSraVal.textContent = `${state.targetSra}°`;
-        calculateAndRender();
-      };
-
-      micBrandSelect.onchange = () => { state.selectedModelIdx = 0; updateModelSelect(); };
-      micModelSelect.onchange = (e) => { state.selectedModelIdx = parseInt(e.target.value); updateSpecsDisplay(); };
-
-      document.querySelectorAll('input[name="mountType"]').forEach(r => {
-        r.onchange = (e) => { state.mountType = e.target.value; calculateAndRender(); };
-      });
-
-      // Photo Drag and Drop
-      imageDropzone.onclick = () => stagePhotoInput.click();
-      imageDropzone.ondragover = (e) => { e.preventDefault(); imageDropzone.classList.add('border-blue-500'); };
-      imageDropzone.ondragleave = () => imageDropzone.classList.remove('border-blue-500');
-      imageDropzone.ondrop = (e) => {
-        e.preventDefault();
-        imageDropzone.classList.remove('border-blue-500');
-        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-          handleImageFile(e.dataTransfer.files[0]);
-        }
-      };
-
-      stagePhotoInput.onchange = (e) => {
-        if (e.target.files && e.target.files[0]) {
-          handleImageFile(e.target.files[0]);
-        }
-      };
-
-      document.getElementById('togglePhotoOverlay').onclick = () => {
-        state.showPhotoOverlay = !state.showPhotoOverlay;
-        const btn = document.getElementById('togglePhotoOverlay');
-        btn.className = `text-xs px-3 py-1 rounded border transition ${state.showPhotoOverlay ? 'bg-blue-900/60 text-blue-200 border-blue-700' : 'bg-slate-800 text-slate-400 border-slate-700'}`;
-        calculateAndRender();
-      };
-
-      // Hotkeys
-      window.onkeydown = (e) => {
-        if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
-        const k = e.key.toUpperCase();
-        Object.keys(TECHNIQUES).forEach(t => { if (TECHNIQUES[t].key === k) selectTechPreset(t); });
-        Object.keys(SOUND_SOURCES).forEach(s => { if (SOUND_SOURCES[s].key === k) selectSourcePreset(s); });
-      };
-    }
-
-    async function handleImageFile(file) {
-      const isHeic = file.name.toLowerCase().endsWith('.heic') || file.name.toLowerCase().endsWith('.heif');
-      
-      photoStatusMsg.classList.remove('hidden');
-      photoStatusText.textContent = isHeic ? "HEIC 아이폰 이미지 변환 중..." : "이미지 불러오는 중...";
-
-      try {
-        let finalBlob = file;
-        if (isHeic) {
-          if (typeof heic2any !== 'undefined') {
-            const converted = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.85 });
-            finalBlob = Array.isArray(converted) ? converted[0] : converted;
-          } else {
-            throw new Error('heic2any library not loaded');
-          }
-        }
-
-        const reader = new FileReader();
-        reader.onload = (evt) => {
-          const img = new Image();
-          img.onload = () => {
-            state.uploadedImage = img;
-            photoPreviewImg.src = evt.target.result;
-            photoPreviewImg.classList.remove('hidden');
-            dropzoneContent.classList.add('hidden');
-            photoStatusMsg.classList.add('hidden');
-            calculateAndRender();
-          };
-          img.onerror = () => {
-            photoStatusMsg.classList.add('hidden');
-            alert('이미지를 불러오지 못했습니다. 일반 JPG/PNG 파일로 시도해 주세요.');
-          };
-          img.src = evt.target.result;
+    <!-- SCRIPT LOGIC -->
+    <script>
+        const MIC_DATABASE = {
+            Neumann: [
+                { model: "KM184", sensitivity: 15.0, noise: 16, maxSpl: 138, pattern: "Cardioid" },
+                { model: "KM183", sensitivity: 12.0, noise: 13, maxSpl: 140, pattern: "Omni" },
+                { model: "KM185", sensitivity: 10.0, noise: 15, maxSpl: 142, pattern: "Hypercardioid" },
+                { model: "U87 Ai", sensitivity: 28.0, noise: 12, maxSpl: 127, pattern: "Multi", patterns: ["Omni", "Cardioid", "Figure8"] },
+                { model: "TLM 103", sensitivity: 23.0, noise: 7, maxSpl: 138, pattern: "Cardioid" },
+                { model: "TLM 170 R", sensitivity: 8.0, noise: 14, maxSpl: 144, pattern: "Multi", patterns: ["Omni", "Wide-Cardioid", "Cardioid", "Hypercardioid", "Figure8"] }
+            ],
+            DPA: [
+                { model: "4011A", sensitivity: 10.0, noise: 18, maxSpl: 159, pattern: "Cardioid" },
+                { model: "4006A", sensitivity: 40.0, noise: 15, maxSpl: 147, pattern: "Omni" },
+                { model: "4015A", sensitivity: 10.0, noise: 18, maxSpl: 159, pattern: "Wide-Cardioid" },
+                { model: "2011C", sensitivity: 10.0, noise: 20, maxSpl: 146, pattern: "Cardioid" }
+            ],
+            Shure: [
+                { model: "KSM141", sensitivity: 14.1, noise: 14, maxSpl: 139, pattern: "Multi", patterns: ["Omni", "Cardioid"] },
+                { model: "KSM44A", sensitivity: 29.8, noise: 4, maxSpl: 134, pattern: "Multi", patterns: ["Omni", "Cardioid", "Figure8"] },
+                { model: "SM81", sensitivity: 5.6, noise: 16, maxSpl: 136, pattern: "Cardioid" }
+            ],
+            AKG: [
+                { model: "C414 XLS", sensitivity: 23.0, noise: 6, maxSpl: 140, pattern: "Multi", patterns: ["Omni", "Wide-Cardioid", "Cardioid", "Hypercardioid", "Figure8"] },
+                { model: "C414 XLII", sensitivity: 23.0, noise: 6, maxSpl: 140, pattern: "Multi", patterns: ["Omni", "Wide-Cardioid", "Cardioid", "Hypercardioid", "Figure8"] },
+                { model: "C451 B", sensitivity: 9.0, noise: 18, maxSpl: 135, pattern: "Cardioid" },
+                { model: "C214", sensitivity: 20.0, noise: 13, maxSpl: 136, pattern: "Cardioid" },
+                { model: "C314", sensitivity: 20.0, noise: 8, maxSpl: 135, pattern: "Multi", patterns: ["Omni", "Cardioid", "Supercardioid", "Figure8"] }
+            ],
+            Sennheiser: [
+                { model: "MKH 8040", sensitivity: 20.0, noise: 13, maxSpl: 142, pattern: "Cardioid" },
+                { model: "MKH 30", sensitivity: 25.0, noise: 13, maxSpl: 134, pattern: "Figure8" }
+            ],
+            RODE: [
+                { model: "NT5", sensitivity: 12.0, noise: 16, maxSpl: 143, pattern: "Cardioid" }
+            ],
+            Schoeps: [
+                { model: "Colette MK4", sensitivity: 13.0, noise: 15, maxSpl: 132, pattern: "Cardioid" },
+                { model: "Colette MK8", sensitivity: 10.0, noise: 17, maxSpl: 134, pattern: "Figure8" }
+            ]
         };
-        reader.readAsDataURL(finalBlob);
 
-      } catch (err) {
-        console.warn('HEIC Conversion fallback:', err);
-        photoStatusMsg.classList.add('hidden');
-        alert('HEIC 변환 실패: 브라우저 호환성을 위해 JPG 또는 PNG 이미지를 업로드해 주세요.');
-      }
-    }
+        const SOURCE_PRESETS = {
+            drums: { name: "Drum Overhead", spl: 118, width: 3.5 },
+            piano: { name: "Grand Piano", spl: 98, width: 2.2 },
+            orchestra: { name: "Orchestra", spl: 95, width: 12.0 },
+            choir: { name: "Choir", spl: 88, width: 8.0 },
+            acoustic: { name: "Acoustic Guitar", spl: 82, width: 1.2 },
+            ambient: { name: "Audience/Hall", spl: 78, width: 15.0 }
+        };
 
-    function selectSourcePreset(k) {
-      state.currentSource = k;
-      const s = SOUND_SOURCES[k];
-      state.sourceWidth = s.width;
-      state.sourceDist = s.dist;
-      state.sourceSpl = s.spl;
+        let state = {
+            selectedBrand: "Neumann",
+            selectedModel: "KM184",
+            selectedPattern: "Cardioid",
+            sensitivity: 15.0,
+            maxSpl: 138,
+            distance: 2.5,
+            spacing: 17,
+            angle: 110,
+            sourceWidth: 4.0,
+            mounting: "bar",
+            sourcePreset: "drums",
+            sourceSpl: 118,
+            showLobes: true,
+            
+            // Interaction drag
+            dragging: null,
 
-      sourceWidthEl.value = s.width; sourceWidthVal.textContent = `${s.width} m`;
-      sourceDistEl.value = s.dist; sourceDistVal.textContent = `${s.dist} m`;
-      sourceSplEl.value = s.spl; sourceSplVal.textContent = `${s.spl} dB SPL`;
+            // Photo / AI
+            uploadedImage: null,
+            uploadedBase64: null,
+            uploadedMimeType: null,
+            aiSuggestion: null,
+            showPhotoOverlay: false,
+            activePresetCode: 'ORTF'
+        };
 
-      buildUIButtons();
-      calculateAndRender();
-    }
+        const brandSelect = document.getElementById('brand-select');
+        const modelSelect = document.getElementById('model-select');
+        const patternSelect = document.getElementById('pattern-select');
+        const patternContainer = document.getElementById('pattern-container');
+        const sliderDistance = document.getElementById('slider-distance');
+        const sliderSpacing = document.getElementById('slider-spacing');
+        const sliderAngle = document.getElementById('slider-angle');
+        const sliderSourceSpl = document.getElementById('slider-sourcespl');
+        const canvas = document.getElementById('micCanvas');
+        const ctx = canvas.getContext('2d');
+        const photoUpload = document.getElementById('photo-upload');
 
-    function selectTechPreset(k) {
-      state.currentTech = k;
-      const t = TECHNIQUES[k];
-      state.micDist = t.dist;
-      state.micAngle = t.angle;
+        window.addEventListener('DOMContentLoaded', () => {
+            initBrandSelect();
+            setupEventListeners();
+            setupCanvasDragListeners();
+            resizeCanvas();
+            applyPreset('ORTF');
+            calculateAndRender();
+        });
 
-      micDistEl.value = t.dist; micDistVal.textContent = `${t.dist} cm`;
-      micAngleEl.value = t.angle; micAngleVal.textContent = `${t.angle}°`;
-
-      buildUIButtons();
-      calculateAndRender();
-    }
-
-    // -----------------------------------------------------------------
-    // 5. CALCULATIONS
-    // -----------------------------------------------------------------
-    function calculateAndRender() {
-      const soundSourceAngle = 2 * Math.atan((state.sourceWidth / 2) / state.sourceDist) * (180 / Math.PI);
-      calcSourceAngle.textContent = `${soundSourceAngle.toFixed(1)}°`;
-
-      if (state.isTargetSolverActive) {
-        if (state.currentTech === 'xy' || state.currentTech === 'blumlein' || state.currentTech === 'ms') {
-          state.micAngle = Math.min(180, Math.max(45, 180 - (state.targetSra * 0.8)));
-          micAngleEl.value = Math.round(state.micAngle); micAngleVal.textContent = `${Math.round(state.micAngle)}°`;
-        } else if (state.currentTech.startsWith('ab')) {
-          state.micDist = Math.min(150, Math.max(10, Math.round(15000 / state.targetSra - 55)));
-          micDistEl.value = state.micDist; micDistVal.textContent = `${state.micDist} cm`;
-        } else {
-          const ratio = 95 / state.targetSra;
-          state.micDist = Math.min(120, Math.max(10, Math.round(TECHNIQUES[state.currentTech].dist * ratio)));
-          micDistEl.value = state.micDist; micDistVal.textContent = `${state.micDist} cm`;
+        function initBrandSelect() {
+            brandSelect.innerHTML = '';
+            Object.keys(MIC_DATABASE).forEach(brand => {
+                const opt = document.createElement('option');
+                opt.value = brand; opt.textContent = brand;
+                brandSelect.appendChild(opt);
+            });
+            brandSelect.value = state.selectedBrand;
+            updateModelOptions();
         }
-      }
 
-      let calculatedSRA = 90;
-      if (state.micDist === 0) calculatedSRA = Math.round((180 - state.micAngle) * 1.3);
-      else if (state.micAngle === 0) calculatedSRA = Math.round(15000 / (state.micDist + 55));
-      else calculatedSRA = Math.round((14000 / (state.micDist + 40)) * (110 / Math.max(45, state.micAngle)));
-      calculatedSRA = Math.min(180, Math.max(25, calculatedSRA));
+        function updateModelOptions() {
+            modelSelect.innerHTML = '';
+            const models = MIC_DATABASE[brandSelect.value] || [];
+            models.forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m.model; opt.textContent = m.model;
+                modelSelect.appendChild(opt);
+            });
+            if (models.length > 0) modelSelect.value = models[0].model;
+            onMicSelectionChange();
+        }
 
-      document.getElementById('sraValDisplay').textContent = `${calculatedSRA}°`;
-      document.getElementById('targetSraDisplay').textContent = `${state.targetSra}°`;
+        function onMicSelectionChange() {
+            state.selectedBrand = brandSelect.value;
+            state.selectedModel = modelSelect.value;
+            const models = MIC_DATABASE[state.selectedBrand];
+            const selected = models.find(m => m.model === state.selectedModel) || models[0];
+            state.sensitivity = selected.sensitivity;
+            state.maxSpl = selected.maxSpl;
 
-      const itd = ((state.micDist / 100) / 343) * 1000 * Math.sin((calculatedSRA / 2) * Math.PI / 180);
-      const ild = (state.micAngle / 90) * 8.5;
-      document.getElementById('itdValDisplay').textContent = `${itd.toFixed(2)} ms`;
-      document.getElementById('ildValDisplay').textContent = `${ild.toFixed(1)} dB`;
+            // Handle Multi-pattern options
+            patternSelect.innerHTML = '';
+            if (selected.pattern === "Multi") {
+                patternContainer.classList.remove('opacity-50', 'pointer-events-none');
+                selected.patterns.forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p; opt.textContent = p;
+                    patternSelect.appendChild(opt);
+                });
+                state.selectedPattern = selected.patterns.includes("Cardioid") ? "Cardioid" : selected.patterns[0];
+                patternSelect.value = state.selectedPattern;
+            } else {
+                patternContainer.classList.add('opacity-50', 'pointer-events-none');
+                const opt = document.createElement('option');
+                opt.value = selected.pattern; opt.textContent = selected.pattern;
+                patternSelect.appendChild(opt);
+                state.selectedPattern = selected.pattern;
+            }
 
-      const diff = Math.abs(calculatedSRA - state.targetSra);
-      const badge = document.getElementById('targetMatchBadge');
-      if (diff <= 8) {
-        badge.className = "text-[11px] px-2 py-0.5 rounded font-semibold bg-emerald-950 text-emerald-300 border border-emerald-800";
-        badge.textContent = "✓ Target Matched";
-      } else {
-        badge.className = "text-[11px] px-2 py-0.5 rounded font-semibold bg-amber-950 text-amber-300 border border-amber-800";
-        badge.textContent = `⚠ SRA Offset (${calculatedSRA > state.targetSra ? '+' : ''}${calculatedSRA - state.targetSra}°)`;
-      }
+            document.getElementById('mic-badge').textContent = `${state.selectedBrand} ${state.selectedModel}`;
+            document.getElementById('spec-sensitivity').textContent = `${state.sensitivity.toFixed(1)} mV/Pa`;
+            document.getElementById('spec-maxspl').textContent = `${state.maxSpl} dB`;
+            
+            // Show polar pattern natively unless overridden by preset
+            const actualPattern = getActivePolarPattern();
+            document.getElementById('spec-pattern').textContent = actualPattern;
+            
+            calculateAndRender();
+        }
 
-      const ratio = Math.round((soundSourceAngle / calculatedSRA) * 100);
-      document.getElementById('coverageRatio').textContent = `${ratio}% Match`;
-      const titleEl = document.getElementById('coverageStatusTitle');
-      const descEl = document.getElementById('coverageDesc');
+        // Determine if preset forces a specific pattern (e.g. Blumlein -> Figure8)
+        function getActivePolarPattern() {
+            if (state.activePresetCode === 'AB60' || state.activePresetCode === 'AB80') return "Omni";
+            if (state.activePresetCode === 'Blumlein') return "Figure8";
+            
+            // Use hardware spec or chosen pattern
+            const models = MIC_DATABASE[state.selectedBrand];
+            const selected = models.find(m => m.model === state.selectedModel) || models[0];
+            
+            if (selected.pattern === "Multi") {
+                return state.selectedPattern;
+            }
+            return selected.pattern;
+        }
 
-      if (ratio >= 85 && ratio <= 115) {
-        titleEl.textContent = "적정 커버리지 (Optimal Coverage)";
-        titleEl.className = "text-base font-bold text-emerald-400";
-        descEl.textContent = "마이크의 SRA 영역이 집음원 가로 폭과 부합하여 정교한 스테레오 정위감을 선사합니다.";
-      } else if (ratio < 85) {
-        titleEl.textContent = "중앙 쏠림 (Under-Captured)";
-        titleEl.className = "text-base font-bold text-amber-400";
-        descEl.textContent = "레코딩 앵글이 넓어 음상이 중앙으로 좁게 쏠릴 수 있습니다. 마이크 거리를 좁혀보세요.";
-      } else {
-        titleEl.textContent = "양끝 잘림 (Over-Captured)";
-        titleEl.className = "text-base font-bold text-red-400";
-        descEl.textContent = "집음원이 SRA 범위를 넘어선 위치에 있어 좌우 음상 과분리 현상이 발생할 수 있습니다.";
-      }
+        function setupEventListeners() {
+            brandSelect.addEventListener('change', updateModelOptions);
+            modelSelect.addEventListener('change', onMicSelectionChange);
+            patternSelect.addEventListener('change', (e) => {
+                state.selectedPattern = e.target.value;
+                document.getElementById('spec-pattern').textContent = getActivePolarPattern();
+                calculateAndRender();
+            });
 
-      const reqBar = Math.max(15, state.micDist + 10);
-      document.getElementById('reqBarLength').textContent = `${reqBar} cm`;
-      const barTag = document.getElementById('barStatusTag');
-      if (reqBar <= 25) {
-        barTag.textContent = "표준 25cm 바 가능";
-        barTag.className = "px-1.5 py-0.5 rounded text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-800";
-      } else if (reqBar <= 45) {
-        barTag.textContent = "대형 40-50cm 바 필요";
-        barTag.className = "px-1.5 py-0.5 rounded text-[10px] bg-amber-950 text-amber-300 border border-amber-800";
-      } else {
-        barTag.textContent = "독립 스탠드 2개 권장";
-        barTag.className = "px-1.5 py-0.5 rounded text-[10px] bg-red-950 text-red-300 border border-red-800";
-      }
+            sliderDistance.addEventListener('input', (e) => { state.distance = parseFloat(e.target.value); document.getElementById('val-distance').textContent = `${state.distance.toFixed(1)} m`; calculateAndRender(); });
+            sliderSpacing.addEventListener('input', (e) => { state.spacing = parseInt(e.target.value); document.getElementById('val-spacing').textContent = `${state.spacing} cm`; calculateAndRender(); });
+            sliderAngle.addEventListener('input', (e) => { state.angle = parseInt(e.target.value); document.getElementById('val-angle').textContent = `${state.angle}°`; calculateAndRender(); });
+            sliderSourceSpl.addEventListener('input', (e) => { state.sourceSpl = parseInt(e.target.value); document.getElementById('val-sourcespl').textContent = `${state.sourceSpl.toFixed(1)} dB SPL`; calculateAndRender(); });
 
-      calculateConsoleGain();
-      renderCanvas(calculatedSRA, state.targetSra);
-    }
+            document.querySelectorAll('input[name="hardware-mount"]').forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    state.mounting = e.target.value;
+                    calculateAndRender();
+                });
+            });
 
-    function calculateConsoleGain() {
-      const m = MIC_BRANDS[state.selectedBrand][state.selectedModelIdx] || MIC_BRANDS['Neumann'][0];
-      const p_pa = 0.00002 * Math.pow(10, state.sourceSpl / 20);
-      const v_mv = p_pa * m.sens;
-      const dbu = 20 * Math.log10((v_mv / 1000) / 0.775);
-      const recGain = Math.max(0, Math.min(75, Math.round(4.0 - dbu)));
+            window.addEventListener('resize', () => { resizeCanvas(); calculateAndRender(); });
 
-      document.getElementById('gainValueDisplay').textContent = `+${recGain} dB`;
-      document.getElementById('micOutputDbu').textContent = `${dbu.toFixed(1)} dBu`;
-      const headroom = m.maxSpl - state.sourceSpl;
-      document.getElementById('headroomDisplay').textContent = `${headroom} dB Safe`;
-      document.getElementById('meterBar').style.width = `${Math.min(100, Math.max(15, (state.sourceSpl / 140) * 100))}%`;
-    }
+            // Keyboard Shortcuts
+            window.addEventListener('keydown', (e) => {
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+                const key = e.key.toUpperCase();
+                const techKeys = { '1': 'ORTF', '2': 'NOS', '3': 'XY', '4': 'AB60', '5': 'AB80', '6': 'Blumlein', '7': 'MS' };
+                const srcKeys = { 'Q': 'drums', 'W': 'piano', 'E': 'orchestra', 'R': 'choir', 'T': 'acoustic', 'Y': 'ambient' };
+                if (techKeys[key]) applyPreset(techKeys[key]);
+                if (srcKeys[key]) selectSource(srcKeys[key]);
+            });
 
-    // -----------------------------------------------------------------
-    // 6. CANVAS RENDERING ENGINE (2D TOP-DOWN & PERSPECTIVE)
-    // -----------------------------------------------------------------
-    function resizeCanvas() {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      canvas.width = rect.width;
-      canvas.height = rect.height;
-    }
+            // Photo Upload (HEIC + Standard)
+            photoUpload.addEventListener('change', async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
 
-    function renderCanvas(actualSRA, targetSRA) {
-      const cw = canvas.width;
-      const ch = canvas.height;
-      if (!cw || !ch) return;
+                const isHeic = file.name.toLowerCase().endsWith('.heic') || file.name.toLowerCase().endsWith('.heif');
+                const loadingStatus = document.getElementById('photo-loading');
 
-      ctx.clearRect(0, 0, cw, ch);
+                try {
+                    let processBlob = file;
+                    if (isHeic) {
+                        loadingStatus.classList.remove('hidden');
+                        processBlob = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.8 });
+                        if (Array.isArray(processBlob)) processBlob = processBlob[0];
+                        loadingStatus.classList.add('hidden');
+                    }
 
-      const hasPhoto = (state.uploadedImage && state.showPhotoOverlay);
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        const dataUrl = event.target.result;
+                        state.uploadedBase64 = dataUrl.split(',')[1];
+                        state.uploadedMimeType = dataUrl.match(/^data:(.*);base64/)[1];
 
-      // Background Rendering
-      if (hasPhoto) {
-        ctx.save();
-        ctx.globalAlpha = 0.65;
-        const imgAspect = state.uploadedImage.width / state.uploadedImage.height;
-        const canvasAspect = cw / ch;
-        let dw = cw, dh = ch, dx = 0, dy = 0;
-        if (imgAspect > canvasAspect) { dh = cw / imgAspect; dy = (ch - dh) / 2; }
-        else { dw = ch * imgAspect; dx = (cw - dw) / 2; }
-        ctx.drawImage(state.uploadedImage, dx, dy, dw, dh);
-        ctx.restore();
-      } else {
-        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
-        for (let y = 0; y < ch; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cw, y); ctx.stroke(); }
-        for (let x = 0; x < cw; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, ch); ctx.stroke(); }
-      }
+                        state.uploadedImage = new Image();
+                        state.uploadedImage.onload = () => {
+                            state.showPhotoOverlay = true;
+                            document.getElementById('toggle-photo-btn').classList.remove('hidden');
+                            document.getElementById('toggle-photo-btn').innerHTML = '<i class="fa-solid fa-image mr-1"></i> 사진 배경 ON';
+                            document.getElementById('toggle-photo-btn').className = "bg-blue-900/60 hover:bg-blue-800 border border-blue-700 text-blue-200 px-2.5 py-1 rounded transition";
+                            calculateAndRender();
+                        };
+                        state.uploadedImage.src = dataUrl;
+                    };
+                    reader.readAsDataURL(processBlob);
+                } catch (err) {
+                    loadingStatus.classList.add('hidden');
+                    alert('이미지 처리 중 오류가 발생했습니다. (HEIC 변환 실패 등)');
+                }
+            });
 
-      const micX = cw / 2;
-      const micY = ch - 40;
-      const scale = Math.min(cw, ch) / 12;
+            // AI Analyze Button
+            document.getElementById('btn-analyze').addEventListener('click', async () => {
+                if (!state.uploadedImage) {
+                    alert("먼저 현장 사진을 업로드해주세요.");
+                    return;
+                }
+                
+                const apiKey = document.getElementById('gemini-api-key').value.trim();
+                if (!apiKey) {
+                    showAiResult({
+                        instrument: "스테이지 피아노 (Mock)",
+                        technique: "ORTF",
+                        spacing: 17,
+                        angle: 110,
+                        distance: 1.8,
+                        reasoning: "API 키가 입력되지 않아 기본 시뮬레이션 결과를 제공합니다. 입력 시 Gemini 3.1 Flash 멀티모달 모델을 통해 사진 속 악기를 정확히 분석할 수 있습니다."
+                    });
+                    return;
+                }
+                
+                document.getElementById('ai-loading').classList.remove('hidden');
+                document.getElementById('ai-result-box').classList.add('hidden');
+                
+                try {
+                    const payload = {
+                        contents: [{
+                            role: "user",
+                            parts: [
+                                { text: "이 사진은 공연장이나 스튜디오의 악기/무대 사진입니다. 사진 속 주요 악기나 음원을 파악하고, 최적의 스테레오 녹음을 위한 기법(ORTF, AB20, AB40, XY, NOS, Blumlein, MS 중 택 1), 마이크 간격(cm, 0~100 정수), 캡슐 각도(도, 0~180 정수), 그리고 카메라 시점을 고려한 추천 마이크와의 거리(m, 0.5~10.0 범위 소수점 1자리)를 추천해주세요. 추천 이유를 2문장으로 명확히 설명해주세요. 반드시 JSON 형식으로만 응답해야 합니다." },
+                                { inlineData: { mimeType: state.uploadedMimeType, data: state.uploadedBase64 } }
+                            ]
+                        }],
+                        generationConfig: {
+                            responseMimeType: "application/json",
+                            responseSchema: {
+                                type: "OBJECT",
+                                properties: {
+                                    instrument: { type: "STRING" },
+                                    technique: { type: "STRING" },
+                                    spacing: { type: "NUMBER" },
+                                    angle: { type: "NUMBER" },
+                                    distance: { type: "NUMBER" },
+                                    reasoning: { type: "STRING" }
+                                }
+                            }
+                        }
+                    };
 
-      // Actual SRA Sector Cone Overlay
-      const actualRad = (actualSRA / 2) * Math.PI / 180;
-      const coneLen = state.sourceDist * scale + 50;
+                    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-preview:generateContent?key=${apiKey}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    
+                    const result = await response.json();
+                    if(result.error) {
+                        alert("API 호출 오류: " + result.error.message);
+                        return;
+                    }
+                    const text = result.candidates[0].content.parts[0].text;
+                    const data = JSON.parse(text);
+                    showAiResult(data);
+                } catch (e) {
+                    alert("AI 분석 중 오류가 발생했습니다. API 키나 네트워크 상태를 확인해주세요.");
+                    console.error(e);
+                } finally {
+                    document.getElementById('ai-loading').classList.add('hidden');
+                }
+            });
+        }
 
-      ctx.fillStyle = hasPhoto ? 'rgba(16, 185, 129, 0.22)' : 'rgba(16, 185, 129, 0.12)';
-      ctx.strokeStyle = 'rgba(16, 185, 129, 0.9)';
-      ctx.lineWidth = 2;
+        function showAiResult(data) {
+            state.aiSuggestion = data;
+            document.getElementById('ai-instrument-name').textContent = data.instrument;
+            document.getElementById('ai-reasoning').textContent = data.reasoning;
+            document.getElementById('ai-tech-name').textContent = data.technique;
+            document.getElementById('ai-dist-spacing').textContent = `${data.distance}m / ${data.spacing}cm`;
+            document.getElementById('ai-angle').textContent = `${data.angle}°`;
+            document.getElementById('ai-result-box').classList.remove('hidden');
+        }
 
-      ctx.beginPath();
-      ctx.moveTo(micX, micY - 15);
-      ctx.lineTo(micX - Math.sin(actualRad) * coneLen, micY - 15 - Math.cos(actualRad) * coneLen);
-      ctx.arc(micX, micY - 15, coneLen, -Math.PI/2 - actualRad, -Math.PI/2 + actualRad);
-      ctx.lineTo(micX, micY - 15);
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
+        function applyAiRecommendation() {
+            if(!state.aiSuggestion) return;
+            const data = state.aiSuggestion;
+            
+            let mappedPreset = 'Custom';
+            const techUpper = data.technique.toUpperCase();
+            if (techUpper.includes('ORTF')) mappedPreset = 'ORTF';
+            else if (techUpper.includes('NOS')) mappedPreset = 'NOS';
+            else if (techUpper.includes('XY') || techUpper.includes('X/Y')) mappedPreset = 'XY';
+            else if (techUpper.includes('AB') && data.spacing <= 70) mappedPreset = 'AB60';
+            else if (techUpper.includes('AB') && data.spacing > 70) mappedPreset = 'AB80';
+            else if (techUpper.includes('BLUMLEIN')) mappedPreset = 'Blumlein';
+            else if (techUpper.includes('MS') || techUpper.includes('M/S')) mappedPreset = 'MS';
+            
+            if (mappedPreset !== 'Custom') {
+                applyPreset(mappedPreset);
+            }
+            
+            state.distance = data.distance;
+            sliderDistance.value = data.distance;
+            document.getElementById('val-distance').textContent = `${data.distance.toFixed(1)} m`;
+            
+            state.spacing = data.spacing;
+            sliderSpacing.value = data.spacing;
+            document.getElementById('val-spacing').textContent = `${data.spacing} cm`;
+            
+            state.angle = data.angle;
+            sliderAngle.value = data.angle;
+            document.getElementById('val-angle').textContent = `${data.angle}°`;
+            
+            calculateAndRender();
+        }
 
-      // Sound Source Box or Vector Graphics
-      const srcY = micY - (state.sourceDist * scale);
-      const srcPxW = Math.max(60, state.sourceWidth * scale);
-      const srcLeftX = micX - srcPxW / 2;
+        function applyPreset(preset) {
+            state.activePresetCode = preset;
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white', 'border-blue-500');
+                btn.classList.add('bg-slate-800', 'text-slate-200');
+                if (btn.dataset.preset === preset) {
+                    btn.classList.remove('bg-slate-800', 'text-slate-200');
+                    btn.classList.add('bg-blue-600', 'text-white', 'border-blue-500');
+                }
+            });
 
-      ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 2;
-      ctx.strokeRect(srcLeftX, srcY - 20, srcPxW, 40);
+            if (preset === 'ORTF') { state.spacing = 17; state.angle = 110; }
+            else if (preset === 'NOS') { state.spacing = 30; state.angle = 90; }
+            else if (preset === 'XY') { state.spacing = 0; state.angle = 90; }
+            else if (preset === 'AB60') { state.spacing = 60; state.angle = 0; }
+            else if (preset === 'AB80') { state.spacing = 80; state.angle = 0; }
+            else if (preset === 'Blumlein') { state.spacing = 0; state.angle = 90; }
+            else if (preset === 'MS') { state.spacing = 0; state.angle = 90; }
 
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-      ctx.fillRect(srcLeftX + srcPxW/2 - 75, srcY - 42, 150, 24);
-      ctx.fillStyle = '#93c5fd'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(`${SOUND_SOURCES[state.currentSource].name} (${state.sourceWidth}m)`, srcLeftX + srcPxW/2, srcY - 26);
+            sliderSpacing.value = state.spacing;
+            document.getElementById('val-spacing').textContent = `${state.spacing} cm`;
+            sliderAngle.value = state.angle;
+            document.getElementById('val-angle').textContent = `${state.angle}°`;
+            
+            // Re-check polar pattern and update UI spec
+            document.getElementById('spec-pattern').textContent = getActivePolarPattern();
+            calculateAndRender();
+        }
 
-      // Microphones & Hardware Assembly
-      const spacingPx = Math.min(120, Math.max(0, state.micDist * 1.2));
-      const halfSp = spacingPx / 2;
-      const angleRad = (state.micAngle / 2) * Math.PI / 180;
+        function selectSource(key) {
+            const src = SOURCE_PRESETS[key];
+            if (!src) return;
+            document.querySelectorAll('.source-btn').forEach(btn => {
+                btn.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-500');
+                btn.classList.add('bg-slate-800', 'text-slate-300');
+                if (btn.dataset.source === key) {
+                    btn.classList.remove('bg-slate-800', 'text-slate-300');
+                    btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-500');
+                }
+            });
 
-      if (hasPhoto) {
-        // Perspective Front View (Aiming up at stage photo)
-        ctx.fillStyle = '#475569';
-        ctx.fillRect(micX - 3, micY - 10, 6, 40);
-        ctx.fillStyle = '#64748b';
-        ctx.fillRect(micX - halfSp - 12, micY - 12, spacingPx + 24, 5);
+            state.sourcePreset = key;
+            state.sourceSpl = src.spl;
+            state.sourceWidth = src.width;
+            sliderSourceSpl.value = state.sourceSpl;
+            document.getElementById('val-sourcespl').textContent = `${state.sourceSpl.toFixed(1)} dB SPL`;
+            calculateAndRender();
+        }
 
-        drawPerspectiveMic(micX - halfSp, micY - 12, -angleRad, 'L');
-        drawPerspectiveMic(micX + halfSp, micY - 12, angleRad, 'R');
-      } else {
-        // Flat Top-Down Engineering View
-        ctx.fillStyle = '#64748b';
-        ctx.beginPath(); ctx.arc(micX, micY + 10, 6, 0, Math.PI*2); ctx.fill();
-        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.moveTo(micX - halfSp - 10, micY); ctx.lineTo(micX + halfSp + 10, micY); ctx.stroke();
+        function togglePhoto() {
+            state.showPhotoOverlay = !state.showPhotoOverlay;
+            const btn = document.getElementById('toggle-photo-btn');
+            if (state.showPhotoOverlay) {
+                btn.innerHTML = '<i class="fa-solid fa-image mr-1"></i> 사진 배경 ON';
+                btn.className = "bg-blue-900/60 hover:bg-blue-800 border border-blue-700 text-blue-200 px-2.5 py-1 rounded transition";
+            } else {
+                btn.innerHTML = '<i class="fa-solid fa-image mr-1"></i> 사진 배경 OFF';
+                btn.className = "bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-400 px-2.5 py-1 rounded transition";
+            }
+            calculateAndRender();
+        }
 
-        drawFlatMic(micX - halfSp, micY, -angleRad, 'L');
-        drawFlatMic(micX + halfSp, micY, angleRad, 'R');
-      }
-    }
+        // -----------------------------------------------------------------
+        // INTERACTIVE CANVAS DRAG
+        // -----------------------------------------------------------------
+        function setupCanvasDragListeners() {
+            const getCoords = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return { x: clientX - rect.left, y: clientY - rect.top };
+            };
 
-    function drawPerspectiveMic(x, y, angleRad, label) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(angleRad);
+            const getMicPositions = () => {
+                const w = canvas.width;
+                const h = canvas.height;
+                const originX = w / 2;
+                const isPerspective = (state.uploadedImage && state.showPhotoOverlay);
+                const originY = isPerspective ? h - 40 : h - 90;
+                const scale = Math.min(w, h) / 7.5; // Larger scale for visibility
+                const spacingPx = (state.spacing / 100.0) * scale;
+                
+                const leftX = originX - spacingPx / 2;
+                const rightX = originX + spacingPx / 2;
+                const halfAngleRad = ((state.angle / 2) * Math.PI) / 180;
 
-      ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5;
-      ctx.fillRect(-5, -26, 10, 26); ctx.strokeRect(-5, -26, 10, 26);
+                const headDist = 60; // Match physical mic drawing length
+                const leftHeadX = leftX - Math.sin(-halfAngleRad) * headDist;
+                const leftHeadY = originY - Math.cos(-halfAngleRad) * headDist;
+                const rightHeadX = rightX - Math.sin(halfAngleRad) * headDist;
+                const rightHeadY = originY - Math.cos(halfAngleRad) * headDist;
 
-      ctx.fillStyle = '#f59e0b';
-      ctx.beginPath(); ctx.arc(0, -26, 5, Math.PI, 0); ctx.fill(); ctx.stroke();
+                return {
+                    leftBase: { x: leftX, y: originY },
+                    leftHead: { x: leftHeadX, y: leftHeadY },
+                    rightBase: { x: rightX, y: originY },
+                    rightHead: { x: rightHeadX, y: rightHeadY },
+                    originX,
+                    scale
+                };
+            };
 
-      ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(label, 0, 16);
+            const onDown = (e) => {
+                const pos = getCoords(e);
+                const p = getMicPositions();
 
-      ctx.restore();
-    }
+                if (Math.hypot(pos.x - p.leftHead.x, pos.y - p.leftHead.y) < 25 ||
+                    Math.hypot(pos.x - p.rightHead.x, pos.y - p.rightHead.y) < 25) {
+                    state.dragging = 'head'; e.preventDefault();
+                } else if (Math.hypot(pos.x - p.leftBase.x, pos.y - p.leftBase.y) < 25 ||
+                           Math.hypot(pos.x - p.rightBase.x, pos.y - p.rightBase.y) < 25) {
+                    state.dragging = 'base'; e.preventDefault();
+                }
+            };
 
-    function drawFlatMic(x, y, angleRad, label) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(angleRad);
+            const onMove = (e) => {
+                if (!state.dragging) return;
+                const pos = getCoords(e);
+                const p = getMicPositions();
 
-      ctx.fillStyle = '#334155'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5;
-      ctx.fillRect(-4, -22, 8, 22); ctx.strokeRect(-4, -22, 8, 22);
+                if (state.dragging === 'head') {
+                    const dx = pos.x - p.originX;
+                    const newAngle = Math.round(Math.abs(dx) / 1.5 / 5) * 5;
+                    state.angle = Math.max(0, Math.min(180, newAngle * 2));
+                    sliderAngle.value = state.angle;
+                    document.getElementById('val-angle').textContent = `${state.angle}°`;
+                } else if (state.dragging === 'base') {
+                    const halfSpread = Math.abs(pos.x - p.originX);
+                    const newSpacingMeters = (halfSpread * 2) / p.scale;
+                    state.spacing = Math.max(0, Math.min(100, Math.round(newSpacingMeters * 100)));
+                    sliderSpacing.value = state.spacing;
+                    document.getElementById('val-spacing').textContent = `${state.spacing} cm`;
+                }
+                
+                // Remove preset overrides if user manually tweaks it
+                document.querySelectorAll('.preset-btn').forEach(btn => {
+                    btn.classList.remove('bg-blue-600', 'text-white', 'border-blue-500');
+                    btn.classList.add('bg-slate-800', 'text-slate-200');
+                });
+                state.activePresetCode = 'Custom';
+                document.getElementById('spec-pattern').textContent = getActivePolarPattern();
 
-      ctx.fillStyle = '#f59e0b';
-      ctx.beginPath(); ctx.arc(0, -22, 4, 0, Math.PI*2); ctx.fill();
+                calculateAndRender();
+            };
 
-      ctx.restore();
+            const onUp = () => { state.dragging = null; };
 
-      ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(label, x, y + 25);
-    }
-  </script>
+            canvas.addEventListener('mousedown', onDown);
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onUp);
+            canvas.addEventListener('touchstart', onDown, { passive: false });
+            window.addEventListener('touchmove', onMove, { passive: false });
+            window.addEventListener('touchend', onUp);
+        }
+
+        // -----------------------------------------------------------------
+        // CALCULATIONS & RENDERING
+        // -----------------------------------------------------------------
+        function calculateAndRender() {
+            const capsuleSpl = state.sourceSpl - (20 * Math.log10(Math.max(0.5, state.distance)));
+            const sensitivityDbvPa = 20 * Math.log10(state.sensitivity / 1000.0);
+            const micOutputDbu = sensitivityDbvPa + (capsuleSpl - 94.0) + 2.21;
+            const requiredGain = 4.0 - micOutputDbu;
+
+            const spacingMeters = state.spacing / 100.0;
+            const itdMs = (spacingMeters / 343.0) * 1000.0;
+            
+            let sra = (state.spacing === 0) ? Math.round(180 - (state.angle * 0.7)) : Math.round(160 - (state.spacing * 1.8) - (state.angle * 0.45));
+            sra = Math.max(30, Math.min(180, sra));
+
+            document.getElementById('calc-target-gain').textContent = `${requiredGain >= 0 ? '+' : ''}${requiredGain.toFixed(1)} dB`;
+            document.getElementById('metric-sra').textContent = `${sra}°`;
+            document.getElementById('metric-itd').textContent = `${itdMs.toFixed(2)} ms`;
+            document.getElementById('metric-ild').textContent = `${((state.angle * 0.08) + (state.spacing * 0.1)).toFixed(1)} dB`;
+
+            renderCanvas(sra);
+        }
+
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            calculateAndRender();
+        }
+
+        function renderCanvas(sraAngle) {
+            const w = canvas.width;
+            const h = canvas.height;
+            if (!w || !h) return;
+            ctx.clearRect(0, 0, w, h);
+
+            const isPerspective = (state.uploadedImage && state.showPhotoOverlay);
+
+            // Draw Background (Photo or Grid)
+            if (isPerspective) {
+                ctx.save();
+                ctx.globalAlpha = 0.55; // Fade photo to let overlays pop
+                const imgAspect = state.uploadedImage.width / state.uploadedImage.height;
+                const canvasAspect = w / h;
+                let dw = w, dh = h, dx = 0, dy = 0;
+                if (imgAspect > canvasAspect) { dh = w / imgAspect; dy = (h - dh) / 2; }
+                else { dw = h * imgAspect; dx = (w - dw) / 2; }
+                ctx.drawImage(state.uploadedImage, dx, dy, dw, dh);
+                ctx.restore();
+            } else {
+                ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
+                for (let r = 1; r <= 8; r++) { ctx.beginPath(); ctx.arc(w/2, h-90, r * (Math.min(w,h)/7.5), 0, Math.PI * 2); ctx.stroke(); }
+            }
+
+            const originX = w / 2;
+            const originY = isPerspective ? h - 40 : h - 90;
+            const scale = Math.min(w, h) / 7.5;
+
+            // SRA Overlay Sector
+            const halfSraRad = ((sraAngle / 2) * Math.PI) / 180;
+            
+            if (isPerspective) {
+                // Draw 3D-ish projecting beam for SRA pointing into the photo
+                const gradient = ctx.createLinearGradient(originX, originY, originX, 0);
+                gradient.addColorStop(0, 'rgba(16, 185, 129, 0.4)');
+                gradient.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+                
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.moveTo(originX, originY);
+                const beamLength = h; 
+                ctx.lineTo(originX - Math.sin(halfSraRad) * beamLength, originY - Math.cos(halfSraRad) * beamLength);
+                ctx.lineTo(originX + Math.sin(halfSraRad) * beamLength, originY - Math.cos(halfSraRad) * beamLength);
+                ctx.closePath();
+                ctx.fill();
+
+                // Draw Target Box inside photo
+                const targetY = h * 0.35;
+                const sourcePixelWidth = state.sourceWidth * scale * 0.8;
+                ctx.strokeStyle = 'rgba(59, 130, 246, 0.7)'; ctx.lineWidth = 2;
+                ctx.setLineDash([4, 4]);
+                ctx.strokeRect(originX - sourcePixelWidth/2, targetY - 20, sourcePixelWidth, 40);
+                ctx.setLineDash([]);
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
+                ctx.fillRect(originX - 70, targetY - 42, 140, 22);
+                ctx.fillStyle = '#93c5fd'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(`📍 AI 렌즈 타겟 (${state.sourceWidth}m)`, originX, targetY - 27);
+                
+            } else {
+                // Vector Instrument (only if no photo)
+                const sourceY = originY - (state.distance * scale);
+                const sourcePixelWidth = state.sourceWidth * scale;
+                drawSoundSourceIllustration(originX - sourcePixelWidth / 2, sourceY, sourcePixelWidth, scale);
+
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.12)';
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.6)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(originX, originY);
+                ctx.arc(originX, originY, state.distance * scale * 1.25, -Math.PI / 2 - halfSraRad, -Math.PI / 2 + halfSraRad);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            // Mics Logic
+            const spacingPixels = (state.spacing / 100.0) * scale;
+            // Coincident fix: spacing=0 shouldn't make them exactly overlap physically visually
+            let visualSpacing = spacingPixels;
+            let visualYOffsetL = 0;
+            let visualYOffsetR = 0;
+            if (state.spacing === 0) {
+                // Stack them visually vertically (offset slightly in 2D top-down)
+                visualYOffsetL = -8;
+                visualYOffsetR = 8;
+            }
+
+            const micLeftX = originX - visualSpacing / 2;
+            const micRightX = originX + visualSpacing / 2;
+
+            // Draw Mounting Hardware
+            if (state.mounting === 'bar' && !isPerspective) {
+                ctx.fillStyle = '#475569';
+                ctx.beginPath(); ctx.arc(originX, originY + 28, 14, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+                ctx.beginPath(); ctx.moveTo(micLeftX - 16, originY); ctx.lineTo(micRightX + 16, originY); ctx.stroke();
+            } else if (state.mounting === 'dual' && !isPerspective && state.spacing > 0) {
+                ctx.fillStyle = '#475569';
+                ctx.beginPath(); ctx.arc(micLeftX, originY + 28, 12, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(micRightX, originY + 28, 12, 0, Math.PI * 2); ctx.fill();
+            }
+
+            const halfAngleRad = ((state.angle / 2) * Math.PI) / 180;
+            const pattern = getActivePolarPattern();
+            
+            drawDynamicMicrophone(micLeftX, originY + visualYOffsetL, -halfAngleRad, '#3b82f6', 'Ch 1 (L)', pattern, isPerspective);
+            drawDynamicMicrophone(micRightX, originY + visualYOffsetR, halfAngleRad, '#ef4444', 'Ch 2 (R)', pattern, isPerspective);
+        }
+
+        // Instrument Vector graphics
+        function drawSoundSourceIllustration(x, y, w, scale) {
+            ctx.save();
+            const cx = x + w / 2;
+
+            ctx.fillStyle = 'rgba(30, 41, 59, 0.8)'; ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 2;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(x, y - 45, w, 90, 12); else ctx.rect(x, y-45, w, 90);
+            ctx.fill(); ctx.stroke();
+
+            const srcObj = SOURCE_PRESETS[state.sourcePreset] || { name: '집음 대상' };
+            ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(`${srcObj.name} (${state.sourceWidth}m)`, cx, y - 55);
+
+            ctx.strokeStyle = '#94a3b8'; ctx.fillStyle = '#475569';
+
+            if (state.sourcePreset === 'drums') {
+                ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.ellipse(cx, y + 12, 30, 21, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#475569'; ctx.beginPath(); ctx.arc(cx - 33, y + 12, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.arc(cx - 33, y + 12, 10, 0, Math.PI * 2); ctx.stroke();
+                ctx.beginPath(); ctx.arc(cx - 18, y - 15, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.arc(cx + 18, y - 15, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.arc(cx + 37, y + 15, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.strokeStyle = '#f59e0b'; ctx.fillStyle = 'rgba(245, 158, 11, 0.2)';
+                ctx.beginPath(); ctx.arc(cx - 51, y - 9, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.arc(cx + 51, y - 15, 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            } else if (state.sourcePreset === 'orchestra') {
+                ctx.strokeStyle = '#60a5fa'; ctx.fillStyle = 'rgba(96, 165, 250, 0.15)';
+                for (let r = 25; r <= 70; r += 15) {
+                    ctx.beginPath(); ctx.arc(cx, y + 45, r, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+                }
+                ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(cx, y + 30, 6, 0, Math.PI * 2); ctx.fill();
+            } else if (state.sourcePreset === 'piano') {
+                ctx.strokeStyle = '#e2e8f0'; ctx.fillStyle = '#1e293b';
+                ctx.beginPath();
+                ctx.moveTo(cx - 35, y - 20); ctx.lineTo(cx + 35, y - 20); ctx.lineTo(cx + 42, y + 15);
+                ctx.quadraticCurveTo(cx + 30, y + 40, cx - 7, y + 30); ctx.quadraticCurveTo(cx - 35, y + 25, cx - 35, y - 20);
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#cbd5e1'; ctx.fillRect(cx - 33, y - 18, 66, 6);
+            } else {
+                ctx.strokeStyle = '#38bdf8';
+                for (let ring = 1; ring <= 3; ring++) { ctx.beginPath(); ctx.arc(cx, y, ring * 18, 0, Math.PI * 2); ctx.stroke(); }
+            }
+            ctx.restore();
+        }
+
+        // Dynamically draw the mic shape and polar lobe based on the polar pattern and view mode
+        function drawDynamicMicrophone(x, y, angleRad, colorHex, label, pattern, isPerspective) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angleRad);
+
+            // Draw Polar Lobe
+            if (state.showLobes) {
+                ctx.save();
+                ctx.fillStyle = `${colorHex}1A`;
+                ctx.strokeStyle = colorHex;
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([4, 3]);
+                ctx.beginPath();
+                for (let a = -Math.PI; a <= Math.PI; a += 0.05) {
+                    let rFactor = 0.5 + 0.5 * Math.cos(a); // Cardioid Default
+                    if (pattern === 'Omni') rFactor = 1.0;
+                    else if (pattern === 'Figure8') rFactor = Math.abs(Math.cos(a));
+                    else if (pattern === 'Supercardioid') rFactor = Math.abs(0.37 + 0.63 * Math.cos(a));
+                    else if (pattern === 'Hypercardioid') rFactor = Math.abs(0.25 + 0.75 * Math.cos(a));
+                    else if (pattern === 'Wide-Cardioid') rFactor = 0.7 + 0.3 * Math.cos(a);
+                    
+                    const r = 120 * rFactor; // Larger lobes
+                    const px = r * Math.sin(a);
+                    const py = -r * Math.cos(a);
+                    if (a === -Math.PI) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.restore();
+            }
+
+            if (isPerspective) {
+                // Perspective Front-facing 3D rendering
+                ctx.fillStyle = '#1e293b'; ctx.strokeStyle = colorHex; ctx.lineWidth = 2.0;
+                // Stick
+                ctx.fillRect(-8, -50, 16, 50); ctx.strokeRect(-8, -50, 16, 50);
+                // Grille Head (Angle Handle)
+                ctx.fillStyle = '#f59e0b';
+                ctx.beginPath(); 
+                if (pattern === 'Omni') {
+                    ctx.arc(0, -50, 12, 0, Math.PI*2); // Round head
+                } else if (pattern === 'Figure8') {
+                    ctx.fillRect(-15, -60, 30, 15); // Side address look
+                    ctx.strokeRect(-15, -60, 30, 15);
+                } else {
+                    ctx.arc(0, -50, 10, Math.PI, 0); // Flat-ish dome
+                }
+                ctx.fill(); ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5; ctx.stroke();
+                // Base
+                ctx.fillStyle = '#64748b'; ctx.fillRect(-6, 0, 12, 12);
+                ctx.strokeStyle = '#34d399'; ctx.strokeRect(-6, 0, 12, 12); // Emerald outline for base handle
+            } else {
+                // Flat Top-Down rendering
+                // Grille Head (Angle Handle)
+                ctx.beginPath();
+                ctx.fillStyle = colorHex;
+                if (pattern === 'Omni') {
+                    ctx.arc(0, -46, 14, 0, Math.PI * 2);
+                } else if (pattern === 'Figure8') {
+                    ctx.rect(-15, -52, 30, 12);
+                } else {
+                    ctx.rect(-10, -48, 20, 12);
+                }
+                ctx.fill();
+                ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5; ctx.stroke(); // Amber outline for head handle
+
+                // Stick Body
+                ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.0;
+                ctx.fillRect(-7, -36, 14, 36); ctx.strokeRect(-7, -36, 14, 36);
+
+                // Base/Stem (Spacing Handle)
+                ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2);
+                ctx.fillStyle = '#475569'; ctx.fill();
+                ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.5; ctx.stroke(); // Emerald outline for base handle
+            }
+            
+            ctx.restore();
+
+            // Label
+            ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(label, x, y + (isPerspective ? 35 : 45));
+        }
+
+        function toggleLobes() {
+            state.showLobes = !state.showLobes;
+            const btn = document.getElementById('toggle-lobes-btn');
+            if (state.showLobes) {
+                btn.innerHTML = '<i class="fa-solid fa-layer-group text-blue-400 mr-1"></i> 지향 패턴 ON';
+                btn.className = "bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded border border-slate-700 text-slate-300 transition";
+            } else {
+                btn.innerHTML = '<i class="fa-solid fa-layer-group text-slate-500 mr-1"></i> 지향 패턴 OFF';
+                btn.className = "bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded border border-slate-700 text-slate-500 transition";
+            }
+            calculateAndRender();
+        }
+    </script>
 </body>
 </html>

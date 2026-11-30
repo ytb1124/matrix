@@ -58,6 +58,14 @@ const genreLabels = aliasLabels({
 export const directoryRoleLabel = (value: string) => value.trim() ? roleLabels.get(normalizeFilterText(value)) ?? "기타" : "";
 export const directoryGenreLabel = (value: string) => genreLabels.get(normalizeFilterText(value)) ?? value.trim();
 
+export function directoryCertificationLabel(value: string): string {
+  const name = normalizeFilterText(value).replace(/\((?:19|20)\d{2}년?\)$/, "");
+  const soundGrade = /^(?:무대예술전문인(?:무대)?음향|무대음향)(?:([1-3])급|\(([1-3])급\))$/.exec(name);
+  if (soundGrade) return `무대예술전문인 무대음향 ${soundGrade[1] ?? soundGrade[2]}급`;
+  if (/^운전면허증?1종보통$/.test(name)) return "운전면허 1종 보통";
+  return value.trim();
+}
+
 export function directoryTextOptions(values: string[], labelFor: (value: string) => string): [string, string][] {
   const options = new Map<string, string>();
   for (const value of values) {

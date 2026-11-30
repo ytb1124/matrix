@@ -7,7 +7,7 @@ export type EngineerCredit = {
   category?: keyof typeof projectCategories; imageUrl?: string; roleDescription?: string;
   resources?: Array<{ label: string; url: string }>;
 };
-export const engineerHomepagePath = (slug: string) => `/e/${encodeURIComponent(slug)}`;
+export const engineerHomepagePath = (slug: string) => `/${encodeURIComponent(slug)}`;
 export function normalizeCredits(value: unknown): EngineerCredit[] {
   if (!Array.isArray(value)) return [];
   const text = (value: unknown) => typeof value === "string" ? value : "";

@@ -182,6 +182,7 @@ const venueColumns = "*, venue_staff(*), audio_systems(*), venue_facilities(*), 
 const venueSummaryColumns = [
   "id,slug,name,venue_type,district,neighborhood,area_label,address_display,nearest_station",
   "capacity_people,seated_capacity,standing_capacity,latitude,longitude,location_verified,registration_status,updated_at",
+  "rental_hours,tax_included,price_notes",
   "venue_staff(sound_engineer_included,house_engineer_available),audio_systems(foh_console,main_pa)",
   "venue_facilities(parking,waiting_room,easy_load_in),rental_rates(day_type,price_krw,raw_text)",
   "venue_equipment(category,raw_description),venue_images(public_url,storage_path)",
@@ -224,7 +225,7 @@ export type VenueSummary = Pick<Venue,
   "capacity" | "seatedCapacity" | "standingCapacity" | "images" | "accent" | "updatedAt" |
   "latitude" | "longitude" | "locationVerified" | "registrationStatus"
 > & {
-  prices: Pick<Venue["prices"], "weekday" | "weekdayMin" | "weekendMin" | "fridayMin" | "saturdayMin" | "sundayMin">;
+  prices: Pick<Venue["prices"], "weekday" | "weekdayMin" | "weekendMin" | "fridayMin" | "saturdayMin" | "sundayMin"> & Partial<Pick<Venue["prices"], "weekend" | "rentalHours" | "taxIncluded" | "notes">>;
   staff: Pick<Venue["staff"], "soundEngineer" | "houseEngineerAvailable">;
   audio: Pick<Venue["audio"], "console" | "mainPa">;
   backline: Pick<Venue["backline"], "drums" | "guitarAmp" | "bassAmp">;
@@ -243,6 +244,7 @@ export async function getVenueSummaries(): Promise<VenueSummary[]> {
     prices: {
       weekday: prices.weekday, weekdayMin: prices.weekdayMin, weekendMin: prices.weekendMin,
       fridayMin: prices.fridayMin, saturdayMin: prices.saturdayMin, sundayMin: prices.sundayMin,
+      weekend: prices.weekend, rentalHours: prices.rentalHours, taxIncluded: prices.taxIncluded, notes: prices.notes,
     },
     staff: { soundEngineer: staff.soundEngineer, houseEngineerAvailable: staff.houseEngineerAvailable },
     audio: { console: audio.console, mainPa: audio.mainPa },

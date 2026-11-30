@@ -6,22 +6,26 @@
 .ed-register{white-space:nowrap}
 .ed-top-actions{display:flex;justify-content:flex-end;margin-bottom:20px}
 .engineer-directory-page .ed-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 18px}
-.ed-card{min-width:0}
-.ed-card .ed-photo{aspect-ratio:1/1;background:#efefec}
-.ed-photo>a{position:absolute;inset:0}
-.ed-photo img{display:block;object-fit:cover;object-position:center center}
-.ed-photo-fallback{display:grid;width:100%;height:100%;place-items:center;color:#99958e;font-size:38px;font-weight:450}
-.ed-copy .market-card-title-row>span{font-size:11px;color:#77736d}
-.ed-role{display:-webkit-box;overflow:hidden;min-height:0;white-space:normal;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.ed-headline,.ed-skills,.ed-credits{overflow:hidden;margin-top:7px;color:#65625d;font-size:12px;line-height:1.5;text-overflow:ellipsis;white-space:nowrap}
-.ed-headline{color:#34322e}
-.ed-skills{color:#77736d;font-size:11px}
-.ed-credits{margin-top:10px;font-size:11px}
-.ed-credits>span{margin-right:6px;color:#96928b;font-size:10px}
-.ed-profile-link{display:inline-flex;min-height:30px;align-items:center;gap:6px;margin-top:6px;color:#171717;font-size:12px;font-weight:650}
-.ed-profile-link svg{width:13px;height:13px}
-.ed-card a:hover{color:#171717;text-decoration:underline;text-underline-offset:3px}
-.ed-card .market-card-photo>a:hover{text-decoration:none}
+.ed-card { display: flex; min-width: 0; flex-direction: column; }
+.ed-card .ed-photo { aspect-ratio: 1; border-radius: 8px; background: #efefec; }
+.ed-photo > a { position: absolute; inset: 0; }
+.ed-photo img { display: block; object-fit: cover; object-position: center; }
+.ed-photo-fallback { display: grid; width: 100%; height: 100%; place-items: center; color: #75716a; font-size: clamp(24px, 4vw, 38px); font-weight: 500; }
+.ed-photo > .favorite-button::before { inset: 6px; background: #fff; }
+.ed-photo > .favorite-button svg { width: 18px; height: 18px; fill: none; stroke: #35312d; stroke-width: 1.8; filter: none; }
+.ed-photo > .favorite-button.is-saved svg { fill: #c42e52; stroke: #c42e52; }
+.ed-card .ed-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; padding: 12px 0 0; }
+.ed-card .market-card-title-row > a { white-space: normal; overflow-wrap: anywhere; font-size: 18px; font-weight: 700; line-height: 1.35; letter-spacing: -.015em; }
+.ed-role { margin-top: 4px; color: #34312d; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.ed-meta { display: flex; flex-wrap: wrap; gap: 0 6px; margin-top: 3px; color: #65605a; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.ed-headline { margin-top: 5px; color: #55514b; font-size: 14px; line-height: 1.5; text-wrap: pretty; overflow-wrap: anywhere; }
+.ed-card-footer { margin-top: auto; padding-top: 10px; }
+.ed-service-price { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; border-top: 1px solid #e8e4df; padding-top: 8px; color: #65605a; font-size: 12px; overflow-wrap: anywhere; }
+.ed-service-price > strong { color: #171717; font-size: 14px; font-weight: 700; }
+.ed-profile-link { display: inline-flex; min-height: 36px; align-items: center; gap: 5px; color: #171717; font-size: 13px; font-weight: 650; }
+.ed-profile-link svg { width: 13px; height: 13px; flex: none; }
+.ed-card a:hover { color: #171717; text-decoration: underline; text-underline-offset: 3px; }
+.ed-card .market-card-photo > a:hover { text-decoration: none; }
 .engineer-directory-page :is(button,select,a):focus-visible{outline:2px solid #171717;outline-offset:3px}
 .engineer-directory-page .market-empty{min-height:300px}
 .engineer-directory-page .market-empty>a{margin-top:18px;text-decoration:underline;text-underline-offset:4px;font-size:12px}
@@ -30,18 +34,11 @@
 @media(max-width:767px){
  .ed-main{min-height:100vh;padding:192px 12px 40px}
  .engineer-directory-page .ed-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}
- .ed-card{min-width:0}
- .ed-copy{min-width:0;padding:8px 0 0}
- .ed-copy .market-card-title-row{gap:4px;flex-wrap:wrap}
- .ed-copy .market-card-title-row>a{font-size:16px;white-space:normal;line-height:1.35;overflow-wrap:anywhere}
- .ed-copy .market-card-title-row>span{display:inline;font-size:9px}
- .ed-copy .market-card-place{margin-top:4px;font-size:12px;line-height:1.5}
- .ed-role{min-height:0;margin-top:5px;font-size:12px;line-height:1.5;-webkit-line-clamp:3;overflow-wrap:anywhere}
- .ed-headline,.ed-skills,.ed-credits{margin-top:5px;font-size:11px}
- .ed-credits>span{display:block;font-size:9px}
- .ed-profile-link{min-height:28px;gap:3px;margin-top:3px;font-size:12px;white-space:nowrap}
- .ed-profile-link svg{width:10px;height:10px}
- .ed-photo-fallback{font-size:clamp(20px,4vw,30px)}
+ .ed-card .ed-copy { padding-top: 9px; }
+ .ed-card .market-card-title-row > a { font-size: 16px; }
+ .ed-role, .ed-headline { font-size: 13px; }
+ .ed-service-price { display: grid; }
+ .ed-profile-link { min-height: 44px; }
  .ed-filter-controls{gap:6px}
  .ed-main .market-results-heading{margin-bottom:22px}
  .ed-main .market-results-heading>div>button{display:inline;font-size:10px}
@@ -93,10 +90,8 @@
 .engineer-profile-page .ep-detail-grid aside>small{display:block;margin-top:15px;border-top:1px solid #e3e3e0;padding-top:15px;color:#8a867f;font-size:10px;line-height:1.7}
 @media(max-width:900px){.engineer-profile-page .ep-detail-grid{grid-template-columns:minmax(0,1fr) 230px;gap:28px}.engineer-profile-page .ep-detail-grid aside{padding:20px}.engineer-profile-page .ep-detail-grid aside{order:0}}
 @media(max-width:700px){.engineer-profile-page .ep-detail{padding:23px 20px 48px}.engineer-profile-page .ep-detail-toolbar{margin-bottom:23px}.engineer-profile-page .ep-hero{grid-template-columns:76px minmax(0,1fr);gap:18px;align-items:start;padding-bottom:26px}.engineer-profile-page .ep-hero-image{width:76px;height:76px;font-size:29px}.engineer-profile-page .engineer-kicker{font-size:8px}.engineer-profile-page .ep-hero h1{font-size:28px}.engineer-profile-page .ep-hero strong{font-size:12px}.engineer-profile-page .ep-hero h2{font-size:13px}.engineer-profile-page .ep-detail-grid{grid-template-columns:1fr;gap:26px;margin-top:25px}.engineer-profile-page .ep-detail-grid aside{position:static;order:-1}.engineer-profile-page .ep-aside-label{display:none}.engineer-profile-page .ep-detail-grid aside h2{margin-bottom:12px}.engineer-profile-page .ep-detail-grid dl{display:grid;grid-template-columns:1fr 1fr;gap:18px}.engineer-profile-page .ep-detail-grid dl>div{align-items:flex-start;flex-direction:column;gap:7px}.engineer-profile-page .ep-aside-links{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:0}.engineer-profile-page .ep-detail-section{padding:24px 0}.engineer-profile-page .ep-detail-section h2{font-size:16px}}
-.ed-service-price{display:grid;gap:4px;margin-top:11px;border-top:1px solid #eee9e2;padding-top:10px;font-size:11px}.ed-service-price>span{overflow:hidden;color:#77736d;text-overflow:ellipsis;white-space:nowrap}.ed-service-price>strong{font-size:12px;color:#8e3b27;font-weight:650}
 
-.engineer-directory-page .market-results-heading .ed-list-actions { display: flex; align-items: center; justify-content: flex-end; flex: none; gap: 6px 18px; }
-.ed-list-actions label { display: inline-flex; min-height: 36px; align-items: center; gap: 5px; color: #595650; font-size: 12px; }
+.engineer-directory-page .market-results-heading .ed-list-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px 18px; }
 .ed-list-actions .ed-register { display: inline-flex; min-height: 36px; align-items: center; gap: 5px; color: #913620; font-size: 13px; font-weight: 700; }
 .ed-list-actions .ed-register:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 767px) {

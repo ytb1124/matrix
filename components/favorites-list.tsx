@@ -9,6 +9,7 @@ import { FavoriteButton } from '@/components/favorite-button';
 import { AccountLogin } from '@/components/account-login';
 import { MarketplaceVenueCard } from '@/components/marketplace/venue-card';
 import { EngineerCard } from '@/components/engineer-directory';
+import { CollectionViewToggle } from '@/components/collection-view-toggle';
 import type { Engineer, Venue } from '@/lib/venues';
 import type { FavoriteKind } from '@/lib/favorites';
 
@@ -18,7 +19,7 @@ export function FavoritesList({ venues, engineers, year }: { venues: Venue[]; en
   const [tab, setTab] = useState<FavoriteKind>('venue');
   const visible = items.filter((item) => item.kind === tab);
   const count = (kind: FavoriteKind) => items.filter((item) => item.kind === kind).length;
-  return <main className="favorites-main">
+  return <main className="favorites-main" data-collection>
     <header className="favorites-heading">
       <p>MY MATRIX</p><h1>찜한 목록</h1>
       <span>다음 공연을 함께할 공간과 사람, 마음에 들면 하트로 저장해 두세요.</span>
@@ -26,14 +27,17 @@ export function FavoritesList({ venues, engineers, year }: { venues: Venue[]; en
     {authLoading ? <p className="favorites-loading" role="status">로그인 상태를 확인하고 있어요.</p> : !user ? (
       <section className="favorites-signin"><Heart size={32} aria-hidden="true" /><h2>마음에 드는 곳과 사람을 모아보세요.</h2><p>카카오로 로그인하면 찜한 목록이 내 계정에 저장됩니다.</p><AccountLogin next="/account/favorites" /></section>
     ) : <>
-      <div className="favorites-tabs" role="tablist" aria-label="찜한 목록 종류" onKeyDown={(event) => {
-        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-        event.preventDefault();
-        const next = event.key === 'Home' ? 'venue' : event.key === 'End' ? 'engineer' : tab === 'venue' ? 'engineer' : 'venue';
-        setTab(next);
-        event.currentTarget.querySelector<HTMLButtonElement>(`#favorite-tab-${next}`)?.focus();
-      }}>
-        {(['venue', 'engineer'] as const).map((kind) => <button type="button" role="tab" id={`favorite-tab-${kind}`} aria-controls="favorite-panel" aria-selected={tab === kind} tabIndex={tab === kind ? 0 : -1} key={kind} onClick={() => setTab(kind)}>{kind === 'venue' ? '공연장' : '엔지니어'} <span>{loading ? '…' : count(kind)}</span></button>)}
+      <div className="favorites-view-bar">
+        <div className="favorites-tabs" role="tablist" aria-label="찜한 목록 종류" onKeyDown={(event) => {
+          if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+          event.preventDefault();
+          const next = event.key === 'Home' ? 'venue' : event.key === 'End' ? 'engineer' : tab === 'venue' ? 'engineer' : 'venue';
+          setTab(next);
+          event.currentTarget.querySelector<HTMLButtonElement>(`#favorite-tab-${next}`)?.focus();
+        }}>
+          {(['venue', 'engineer'] as const).map((kind) => <button type="button" role="tab" id={`favorite-tab-${kind}`} aria-controls="favorite-panel" aria-selected={tab === kind} tabIndex={tab === kind ? 0 : -1} key={kind} onClick={() => setTab(kind)}>{kind === 'venue' ? '공연장' : '엔지니어'} <span>{loading ? '…' : count(kind)}</span></button>)}
+        </div>
+        <CollectionViewToggle />
       </div>
       {error && <div className="favorites-error" role="alert"><p>{error}</p><button type="button" onClick={reload}>다시 불러오기</button></div>}
       <section id="favorite-panel" role="tabpanel" aria-labelledby={`favorite-tab-${tab}`} tabIndex={0} aria-busy={loading}>

@@ -1,4 +1,4 @@
-import { translationModel, translationPrompt, parseTranslations } from "./translations/model.ts";
+import { translationModel, translationPrompt, translationInput, parseTranslations } from "./translations/model.ts";
 import seed from "./translations/seed.en.json" with { type: "json" };
 import generated from "./translations/generated.en.json" with { type: "json" };
 import sources from "./translations/source-catalog.json" with { type: "json" };
@@ -27,7 +27,13 @@ export async function getEnglishDictionary(): Promise<Dictionary> {
 }
 
 export function collectPublicStrings(value: unknown, target = new Set<string>()): Set<string> {
-  if (typeof value === "string") { const text = normalizeText(value); if (hasKorean(text) && text.length <= 4000) target.add(text); }
+  if (typeof value === "string") {
+    // The detail page groups rates and equipment. Intro cards show individual entries.
+    for (const part of [value, ...value.split(/\s+·\s+|[\r\n]+/)]) {
+      const text = normalizeText(part);
+      if (hasKorean(text) && text.length <= 4000) target.add(text);
+    }
+  }
   else if (Array.isArray(value)) value.forEach(item => collectPublicStrings(item, target));
   else if (value && typeof value === "object") Object.values(value).forEach(item => collectPublicStrings(item, target));
   return target;
@@ -69,7 +75,7 @@ export async function translateSources(bindings: TranslationBindings, requested:
       if (!allowance) throw new Error("Daily translation budget reached");
       let timeout: ReturnType<typeof setTimeout> | undefined;
       const result = await Promise.race([
-        bindings.AI.run(translationModel, { messages: [{ role: "system", content: translationPrompt }, { role: "user", content: JSON.stringify(Object.fromEntries(batch.map((text, i) => [String(i), text]))) }], temperature: 0, max_tokens: 4096, response_format: { type: "json_object" } }),
+        bindings.AI.run(translationModel, { messages: [{ role: "system", content: translationPrompt }, { role: "user", content: translationInput(batch) }], temperature: 0, max_tokens: 4096, response_format: { type: "json_object" } }),
         new Promise<never>((_,reject) => { timeout=setTimeout(() => reject(new Error("Translation timed out")),25000); }),
       ]).finally(() => clearTimeout(timeout));
       const values = parseTranslations(result.response, batch);

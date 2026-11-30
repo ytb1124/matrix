@@ -1,0 +1,43 @@
+.prep-fields { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr)); gap: 12px; }
+.prep-editor details { margin-top: 10px; border: 1px solid #ccc; padding: 10px 14px; }
+.prep-editor summary { cursor: pointer; min-height: 28px; font-weight: 650; }
+.prep-editor summary small { font-weight: 400; color: #555; }
+.prep-rows { display: grid; gap: 10px; padding-top: 8px; }
+.prep-rows fieldset { padding: 8px 12px; border: 1px solid #ddd; min-width: 0; }
+.prep-rows fieldset button, .prep-rows fieldset a { display: inline-block; margin: 8px 10px 0 0; }
+.prep-rows > button { justify-self: start; }
+.prep-note { margin-top: 14px; }
+.prep-editor > .prep-main > .prep-fields { margin-top: 12px; }
+.prep-fields input, .prep-fields select { box-sizing: border-box; min-width: 0; }
+.prep-print { display: none; }
+@media print { .prep-print { display: block; } }
+.prep-grid-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.prep-grid-scroll { overflow-x: auto; max-width: 100%; }
+.rider-shell .prep-gear-grid { border-collapse: separate; border-spacing: 0; min-width: 100%; width: 100%; table-layout: fixed; border-left: 1px solid #111; border-top: 1px solid #111; }
+.rider-shell .prep-gear-grid :is(th, td) { border-right: 1px solid #111; border-bottom: 1px solid #111; padding: 0; text-align: center; vertical-align: middle; }
+.prep-gear-grid :is(textarea, input) { box-sizing: border-box; }
+.prep-gear-grid col { width: auto; }
+.prep-gear-grid .prep-gear-group { width: 20px; }
+.prep-gear-grid .prep-gear-label { width: 58px; }
+.prep-gear-grid .prep-pinned { background: white; position: sticky; left: 0; z-index: 1; }
+.prep-gear-grid .prep-provided { writing-mode: vertical-rl; }
+.prep-gear-grid .prep-supplied-label { left: 20px; }
+.rider-shell .prep-gear-grid thead th { color: white; background: #080808; }
+.prep-gear-grid thead strong { color: #ffed55; }
+.prep-person-heading { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; align-items: center; padding-inline: 3px; }
+.rider-shell .prep-person-heading input { color: white; background: transparent; min-width: 0; border: 0; text-align: center; }
+.rider-shell .prep-person-heading input.prep-part-name { color: #ffed55; font-weight: 700; }
+.rider-shell .prep-person-heading input::placeholder { color: #bbb; }
+.rider-shell .prep-person-heading button { color: white; background: transparent; border: 0; padding: 0 5px; min-height: 30px; }
+.rider-shell .prep-gear-grid textarea { display: block; field-sizing: content; resize: none; width: 100%; min-width: 0; max-width: 100%; padding: 5px 3px; min-height: 30px; border: 0; background: white; text-align: center; }
+.rider-shell .prep-gear-grid :is(textarea, input):focus { outline: 2px solid #ba7800; outline-offset: -2px; }
+@media print {
+  .prep-performers:not(:has(.prep-print)) { display: none; }
+  .prep-print { margin-bottom: 14px; break-inside: auto; }
+  .rider-shell .prep-print .prep-gear-grid { width: 100%; min-width: 0; print-color-adjust: exact; }
+  .prep-print .prep-gear-grid col { width: auto; }
+  .prep-print .prep-gear-grid .prep-gear-group { width: 16px; }
+  .prep-print .prep-gear-grid .prep-gear-label { width: 68px; }
+  .prep-print .prep-gear-grid .prep-pinned { position: static; }
+  .rider-shell .prep-print .prep-gear-grid :is(th, td) { padding: 4px 3px; white-space: pre-wrap; overflow-wrap: anywhere; }
+}

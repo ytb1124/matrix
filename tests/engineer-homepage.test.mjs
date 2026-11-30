@@ -10,7 +10,9 @@ const moduleUrl = (source) => `data:text/javascript;base64,${Buffer.from(ts.tran
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
 }).outputText.replaceAll('"react/jsx-runtime"', JSON.stringify(import.meta.resolve('react/jsx-runtime')))
   .replaceAll('"react"', JSON.stringify(import.meta.resolve('react')))).toString('base64')}`;
-const actions = moduleUrl(await fs.readFile(new URL('../components/engineer-homepage-actions.tsx', import.meta.url), 'utf8'));
+const koreanLanguage = moduleUrl('export const useLanguage = () => ({ href: path => path, t: text => text });');
+const actionSource = await fs.readFile(new URL('../components/engineer-homepage-actions.tsx', import.meta.url), 'utf8');
+const actions = moduleUrl(actionSource.replace('@/components/language-provider', koreanLanguage));
 let source = await fs.readFile(new URL('../components/engineer-homepage.tsx', import.meta.url), 'utf8');
 source = source.replace('@/components/engineer-homepage-actions', actions)
   .replace(/import styles from [^;]+;/, 'const styles = new Proxy({}, { get: (_, key) => key });');

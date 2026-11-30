@@ -5,7 +5,6 @@
 .engineer-directory-page {
   --ed-text: #1c1917;
   --ed-muted: #6b665f;
-  --ed-line: #e5e2dd;
   --ed-line-strong: #d6d3ce;
 }
 
@@ -29,6 +28,20 @@
 .engineer-directory-page .market-filter-control select {
   color: var(--ed-muted);
   font-size: 13px;
+}
+
+.engineer-directory-page .market-filter-control:has(option:checked:not([value=""], [value="0"])) {
+  border-color: var(--ed-text);
+  background: #f6f5f2;
+}
+
+.engineer-directory-page .ed-filter-note {
+  margin: 0 0 20px;
+  padding: 10px 0;
+  border-block: 1px solid var(--ed-line-strong);
+  color: var(--ed-muted);
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 /* 제목 줄 */
@@ -96,116 +109,6 @@
   gap: 40px 20px;
 }
 
-/* 카드: 위에서부터 같은 순서, 요금 줄은 맨 아래에 모아 가로로 맞춤 */
-.engineer-directory-page .ed-card {
-  display: flex;
-  flex-direction: column;
-}
-
-.engineer-directory-page .ed-card .ed-photo {
-  border-radius: 8px;
-}
-
-.engineer-directory-page .ed-copy {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  padding: 14px 0 0;
-}
-
-.engineer-directory-page .ed-copy .market-card-title-row {
-  align-items: baseline;
-}
-
-.engineer-directory-page .ed-copy .market-card-title-row > a {
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -.015em;
-}
-
-.engineer-directory-page .ed-copy .market-card-title-row > span {
-  color: var(--ed-muted);
-  font-size: 13px;
-}
-
-.engineer-directory-page .ed-copy .market-card-place {
-  margin-top: 4px;
-  color: var(--ed-muted);
-  font-size: 13px;
-}
-
-.engineer-directory-page .ed-role {
-  margin-top: 8px;
-  color: var(--ed-text);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.5;
-}
-
-.engineer-directory-page .ed-headline,
-.engineer-directory-page .ed-skills,
-.engineer-directory-page .ed-credits {
-  margin-top: 4px;
-  font-size: 13px;
-}
-
-.engineer-directory-page .ed-headline {
-  color: #3f3a35;
-}
-
-.engineer-directory-page .ed-skills,
-.engineer-directory-page .ed-credits {
-  color: var(--ed-muted);
-}
-
-.engineer-directory-page .ed-credits > span {
-  color: var(--ed-muted);
-  font-size: 12px;
-}
-
-.engineer-directory-page .ed-service-price {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: auto;
-  border-top: 1px solid var(--ed-line);
-  padding-top: 12px;
-}
-
-/* 요금이 없는 카드도 아래 링크 위치를 맞춤 */
-.engineer-directory-page .ed-copy > p:last-of-type + .ed-profile-link {
-  margin-top: auto;
-  border-top: 1px solid var(--ed-line);
-  padding-top: 12px;
-}
-
-.engineer-directory-page .ed-service-price > span {
-  min-width: 0;
-  color: var(--ed-muted);
-  font-size: 13px;
-}
-
-.engineer-directory-page .ed-service-price > strong {
-  flex: none;
-  color: var(--ed-text);
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.engineer-directory-page .ed-profile-link {
-  min-height: 36px;
-  margin-top: 4px;
-  color: var(--ed-text);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.engineer-directory-page .ed-profile-link svg {
-  width: 14px;
-  height: 14px;
-}
-
 @media (max-width: 1179px) {
   .engineer-directory-page .ed-main {
     padding-right: 24px;
@@ -239,34 +142,6 @@
 
   .engineer-directory-page .ed-list-actions .ed-register {
     min-height: 40px;
-    font-size: 13px;
-  }
-
-  .engineer-directory-page .ed-copy .market-card-title-row > a {
-    font-size: 16px;
-  }
-
-  .engineer-directory-page .ed-copy .market-card-title-row > span,
-  .engineer-directory-page .ed-copy .market-card-place,
-  .engineer-directory-page .ed-role,
-  .engineer-directory-page .ed-headline,
-  .engineer-directory-page .ed-skills,
-  .engineer-directory-page .ed-credits,
-  .engineer-directory-page .ed-credits > span,
-  .engineer-directory-page .ed-service-price > span {
-    font-size: 12px;
-  }
-
-  .engineer-directory-page .ed-service-price {
-    display: grid;
-    gap: 2px;
-  }
-
-  .engineer-directory-page .ed-service-price > strong {
-    font-size: 14px;
-  }
-
-  .engineer-directory-page .ed-profile-link {
     font-size: 13px;
   }
 }

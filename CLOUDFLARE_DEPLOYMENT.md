@@ -73,7 +73,7 @@ npm run preview:cloudflare
 1. Cloudflare Dashboard → **Workers & Pages**로 이동합니다.
 2. **Create application → Import a repository**를 선택합니다.
 3. GitHub 연결을 승인하고 MATRIX repository를 선택합니다.
-4. Production branch는 `main`, Root directory는 repository 루트로 설정합니다.
+4. Production branch는 `master`, Root directory는 repository 루트로 설정합니다. 운영 기능과 영문 경로 변경을 이 브랜치에도 반영해야 다음 자동 배포에 유지됩니다.
 5. Worker 이름을 `matrix`로 설정합니다.
 6. Build command는 `npm ci && npm run build:cloudflare`로 설정합니다.
 7. Deploy command는 `npm run deploy:cloudflare:built`로 설정합니다.
@@ -184,7 +184,7 @@ npx wrangler rollback
 
 코드 rollback은 Supabase 데이터를 되돌리지 않습니다. 관리자 화면에서 변경한 DB 데이터까지 복구해야 한다면 Supabase 백업 또는 별도 SQL 복구가 필요합니다.
 
-GitHub의 잘못된 commit도 `git revert`로 되돌린 뒤 `main`에 push하면 새 정상 배포를 만들 수 있습니다.
+GitHub의 잘못된 commit도 `git revert`로 되돌린 뒤 `master`에 push하면 새 정상 배포를 만들 수 있습니다.
 
 ## 10. 자주 발생하는 문제
 

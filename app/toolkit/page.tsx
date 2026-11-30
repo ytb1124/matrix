@@ -6,7 +6,7 @@ import { MarketplaceHeader } from "@/components/marketplace/header";
 
 const pageMetadata: Metadata = {
   title: "Audio Toolkit | MATRIX",
-  description: "공연을 준비하는 엔지니어를 위해 MATRIX가 만든 오디오 도구 모음.",
+  description: "MATRIX 제작 도구와 라이더 작성, 음향 측정, 공연·예배 운영에 쓰는 외부 도구 모음.",
 };
 
 export default function ToolkitPage() {

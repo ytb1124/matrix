@@ -1,14 +1,16 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
+import { useLanguage } from "@/components/language-provider";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 
 export function EngineerHomepageShare({ path }: { path: string }) {
+  const { href } = useLanguage();
   const [message, setMessage] = useState("");
   const [fallbackUrl, setFallbackUrl] = useState("");
   const copy = async () => {
-    const url = decodeURI(new URL(path, window.location.origin).href);
+    const url = decodeURI(new URL(href(path), window.location.origin).href);
     try { await navigator.clipboard.writeText(url); setFallbackUrl(""); setMessage("개인 홈페이지 주소를 복사했습니다."); }
     catch { setFallbackUrl(url); setMessage("아래 주소를 선택해 복사해 주세요."); }
   };
@@ -31,6 +33,7 @@ const PAGE = 24;
 const shortLabel = (label: string) => label.replace(/\s*·\s*/g, "·").replace("음반·음악 제작", "음반·제작").replace("기타 프로젝트", "기타");
 
 export function EngineerHomepageWorks({ works, styles: s }: { works: HomepageWork[]; styles: Record<string, string> }) {
+  const { t } = useLanguage();
   // Featured work leads; the rest follow newest year first, keeping the owner's order within a year.
   const items = useMemo(() => {
     const year = (work: HomepageWork) => Number(work.year) || 0;
@@ -53,7 +56,7 @@ export function EngineerHomepageWorks({ works, styles: s }: { works: HomepageWor
 
   const q = query.trim().toLocaleLowerCase();
   const matches = (work: HomepageWork) => (category === "all" || work.category === category) && (!year || work.year === year) &&
-    (!q || [work.title, work.artist, work.venue, work.role, work.description].join(" ").toLocaleLowerCase().includes(q));
+    (!q || [work.title, work.artist, work.venue, work.role, work.description].flatMap(text => [text, t(text)]).join(" ").toLocaleLowerCase().includes(q));
   const visible = items.filter(matches);
   const visibleIndex = new Map(visible.map((work, index) => [work, index]));
   const reset = () => { setShown(PAGE); setOpen(null); };

@@ -40,7 +40,7 @@ interface Tile {
   col: number;
   row: number;
   root: THREE.Group;
-  body: THREE.Mesh<THREE.BoxGeometry, THREE.MeshStandardMaterial>;
+  translucentBody: THREE.Mesh<THREE.BoxGeometry, THREE.MeshStandardMaterial> | null;
   faceA: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial>;
   faceB: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial>;
   dashed: THREE.LineSegments<THREE.EdgesGeometry, THREE.LineDashedMaterial>;
@@ -130,7 +130,7 @@ export class MatrixScene {
   private frame = new THREE.Group();
   private tiles: Tile[] = [];
   private paths: SignalPath[] = [];
-  private bodyInstances: THREE.InstancedMesh | null = null;
+  private bodyInstances!: THREE.InstancedMesh;
   private instanceTransform = new THREE.Matrix4();
   private instanceScale = new THREE.Vector3();
   private pixelRatioLimit = 2;
@@ -308,14 +308,23 @@ export class MatrixScene {
     const unknown = new Set(statusCells.unknown);
     const provided = new Set(statusCells.provided);
 
-    // The 64 opaque tile bodies share one draw call on mobile.
-    if (this.opts.quality === 'low') {
-      const material = new THREE.MeshStandardMaterial({ color: palette.body, roughness: 0.5, metalness: 0.1 });
-      this.bodyInstances = new THREE.InstancedMesh(bodyGeo, material, 64);
-      this.bodyInstances.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      this.bodyInstances.frustumCulled = false;
-      this.grid.add(this.bodyInstances);
-      this.disposables.push(material, this.bodyInstances);
+    const high = this.opts.quality === 'high';
+    const material = high
+      ? new THREE.MeshPhysicalMaterial({ color: palette.body, roughness: 0.42, metalness: 0.15, clearcoat: 0.6, clearcoatRoughness: 0.35 })
+      : new THREE.MeshStandardMaterial({ color: palette.body, roughness: 0.5, metalness: 0.1 });
+    this.bodyInstances = new THREE.InstancedMesh(bodyGeo, material, 64);
+    this.bodyInstances.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.bodyInstances.frustumCulled = false;
+    this.bodyInstances.castShadow = high;
+    this.grid.add(this.bodyInstances);
+    this.disposables.push(material, this.bodyInstances);
+
+    // Only fading unknown tiles need separate bodies so transparency sorts correctly.
+    const fadeMaterial = high ? material.clone() : null;
+    if (fadeMaterial) {
+      fadeMaterial.transparent = true;
+      fadeMaterial.depthWrite = false;
+      this.disposables.push(fadeMaterial);
     }
 
     for (let i = 0; i < 64; i++) {
@@ -323,17 +332,8 @@ export class MatrixScene {
       const row = Math.floor(i / 8);
       const root = new THREE.Group();
 
-      const bodyMat = this.bodyInstances
-        ? this.bodyInstances.material as THREE.MeshStandardMaterial
-        : new THREE.MeshPhysicalMaterial({
-        color: palette.body,
-        roughness: 0.42,
-        metalness: 0.15,
-        clearcoat: 0.6,
-        clearcoatRoughness: 0.35,
-      });
-      const body = new THREE.Mesh(bodyGeo, bodyMat);
-      body.castShadow = true;
+      const translucentBody = fadeMaterial && unknown.has(i) ? new THREE.Mesh(bodyGeo, fadeMaterial) : null;
+      if (translucentBody) root.add(translucentBody);
 
       const geoA = new THREE.PlaneGeometry(TILE * 0.985, TILE * 0.985);
       cellUV(geoA, i);
@@ -358,10 +358,8 @@ export class MatrixScene {
       solid.scale.setScalar(1.03);
       solid.visible = false;
 
-      if (!this.bodyInstances) root.add(body);
       root.add(faceA, faceB, dashed, solid);
       this.grid.add(root);
-      if (!this.bodyInstances) this.disposables.push(bodyMat);
       this.disposables.push(geoA, matA, geoB, matB, dashedMat, solidMat);
 
       // 히어로: 깊이 방향으로 분해된 MATRIX 로고(무대 위의 얼굴). 스크롤하면 뒤돌아 '무대 뒤'의 조각을 보여 줍니다.
@@ -375,7 +373,7 @@ export class MatrixScene {
       const grid = new THREE.Vector3((col - 3.5) * 1, (3.5 - row) * 1, 0);
 
       this.tiles.push({
-        i, col, row, root, body, faceA, faceB, dashed, solid,
+        i, col, row, root, translucentBody, faceA, faceB, dashed, solid,
         cloud, cloudRot, scatter, scatterRot, grid,
         alignDelay: (row / 7) * 0.42 + rand() * 0.08,
         flipDelay: ((col + row) / 14) * 0.55,
@@ -579,7 +577,7 @@ export class MatrixScene {
     this.mobile = w < 760 && h > w;
     const aspect = w / h;
     this.respScale = this.mobile ? mobileWorldScale(w, h) : Math.min(1, Math.max(0.44, aspect / 1.3));
-    this.dpr = Math.min(window.devicePixelRatio || 1, this.opts.quality === 'high' ? 2 : 1.25, this.pixelRatioLimit);
+    this.dpr = Math.min(window.devicePixelRatio || 1, this.opts.quality === 'high' ? 1.5 : 1.25, this.pixelRatioLimit);
     this.renderer.setPixelRatio(this.dpr);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = aspect;
@@ -766,23 +764,22 @@ export class MatrixScene {
       const empty = tile.status === 'unknown' ? hollow : 0;
       const solidAlpha = 1 - empty;
       const transparent = solidAlpha < 0.999;
-      const materials = this.bodyInstances
-        ? [tile.faceA.material, tile.faceB.material]
-        : [tile.body.material, tile.faceA.material, tile.faceB.material];
-      for (const m of materials) {
+      for (const m of [tile.faceA.material, tile.faceB.material]) {
         m.transparent = transparent;
         m.opacity = solidAlpha;
         m.depthWrite = !transparent;
       }
-      if (this.bodyInstances) {
-        tile.root.updateMatrix();
-        this.instanceScale.setScalar(solidAlpha);
-        this.instanceTransform.copy(tile.root.matrix).scale(this.instanceScale);
-        this.bodyInstances.setMatrixAt(tile.i, this.instanceTransform);
+      const visible = solidAlpha > 0.01;
+      if (tile.translucentBody) {
+        tile.translucentBody.visible = visible && transparent;
+        tile.translucentBody.material.opacity = solidAlpha;
       }
-      tile.body.visible = solidAlpha > 0.01;
-      tile.faceA.visible = tile.body.visible && kf < 0.999;
-      tile.faceB.visible = tile.body.visible && kf > 0.001;
+      tile.root.updateMatrix();
+      this.instanceScale.setScalar(tile.translucentBody && transparent ? 0 : solidAlpha);
+      this.instanceTransform.copy(tile.root.matrix).scale(this.instanceScale);
+      this.bodyInstances.setMatrixAt(tile.i, this.instanceTransform);
+      tile.faceA.visible = visible && kf < 0.999;
+      tile.faceB.visible = visible && kf > 0.001;
       tile.dashed.material.opacity = empty * 0.8;
       tile.dashed.visible = empty > 0.01;
 
@@ -792,7 +789,7 @@ export class MatrixScene {
       tile.faceB.material.emissiveIntensity = tile.hl > 0.01 ? 0.05 + tile.hl * 0.25 : lerp(0.05, 0.0, light);
     }
 
-    if (this.bodyInstances) this.bodyInstances.instanceMatrix.needsUpdate = true;
+    this.bodyInstances.instanceMatrix.needsUpdate = true;
 
     // 신호
     const sigOpacity = sig > 0 ? (t < 3.0 ? 1 : t < 4.8 ? 0.55 : lerp(0.55, 1, stage)) : 0;

@@ -41,6 +41,7 @@ export function SiteAccountMenu({ variant = "desktop", onNavigate }: { variant?:
       <span>로그인하고 찜한 목록과 프로필을 관리하세요.</span>
       <a className="site-account-kakao" href="/login?next=%2Faccount">카카오로 로그인하기</a>
     </>}
+    {user && <a href="/tools/rider">내 라이더 작업실</a>}
     <a href="/account/favorites">찜한 목록</a>
     <a href="/account">내 정보 설정</a>
     <a href="/engineers/me">내 엔지니어 프로필</a>

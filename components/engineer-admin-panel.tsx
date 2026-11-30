@@ -16,6 +16,7 @@ import { EngineerFields, blankEngineerFields, engineerFieldsPayload, normalizeEn
 type EngineerRow = Record<string, unknown> & {
   id: string;
   slug: string;
+  engineer_homepage_addresses: { slug: string } | null;
   display_name: string;
   updated_at: string | null;
 };
@@ -65,6 +66,7 @@ export function EngineerAdminPanel({
   const [sidebarTarget, setSidebarTarget] = useState<HTMLElement | null>(null);
   const owner = useDraftOwner(supabase);
   const [readyId, setReadyId] = useState<string | null>(null);
+  const homepageSlug = engineers.find((engineer) => engineer.id === selectedId)?.engineer_homepage_addresses?.slug;
   const { restore, backup, clear, notice } = useDraftStorage<{ form: EngineerForm; venueIds: string[] }>(owner ? draftKey("matrix", owner, "admin-engineer", selectedId ?? "new") : null, true);
   useEffect(() => {
     if (!owner) return;
@@ -76,7 +78,7 @@ export function EngineerAdminPanel({
   };
   const load = useCallback(async () => {
     const [engineerResult, venueResult] = await Promise.all([
-      supabase.from("engineers").select("*").or("user_id.is.null,status.eq.approved").order("display_name"),
+      supabase.from("engineers").select("*, engineer_homepage_addresses(slug)").or("user_id.is.null,status.eq.approved").order("display_name"),
       supabase.from("venues").select("id,name,slug").order("name"),
     ]);
     if (engineerResult.error) setMessage(engineerResult.error.message);
@@ -331,7 +333,7 @@ export function EngineerAdminPanel({
         <fieldset className="draft-fields" disabled={saving || imageBusy || readyId !== (selectedId ?? "new")}>
         <div className="admin-section">
           <h2>프로필 주소</h2>
-          {selectedId && <p><a href={engineerHomepagePath(form.slug)} target="_blank" rel="noreferrer">개인 홈페이지 열기 ↗</a></p>}
+          {homepageSlug && <p><a href={engineerHomepagePath(homepageSlug)} target="_blank" rel="noreferrer">개인 홈페이지 열기 ↗</a></p>}
           <label className="ep-field">프로필 slug
             <input value={form.slug} onChange={(event) => set("slug", event.target.value)} />
           </label>

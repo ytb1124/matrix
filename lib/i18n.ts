@@ -2,6 +2,10 @@ export type Locale = "ko" | "en";
 export type Dictionary = Record<string, string>;
 export const hasKorean = (value: string) => /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(value);
 export const normalizeText = (value: string) => value.replace(/\s+/g, " ").trim();
+export function isSourceUrl(value: string): boolean {
+  if (!/^https?:\/\//i.test(value)) return false;
+  return URL.canParse(value);
+}
 const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const templates = sourceCatalog.filter(text => /\{\d+\}/.test(text)).map(text => {
   const literals=text.split(/\{\d+\}/);
@@ -20,12 +24,13 @@ export function translationCandidates(value: string): string[] {
   return [...new Set([text,...(template ? [template.key] : []),...parts].map(normalizeText))].filter(part=>hasKorean(part) && part.length<=4000);
 }
 export function unlocalizedPath(path: string) {
-  return path.replace(/^\/en(?=\/|\?|#|$)/, "") || "/";
+  return path.replace(/^\/en(?=\/)/, "").replace(/^\/en(?=[?#]|$)/, "/");
 }
 export function localizedHref(href: string, locale: Locale) {
-  if (!href.startsWith("/") || href.startsWith("//") || /^\/(api|admin|auth|files|_next)(\/|\?|$)/.test(href)) return href;
+  if (!href.startsWith("/") || href.startsWith("//")) return href;
   const path = unlocalizedPath(href);
-  return locale === "en" ? `/en${path === "/" ? "" : path.startsWith("/") ? path : `/${path}`}` : path;
+  if (locale === "ko" || /^\/(api|admin|auth|files|fonts|icons|toolkit-thumbnails|optimized-venue-images|_next)(?:[/?#]|$)/.test(path)) return path;
+  return "/en" + path.replace(/^\/(?=[?#]|$)/, "");
 }
 
 // Rendering-only translation. Never translate form values, IDs, equipment model
@@ -33,7 +38,7 @@ export function localizedHref(href: string, locale: Locale) {
 // so changing Korean copy cannot accidentally reuse an outdated translation.
 export function translateText(value: string, locale: Locale, dictionary: Dictionary): string {
   if (locale === "ko" || !hasKorean(value)) return value;
-  if (/^https?:\/\/\S+$/.test(value)) return value;
+  if (isSourceUrl(value)) return value;
   const key = normalizeText(value);
   const translated = dictionary[key];
   if (Object.hasOwn(dictionary, key)) return value.replace(value.trim(), translated);

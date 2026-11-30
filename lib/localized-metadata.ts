@@ -1,13 +1,19 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import { hasKorean, localizedHref, translateText, translationCandidates } from "./i18n";
 import { getEnglishDictionary, publicTranslationSources, translateSources, translationBindings } from "./translation-service";
 
-export async function localizedMetadata(metadata: Metadata): Promise<Metadata> {
+export const requestLanguage = cache(async () => {
   const incoming = await headers();
   const locale = (incoming.get("x-matrix-locale") ?? (await cookies()).get("matrix_locale")?.value) === "en" ? "en" : "ko";
   const path = incoming.get("x-matrix-pathname") || "/";
   const dictionary = locale === "en" ? await getEnglishDictionary() : {};
+  return { locale: locale as "ko" | "en", path, dictionary, t: (text: string) => translateText(text, locale, dictionary) };
+});
+
+export async function localizedMetadata(metadata: Metadata): Promise<Metadata> {
+  const { locale, path, dictionary, t } = await requestLanguage();
   if (locale === "en") {
     const candidates=[...new Set([metadata.title,metadata.description].filter((value):value is string=>typeof value === "string").filter(value=>hasKorean(translateText(value,locale,dictionary))).flatMap(translationCandidates))].filter(source=>!Object.hasOwn(dictionary,source));
     if (candidates.length) {
@@ -21,9 +27,13 @@ export async function localizedMetadata(metadata: Metadata): Promise<Metadata> {
     }
   }
   return { ...metadata,
-    ...(typeof metadata.title === "string" ? { title: translateText(metadata.title, locale, dictionary) } : {}),
-    ...(typeof metadata.description === "string" ? { description: translateText(metadata.description, locale, dictionary) } : {}),
+    ...(typeof metadata.title === "string" ? { title: t(metadata.title) } : {}),
+    ...(typeof metadata.description === "string" ? { description: t(metadata.description) } : {}),
     alternates: { canonical: localizedHref(path, locale), languages: { ko: path, en: localizedHref(path, "en"), "x-default": path } },
-    openGraph: { type: "website", siteName: "MATRIX", images: [{ url: "https://stagematrix.site/matrix-share-v8.png", width: 1200, height: 630, alt: locale === "en" ? "MATRIX — Venues, engineers and technical information for your show in Korea" : "MATRIX — 공간과 사람, 공연에 필요한 정보를 한곳에" }], ...metadata.openGraph, locale: locale === "en" ? "en_US" : "ko_KR", alternateLocale: locale === "en" ? "ko_KR" : "en_US" },
+    openGraph: { type: "website", siteName: "MATRIX", images: [{ url: "https://stagematrix.site/matrix-share-v8.png", width: 1200, height: 630, alt: locale === "en" ? "MATRIX — Venues, engineers and technical information for your show in Korea" : "MATRIX — 공간과 사람, 공연에 필요한 정보를 한곳에" }], ...metadata.openGraph,
+      ...(typeof metadata.openGraph?.title === "string" ? { title: t(metadata.openGraph.title) } : {}),
+      ...(typeof metadata.openGraph?.description === "string" ? { description: t(metadata.openGraph.description) } : {}),
+      ...(typeof metadata.openGraph?.url === "string" ? { url: localizedHref(metadata.openGraph.url, locale) } : {}),
+      locale: locale === "en" ? "en_US" : "ko_KR", alternateLocale: locale === "en" ? "ko_KR" : "en_US" },
   };
 }

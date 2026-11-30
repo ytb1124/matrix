@@ -5,6 +5,7 @@ import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import styles from "./page.module.css";
 import { getIntroData } from "@/lib/intro-data";
 import { ResourcePreview } from "@/components/resource-directory";
+import imageManifest from "virtual:public-venue-images";
 
 export const dynamic = "force-dynamic";
 
@@ -14,8 +15,19 @@ const pageMetadata: Metadata = {
     "공연을 준비하는 엔지니어와 아티스트를 위해. 동아방송예술대학교 음향제작학과 학생 네 명이 시작한 비영리 프로젝트 MATRIX입니다.",
 };
 
-export default async function AboutPage() {
-  const data = await getIntroData();
+export default function AboutPage() {
+  const data = getIntroData().then(data => ({
+    ...data,
+    venues: data.venues.map(venue => {
+      const variants = imageManifest[venue.imageUrls[0]];
+      if (!variants?.length) return venue;
+      return {
+        ...venue,
+        thumbnailUrl: variants[0].src,
+        coverUrl: (variants.find(image => image.width >= 480) ?? variants.at(-1))?.src,
+      };
+    }),
+  }));
   return (
     <div className={`matrix-page about-page ${styles.page}`}>
       <SiteHeader active="about" />

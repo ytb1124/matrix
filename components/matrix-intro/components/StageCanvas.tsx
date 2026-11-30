@@ -38,6 +38,11 @@ export function StageCanvas({ timeline, focus, reducedMotion, onStatus }: Props)
   // 장면 생성 — 실패하면 대체 화면 유지
   useEffect(() => {
     if (!timeline) return;
+    if (reducedMotion || webglForcedOff()) {
+      setStatus('fallback');
+      return;
+    }
+    setStatus('loading');
     const canvas = canvasRef.current!;
     const wrap = wrapRef.current!;
     let disposed = false;
@@ -52,11 +57,10 @@ export function StageCanvas({ timeline, focus, reducedMotion, onStatus }: Props)
       if (sceneRef.current === scene) sceneRef.current = null;
     };
 
-    (async () => {
+    const initialize = async () => {
       try {
-        const available = await Promise.resolve(!webglForcedOff() && hasWebGL());
         if (disposed) return;
-        if (!available) {
+        if (!hasWebGL()) {
           setStatus('fallback');
           return;
         }
@@ -182,10 +186,26 @@ export function StageCanvas({ timeline, focus, reducedMotion, onStatus }: Props)
         release();
         if (!disposed) setStatus('fallback');
       }
-    })();
+    };
+
+    // Keep the large scene download out of the initial document load.
+    const idle = typeof window.requestIdleCallback === 'function';
+    let start: number | undefined;
+    const schedule = () => {
+      start = idle
+        ? window.requestIdleCallback(() => void initialize(), { timeout: 1500 })
+        : window.setTimeout(() => void initialize(), 250);
+    };
+    if (document.readyState === 'complete') schedule();
+    else window.addEventListener('load', schedule, { once: true });
 
     return () => {
       disposed = true;
+      window.removeEventListener('load', schedule);
+      if (start !== undefined) {
+        if (idle) window.cancelIdleCallback(start);
+        else window.clearTimeout(start);
+      }
       // An initializing scene releases itself after init resolves; an active one
       // is released now, including observers, event handlers and GPU resources.
       if (sceneRef.current === scene) release();

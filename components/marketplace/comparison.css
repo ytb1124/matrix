@@ -1,0 +1,159 @@
+.market-condition-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+.market-condition-presets a[aria-current="page"] {
+  border-color: #b84527;
+  background: #fcf4f0;
+  color: #9b351f;
+}
+
+.market-compare-backdrop { grid-template-columns: minmax(0, 1fr); }
+.market-compare-dialog,
+.market-compare-table { min-width: 0; }
+
+.market-compare-dialog {
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 18px 56px rgb(23 23 23 / 18%);
+}
+
+.market-compare-dock { border-radius: 8px; }
+.market-compare-dock button { border-radius: 6px; }
+
+.market-compare-table {
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.market-compare-table:focus-visible { outline: 2px solid #b84527; outline-offset: -2px; }
+
+.market-compare-table table {
+  border-collapse: separate;
+  border-spacing: 0;
+  color: #252321;
+  font-size: 14px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+.market-compare-table thead { background: white; color: #171717; }
+.market-compare-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-bottom-color: #a7a39c;
+  background: white;
+  vertical-align: bottom;
+}
+
+.market-compare-table thead th:first-child,
+.market-compare-table tbody th {
+  width: 124px;
+  background: #faf9f7;
+  color: #625d56;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.market-compare-table thead a { display: grid; gap: 8px; }
+.market-compare-table thead a:hover { color: #9b351f; }
+.market-compare-photo {
+  display: block;
+  overflow: hidden;
+  height: 88px;
+  border-radius: 6px;
+  background: #efede8;
+}
+
+.market-compare-photo img,
+.market-compare-photo .venue-cover {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+
+.market-compare-table thead a > span:last-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-weight: 700;
+}
+
+.market-compare-table thead a svg { width: 15px; height: 15px; flex: none; }
+.market-compare-table td strong { font-weight: 700; }
+.market-compare-table td small { display: block; margin-top: 5px; font-size: 12px; color: #625d56; }
+
+.market-comparison-share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  border-top: 1px solid #dedbd5;
+  padding: 12px 24px;
+  background: white;
+  color: #625d56;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.market-comparison-share p { flex: 1 1 220px; }
+.market-comparison-share button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  border: 1px solid #c9c7c2;
+  border-radius: 6px;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 650;
+  color: #252321;
+}
+
+.market-comparison-share button:hover { border-color: #252321; }
+.market-comparison-share button svg { width: 15px; height: 15px; }
+.market-comparison-share [role="status"] { flex-basis: 100%; }
+.market-comparison-share [role="status"]:empty { position: absolute; }
+.market-comparison-share input {
+  flex-basis: 100%;
+  min-width: 0;
+  min-height: 40px;
+  border: 1px solid #c9c7c2;
+  border-radius: 6px;
+  padding: 8px;
+}
+
+@media (max-width: 767px) {
+  .market-condition-presets {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 3px;
+    margin: -3px -3px 13px;
+    scrollbar-width: thin;
+  }
+
+  .market-condition-presets a { flex: none; }
+  .market-compare-table table { min-width: 0; font-size: 13px; }
+  .market-compare-table table[data-venues="3"] { min-width: 500px; }
+  .market-compare-table table[data-venues="4"] { min-width: 650px; }
+  .market-compare-table thead th:first-child,
+  .market-compare-table tbody th { position: sticky; left: 0; width: 72px; font-size: 12px; }
+  .market-compare-table thead th:first-child { z-index: 2; }
+  .market-compare-table th, .market-compare-table td { padding: 10px 8px; }
+  .market-compare-photo { height: 64px; }
+  .market-comparison-share { padding: 10px 14px; }
+  .market-comparison-share button { min-height: 44px; }
+}
+
+@media (max-height: 480px) {
+  .market-compare-photo { display: none; }
+  .market-comparison-share { padding-block: 6px; }
+}

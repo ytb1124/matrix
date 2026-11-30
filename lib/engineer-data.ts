@@ -1,4 +1,5 @@
 import { publicDataClient } from "./public-data-cache";
+import { cache } from "react";
 import { type Engineer } from "@/lib/venues";
 import { profileLinks, profileRegion, profileSkills, normalizeCertifications, normalizeCredits } from "@/lib/engineer-profile";
 import { normalizeServices, normalizeCareer } from "@/lib/engineer-services";
@@ -23,6 +24,7 @@ function mapEngineer(row: Row, supabaseUrl: string): Engineer {
     id: String(row.id),
     ownerManaged: typeof row.user_id === "string" && Boolean(row.user_id),
     slug: String(row.slug),
+    homepageSlug: (row.engineer_homepage_addresses as { slug?: string } | null)?.slug,
     displayName: String(row.display_name ?? ""),
     profileImageUrl: engineerImageUrl(row.profile_image_url, row.profile_image_storage_path, supabaseUrl),
     roles: asTextArray(row.roles),
@@ -52,31 +54,70 @@ function mapEngineer(row: Row, supabaseUrl: string): Engineer {
   };
 }
 
-export async function getEngineers(): Promise<Engineer[]> {
+const ENGINEER_LOOKUP_TIMEOUT_MS = 5_000;
+
+type EngineerLookup = { column: "id" | "slug" | "engineer_homepage_addresses.slug"; value: string };
+
+async function readPublicEngineers(lookup?: EngineerLookup): Promise<Engineer[] | null> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) return [];
+  if (!url || !key) return null;
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    const supabase = publicDataClient(url, key);
-    const { data, error } = await supabase.from("engineers").select("*, engineer_venues(venue:venues(slug,name), experience_note)").eq("status", "approved").eq("is_public", true).eq("consent_confirmed", true).order("display_name");
-    if (error || !data) return [];
-    return data.map((row) => mapEngineer(row as Row, url));
+    const supabase = publicDataClient(url, key, !lookup);
+    const read = async () => {
+      const addresses = lookup?.column === "engineer_homepage_addresses.slug"
+        ? "engineer_homepage_addresses!inner(slug)" : "engineer_homepage_addresses(slug)";
+      const query = supabase.from("engineers").select(`*, ${addresses}, engineer_venues(venue:venues(slug,name), experience_note)`)
+        .eq("status", "approved").eq("is_public", true).eq("consent_confirmed", true).order("display_name").abortSignal(controller.signal);
+      const { data, error } = await (lookup ? query.eq(lookup.column, lookup.value).limit(1) : query);
+      return error || !data ? null : data.map((row) => mapEngineer(row as Row, url));
+    };
+    // Cap the whole lookup, including cache and response reads, even if a
+    // dependency doesn't react to the fetch signal.
+    return await Promise.race([read(), new Promise<null>((resolve) => {
+      timer = setTimeout(() => { controller.abort(); resolve(null); }, ENGINEER_LOOKUP_TIMEOUT_MS);
+    })]);
   } catch {
-    return [];
+    return null;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
-export async function getEngineerBySlug(slug: string): Promise<Engineer | undefined> {
-  let decodedSlug = slug;
+export function getPublicEngineerDirectory(): Promise<Engineer[] | null> {
+  return readPublicEngineers();
+}
+
+export async function getEngineers(): Promise<Engineer[]> {
+  return (await getPublicEngineerDirectory()) ?? [];
+}
+
+function decodeEngineerSlug(slug: string): string {
   try {
-    decodedSlug = decodeURIComponent(slug);
+    return decodeURIComponent(slug);
   } catch {
-    // Keep the original value when a malformed escape sequence is supplied.
+    return slug;
   }
-  const normalizedSlug = decodedSlug.trim().toLocaleLowerCase("en-US");
-  return (await getEngineers()).find(
+}
+
+export const getEngineerBySlug = cache(async (slug: string): Promise<Engineer | undefined> => {
+  const decoded = decodeEngineerSlug(slug);
+  const exact = await readPublicEngineers({ column: "slug", value: decoded });
+  if (!exact || exact.length) return exact?.[0];
+  const normalizedSlug = decoded.trim().toLocaleLowerCase("en-US");
+  const legacy = (await getEngineers()).find(
     (engineer) => engineer.slug.trim().toLocaleLowerCase("en-US") === normalizedSlug,
   );
-}
+  return legacy ? (await readPublicEngineers({ column: "id", value: legacy.id }))?.[0] : undefined;
+});
+
+export const getEngineerByHomepageSlug = cache(async (slug: string) => {
+  const decodedSlug = decodeEngineerSlug(slug);
+  if (!/^[a-z0-9가-힣]+(?:-[a-z0-9가-힣]+)*$/.test(decodedSlug)) return undefined;
+  const engineer = (await readPublicEngineers({ column: "engineer_homepage_addresses.slug", value: decodedSlug }))?.[0];
+  return engineer?.homepageSlug ? { ...engineer, homepageSlug: engineer.homepageSlug } : undefined;
+});
 
 export function mapEngineerRow(row: Row): Engineer { return mapEngineer(row, process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""); }

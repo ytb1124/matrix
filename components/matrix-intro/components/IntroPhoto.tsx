@@ -1,4 +1,4 @@
-import { PublicImage } from "@/components/public-image";
+/* eslint-disable @next/next/no-img-element */
 import { useState } from 'react';
 import { Music2, UserRound } from 'lucide-react';
 import s from '../MatrixIntro.module.css';
@@ -8,18 +8,20 @@ interface Props {
   name: string;
   kind: 'venue' | 'engineer';
   cover?: boolean;
+  optimizedUrl?: string;
 }
 
 /** Real registered photos only; try the next venue photo when one fails. */
-export function IntroPhoto({ urls, name, kind, cover = false }: Props) {
+export function IntroPhoto({ urls, name, kind, cover = false, optimizedUrl }: Props) {
   const [failed, setFailed] = useState<string[]>([]);
-  const src = urls.find((url) => !failed.includes(url));
+  const src = optimizedUrl && !failed.includes(optimizedUrl)
+    ? optimizedUrl
+    : urls.find((url) => !failed.includes(url));
   const Icon = kind === 'venue' ? Music2 : UserRound;
   return (
     <span className={`${s.photo} ${cover ? s.photoCover : ''}`} data-kind={kind}>
       {src ? (
-        <PublicImage
-          sizes={cover ? "240px" : kind === "venue" ? "72px" : "52px"}
+        <img
           src={src}
           alt={`${name} ${kind === 'venue' ? '공연장' : '프로필'} 사진`}
           width={cover ? 240 : kind === 'venue' ? 72 : 52}

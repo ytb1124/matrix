@@ -8,6 +8,7 @@ export interface SpecValue {
 }
 export const specKeys = ['console', 'pa', 'monitor', 'mic', 'di', 'backline', 'light', 'engineer'] as const;
 export type SpecKey = (typeof specKeys)[number];
+export type IntroVenueSpecs = Record<SpecKey, SpecValue>;
 export const specLabels: Record<SpecKey, string> = {
   console: '콘솔', pa: '메인 PA', monitor: '모니터', mic: '마이크',
   di: 'DI', backline: '백라인', light: '조명', engineer: '엔지니어 지원',
@@ -17,11 +18,12 @@ export interface IntroVenue {
   name: string;
   href: string;
   imageUrls: string[];
+  thumbnailUrl?: string;
+  coverUrl?: string;
   area: string;
   capacity: number | null;
   capacityLabel: string | null;
   rental: SpecValue;
-  specs: Record<SpecKey, SpecValue>;
   cells: number[];
 }
 export interface IntroEngineer {

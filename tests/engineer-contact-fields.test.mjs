@@ -115,12 +115,15 @@ test('public sidebar renders every contact and the certifications section', asyn
   const engineer = { id: 'test', slug: 'test', displayName: '테스트', roles: [], venues: [], links: [{ kind: 'Email', label: '이메일', url: 'crew@example.test' }], contactUrl: '010-1234-5678', portfolioUrl: 'example.test', snsUrl: 'https://instagram.com/example', certifications: [{ name: '무대예술전문인 음향 2급', issuer: '국립중앙극장', date: '2024-02-29' }] };
   for (const kakao of ['', url]) {
     const html = renderToStaticMarkup(createElement(EngineerPublicProfile, { engineer: { ...engineer, links: withEngineerKakaoChat(engineer.links, kakao) }, year: 2026 }));
-    const sidebar = html.slice(html.indexOf('<aside'));
+    const sidebar = html.slice(html.indexOf('<aside'), html.indexOf('</aside>'));
     assert.match(sidebar, /01012345678/);
     assert.match(sidebar, /href="mailto:crew@example.test"/);
     assert.match(sidebar, /href="https:\/\/example.test\/"/);
-    assert.doesNotMatch(sidebar, /href="tel:/);
-    if (kakao) assert.match(sidebar, /카카오톡으로 채팅하기/);
+    assert.match(sidebar, /href="tel:01012345678"/);
+    assert.equal((sidebar.match(/href="tel:01012345678"/g) ?? []).length, 1);
+    assert.ok(!sidebar.match(/href="(?:tel:|mailto:)[^"]*"[^>]*target="_blank"/));
+    if (kakao) assert.ok(sidebar.includes(`href="${url}"`));
+    else assert.ok(!sidebar.includes('href="https://open.kakao.com/'));
     assert.match(html, /id="certifications"/);
     assert.match(html, /무대예술전문인 음향 2급/);
     assert.match(html, /국립중앙극장/);
