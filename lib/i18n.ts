@@ -9,7 +9,7 @@ export function isSourceUrl(value: string): boolean {
 const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const templates = sourceCatalog.filter(text => /\{\d+\}/.test(text)).map(text => {
   const literals=text.split(/\{\d+\}/);
-  const pattern=literals.map((literal,index)=>`${index ? /^(명|원|개|년|시간|초|곳|건|분|층|%)/.test(literal) ? "([\\d,.~– -]+)" : "(.{0,160}?)" : ""}${escapeRegex(literal)}`).join("");
+  const pattern=literals.map((literal,index)=>`${index ? /^(명|원|개|년|시간|초|곳|건|분|층|번|%)/.test(literal) ? "([\\d,.~– -]+)" : "(.{0,160}?)" : ""}${escapeRegex(literal)}`).join("");
   return { key:text, pattern:new RegExp(`^${pattern}$`), slots:text.match(/\{\d+\}/g) ?? [] };
 }).sort((a, b) => b.key.length - a.key.length);
 export function translationKey(value: string) {

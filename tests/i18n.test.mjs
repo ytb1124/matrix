@@ -27,6 +27,9 @@ test('translation uses current source, preserves equipment models and substitute
   assert.equal(translateText('MIDAS M32R · 32ch · 48kHz','en',dictionary),'MIDAS M32R · 32ch · 48kHz');
   assert.equal(translateText('좌석 150명','en',dictionary),'150 seated');
   assert.equal(translateText('홍대 · MIDAS M32','en',dictionary),'Hongdae · MIDAS M32');
+  const numbered = {...dictionary, '녹번':'Nokbeon', '{0}번 {1} {2}':'No. {0} {1} {2}'};
+  assert.equal(translateText('녹번 · 좌석 350명','en',numbered),'Nokbeon · 350 seated');
+  assert.equal(translateText('2번 XLR IN','en',numbered),'No. 2 XLR IN');
   assert.equal(translateText('좌석 150명 · 스탠딩 300명','en',{...dictionary,'스탠딩 {0}명':'{0} standing'}),'150 seated · 300 standing');
   assert.equal(translateText('200,000원 / 일','en',{'{0}원{1} / {2}':'KRW {0}{1} / {2}','일':'day'}),'KRW 200,000 / day');
   assert.equal(translationKey('좌석 150명'),'좌석 {0}명');
