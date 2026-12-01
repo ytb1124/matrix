@@ -1,13 +1,42 @@
-/* 공통 상단바·하단 — 마지막에 불러와 이전 규칙들을 정리합니다.
-   높이와 배치는 그대로 두고(소개 화면의 고정 레이어가 64px 상단바를 기준으로 함),
-   모양만 바꿉니다: 알약 버튼·지구본 아이콘 없이, 글자와 선만 사용합니다. */
+/* 공통 상단바와 페이지 이동 시 유지되는 로고·메뉴 위치 */
+:root {
+  --site-header-height: 64px;
+  --site-header-inset: 32px;
+  --market-search-row-height: 60px;
+}
 
-/* 상단바 아래 선: 연한 회색 대신 검정 한 줄 */
 .detail-topbar,
-.about-page .detail-topbar,
 .market-header {
-  border-bottom: 1px solid #171717;
+  position: sticky;
+  top: 0;
+  z-index: 45;
   background: #fff;
+}
+
+.detail-topbar {
+  height: var(--site-header-height);
+  border-bottom: 1px solid #171717;
+}
+
+.detail-topbar > div {
+  max-width: 1380px;
+  gap: 24px;
+  padding-inline: var(--site-header-inset);
+}
+
+.detail-topbar .site-nav {
+  flex: none;
+  margin-left: auto;
+}
+
+.market-header > .detail-topbar {
+  position: static;
+}
+
+.market-header .market-search {
+  min-width: 0;
+  flex: 0 1 620px;
+  margin-inline: auto;
 }
 
 /* 로고 글자 */
@@ -26,8 +55,7 @@
   gap: 28px;
 }
 
-:is(.detail-topbar, .market-header, .matrix-header) .site-nav a.site-page-link,
-.about-page .detail-topbar .site-nav a.site-page-link {
+:is(.detail-topbar, .market-header, .matrix-header) .site-nav a.site-page-link {
   color: #57534e;
   font-size: 14px;
   font-weight: 500;
@@ -103,13 +131,38 @@
   font-weight: 700;
 }
 
-@media (max-width: 767px) {
-  .matrix-footer {
-    width: calc(100% - 40px);
+@media (max-width: 1179px) {
+  :root { --site-header-inset: 22px; }
+
+  .detail-topbar > div { gap: 16px; }
+
+  :is(.detail-topbar, .market-header) .site-nav { gap: 12px; }
+}
+
+@media (max-width: 767px), (max-height: 500px) and (max-width: 1023px) {
+  :root { --site-header-inset: 16px; }
+
+  .detail-topbar, .market-header { z-index: 60; }
+
+  .market-header {
+    position: relative;
+    padding-bottom: var(--market-search-row-height);
+    box-shadow: inset 0 -1px #e3e3e0;
+  }
+
+  .market-header .market-search {
+    position: absolute;
+    inset: calc(var(--site-header-height) + 1px) var(--site-header-inset) auto;
   }
 
   :is(.detail-topbar, .market-header, .matrix-header) .site-nav {
     gap: 4px;
+  }
+}
+
+@media (max-width: 767px) {
+  .matrix-footer {
+    width: calc(100% - 40px);
   }
 
   /* 모바일은 누르기 쉬운 크기 유지 */
@@ -119,4 +172,8 @@
     padding: 0 6px;
     font-size: 14px;
   }
+}
+
+@media (max-width: 374px) {
+  .detail-topbar .site-brand b { display: none; }
 }

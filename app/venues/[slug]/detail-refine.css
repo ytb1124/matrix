@@ -158,7 +158,7 @@
 /* 대관·공간·장비·출처 메뉴: 스크롤해도 상단바 아래에 붙어 있음 */
 .matrix-detail-page .detail-main > nav {
   position: sticky;
-  top: 64px;
+  top: var(--site-header-height);
   z-index: 20;
   margin-top: 16px;
   border-top: 0;
@@ -220,7 +220,6 @@
 
 @media (max-width: 767px) {
   .matrix-detail-page .detail-main > nav {
-    top: 64px;
     gap: 0 20px;
   }
 }

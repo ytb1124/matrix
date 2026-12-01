@@ -5,13 +5,11 @@
 .market-filter-backdrop, .market-compare-backdrop { z-index: 300; }
 
 @media (max-width: 1100px) and (min-width: 768px) {
-  .market-header-inner { grid-template-columns: auto minmax(180px, 1fr) auto; gap: 14px; }
-  .market-header .site-nav { gap: 12px; }
   .market-results { grid-template-columns: minmax(0, 3fr) minmax(260px, 2fr); }
   .market-list-pane, .market-map-pane { min-width: 0; }
 }
 
-@media (max-width: 767px), (max-height: 500px) and (max-width: 1023px) {
+@media (max-width: 900px), (max-height: 500px) and (max-width: 1023px) {
   :root { -webkit-text-size-adjust: 100%; }
   .site-nav { margin-left: auto; flex: none; }
   .site-nav > a.site-page-link, .site-nav > a.admin-link { display: none !important; }
@@ -23,8 +21,6 @@
   .site-account-popover > a, .site-account-popover > button { display: flex !important; min-height: 44px; align-items: center; font-size: 14px !important; line-height: 1.6; }
   .site-brand { gap: 8px; font-size: 17px; }
   .site-brand img { width: 32px; height: 32px; }
-  .detail-topbar { position: sticky; top: 0; z-index: 60; height: 64px; }
-  .detail-topbar > div { min-width: 0; padding: 0 16px; }
   .detail-topbar .site-nav { gap: 8px; }
   .detail-topbar .detail-back { width: 28px; min-height: 44px; }
 
@@ -37,11 +33,9 @@
   .site-mobile-menu-panel nav a > span { display: flex; align-items: center; gap: 10px; }
   .site-mobile-menu-panel nav svg { width: 18px; height: 18px; }
   .site-mobile-menu-panel nav a.site-mobile-admin { min-height: 48px; margin-top: 12px; border-top: 1px solid #e7e3dd; padding-top: 12px; font-size: 13px; font-weight: 500; color: #77736d; }
+}
 
-  .market-header { position: relative; z-index: 60; height: auto; }
-  .market-header-inner { min-width: 0; height: auto; padding: 0 16px 12px; grid-template-columns: minmax(0,1fr) auto; grid-template-rows: 64px 48px; gap: 0 12px; }
-  .market-header .site-nav { grid-column: 2; grid-row: 1; gap: 8px; }
-  .market-search { min-width: 0; grid-column: 1 / -1; grid-row: 2; }
+@media (max-width: 767px), (max-height: 500px) and (max-width: 1023px) {
   .market-search input { height: 46px; font-size: 16px; }
   .market-filter-bar { position: sticky; top: 0; z-index: 40; }
   .market-filter-scroll { max-width: 100%; padding: 8px 16px; overscroll-behavior-x: contain; }
@@ -106,7 +100,7 @@
 .site-account-popover > .site-account-kakao { justify-content: center; margin-bottom: 8px; border-radius: 6px; background: #fee500; color: #191919; }
 .site-account-popover > .site-account-kakao:hover { background: #f2da00; }
 
-@media (max-width: 767px), (max-height: 500px) and (max-width: 1023px) {
+@media (max-width: 900px), (max-height: 500px) and (max-width: 1023px) {
   .site-nav > .site-account-menu, .site-nav > .site-account-loading, .site-nav > .site-login-link { display: none !important; }
   .site-account-menu-mobile { width: 100%; margin-top: 12px; border-top: 1px solid #e7e3dd; padding-top: 20px; }
   .site-account-menu-mobile > h3 { margin: 0 0 14px; font-size: 16px; font-weight: 750; }

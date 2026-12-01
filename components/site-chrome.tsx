@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-html-link-for-pages, @next/next/no-img-element */
+import type { ReactNode } from "react";
 import { SiteAccountMenu } from "@/components/site-account-menu";
 import { MobileSiteMenu } from "@/components/mobile-site-menu";
 import { LanguageSwitch } from "@/components/language-provider";
@@ -24,29 +25,22 @@ export function SiteNav({ active }: { active?: ActivePage }) {
 }
 
 export function SiteHeader({
-  search = false,
+  search,
   active,
 }: {
-  search?: boolean;
+  search?: ReactNode;
   active?: ActivePage;
 }) {
-  return (
-    <header className={search ? "matrix-header" : "detail-topbar"}>
-      <div className={search ? "matrix-header-inner" : undefined}>
+  const header = (
+    <header className="detail-topbar">
+      <div>
         <SiteBrand />
-        {search && (
-          <label className="matrix-search">
-            <span className="sr-only">공연장 검색</span>
-            <input
-              aria-label="공연장 검색"
-              placeholder="공연장명, 지역, 역 또는 주소 검색"
-            />
-          </label>
-        )}
+        {search}
         <SiteNav active={active} />
       </div>
     </header>
   );
+  return search ? <div className="market-header">{header}</div> : header;
 }
 
 export function SiteFooter() {

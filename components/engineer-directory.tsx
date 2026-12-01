@@ -5,7 +5,8 @@ import { useMemo, useState } from "react";
 import { useLanguage } from "@/components/language-provider";
 import { translateText } from "@/lib/i18n";
 import { ArrowRight, ChevronDown, Search, X } from "lucide-react";
-import { SiteBrand, SiteFooter, SiteNav } from "@/components/site-chrome";
+import { SiteFooter } from "@/components/site-chrome";
+import { MarketplaceHeader } from "@/components/marketplace/header";
 import { CollectionViewToggle } from "@/components/collection-view-toggle";
 import type { EngineerDirectoryEntry } from "@/lib/engineer-directory-entry";
 import { FavoriteButton } from "@/components/favorite-button";
@@ -103,17 +104,13 @@ export function EngineerDirectory({ engineers, unavailable, year }: { engineers:
 
   return (
     <div className="market-page engineer-directory-page">
-      <header className="market-header">
-        <div className="market-header-inner">
-          <SiteBrand />
-          <label className="market-search">
-            <Search aria-hidden="true" />
-            <input aria-label="엔지니어 검색" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="이름, 지역, 기술, 자격증 또는 참여 이력" />
-            {query && <button type="button" aria-label="검색어 지우기" onClick={() => setQuery("")}><X aria-hidden="true" /></button>}
-          </label>
-          <SiteNav active="engineers" />
-        </div>
-      </header>
+      <MarketplaceHeader active="engineers">
+        <label className="market-search">
+          <Search aria-hidden="true" />
+          <input aria-label="엔지니어 검색" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="이름, 지역, 기술, 자격증 또는 참여 이력" />
+          {query && <button type="button" aria-label="검색어 지우기" onClick={() => setQuery("")}><X aria-hidden="true" /></button>}
+        </label>
+      </MarketplaceHeader>
       <section className="market-filter-bar" aria-label="엔지니어 필터">
         <div className="market-filter-scroll"><div className="market-filter-controls ed-filter-controls">
           <label className="market-filter-control"><b>서비스</b><select aria-label="서비스" value={serviceFilter} onChange={(event) => setServiceFilter(event.target.value)}><option value="">전체</option>{services.map(([key,label]) => <option value={key} key={key}>{label}</option>)}</select><ChevronDown aria-hidden="true" /></label>

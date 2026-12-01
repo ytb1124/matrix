@@ -28,7 +28,7 @@
 
   /* 간격 — 8px 기반 */
   --mx-gutter: max(32px, calc((100vw - 1316px) / 2));
-  --mx-header: 64px;
+  --mx-header: var(--site-header-height);
   --mx-view: calc(100svh - var(--mx-header));
   --mx-s1: 8px;
   --mx-s2: 16px;

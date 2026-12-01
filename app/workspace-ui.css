@@ -187,13 +187,13 @@
  html:has(.workspace-admin),body:has(.workspace-admin){height:100%;overflow:hidden;overscroll-behavior:none}
  body:has(.workspace-admin){background:#fff}
 }
-.workspace-admin{--ws-chrome:78px;position:fixed;inset:0;display:flex;flex-direction:column;height:auto;min-height:0;overflow:hidden;overscroll-behavior:none;padding-top:0}
+.workspace-admin{--ws-chrome:var(--site-header-height);position:fixed;inset:0;display:flex;flex-direction:column;height:auto;min-height:0;overflow:hidden;overscroll-behavior:none;padding-top:0}
 .workspace-admin>.market-header{flex:none}
 .workspace-admin .admin-shell{flex:1;min-height:0;height:auto;width:100%;overflow:hidden}
 .workspace-admin .admin-sidebar{overflow-y:auto}
 .workspace-admin .admin-shell>:not(.admin-sidebar){min-height:0;height:100%;overflow:auto;overscroll-behavior:contain}
 @media(max-width:767px){
- .workspace-admin{--ws-chrome:124px;position:relative;inset:auto;height:auto;min-height:100dvh;overflow:visible;overscroll-behavior:auto;padding-top:0}
+ .workspace-admin{--ws-chrome:calc(var(--site-header-height) + var(--market-search-row-height));position:relative;inset:auto;height:auto;min-height:100dvh;overflow:visible;overscroll-behavior:auto;padding-top:0}
  .workspace-admin>.market-header{position:relative;height:auto}
  .workspace-admin .admin-shell{flex:none;overflow:visible}
  .workspace-admin .admin-shell>:not(.admin-sidebar){height:auto;overflow:visible}
