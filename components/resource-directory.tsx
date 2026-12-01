@@ -1,6 +1,6 @@
 import { PublicDataLanguage } from "@/components/public-data-language";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, AudioLines } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Calculator, FileText } from "lucide-react";
 import { resourceCategories, resourceSiteCount } from "@/lib/resource-sites";
 import { requestLanguage } from "@/lib/localized-metadata";
 import { audioToolCount, externalAudioTools, getAudioToolkit, planningTools } from "@/lib/audio-toolkit";
@@ -123,25 +123,56 @@ function ResourceSites() {
   );
 }
 
+const planningPreviews = {
+  "/tools/rider": { icon: FileText, description: "무대 배치도와 인풋 리스트를 정리하고 팀원과 공유하세요." },
+  "/tools/break-even": { icon: Calculator, description: "제작비와 티켓 가격을 넣고 필요한 관객 수를 계산하세요." },
+} satisfies Record<(typeof planningTools)[number]["href"], { icon: typeof FileText; description: string }>;
+
 export function ResourcePreview() {
   return (
-    <>
-    <section className={styles.preview} aria-labelledby="toolkit-preview-title">
-      <div className={styles.previewHeading}>
-        <div><p className={styles.eyebrow}>MATRIX AUDIO TOOLKIT</p><h2 id="toolkit-preview-title">Audio Toolkit</h2><p>라이더 작성부터 측정·공연 운영까지, MATRIX 제작 도구와 외부 도구를 모았습니다.</p></div>
-        <Link href="/toolkit" className={styles.previewAll}>Audio Toolkit 보기 <ArrowRight aria-hidden="true" /></Link>
+    <div id="resources-preview" className={styles.preview}>
+      <div className={styles.previewGrid}>
+        <section className={styles.previewPanel} aria-labelledby="toolkit-preview-title">
+          <header className={styles.previewHeading}>
+            <h2 id="toolkit-preview-title">Audio Toolkit</h2>
+            <Link href="/toolkit" className={styles.previewAll}>Audio Toolkit 보기 <ArrowRight aria-hidden="true" /></Link>
+          </header>
+          <p className={styles.previewIntro}>공연 준비, 음향 측정, 현장 운영에 쓰는 도구를 모았습니다.</p>
+          <ul className={styles.previewTools}>
+            {planningTools.map(tool => {
+              const { icon: Icon, description } = planningPreviews[tool.href];
+              return (
+                <li key={tool.href}>
+                  <Link href={tool.href} className={styles.previewTool}>
+                    <Icon className={styles.previewToolIcon} aria-hidden="true" />
+                    <div><strong>{tool.name}</strong><p>{description}</p></div>
+                    <ArrowRight className={styles.previewArrow} aria-hidden="true" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+        <section className={styles.previewPanel} aria-labelledby="resource-preview-title">
+          <header className={styles.previewHeading}>
+            <h2 id="resource-preview-title">추천 사이트</h2>
+            <Link href="/resources" className={styles.previewAll}>추천 사이트 보기 <ArrowRight aria-hidden="true" /></Link>
+          </header>
+          <p className={styles.previewIntro}>{`공연 일정, 장비 렌탈, 합주실 등 사이트 ${resourceSiteCount}곳을 분류별로 찾을 수 있습니다.`}</p>
+          <ul className={styles.previewCategories}>
+            {/* The category panels use CSS :target, so these links use native fragment navigation. */}
+            {resourceCategories.map(category => (
+              <li key={category.id}>
+                <a href={`/resources#${category.id}`} className={styles.previewCategory}>
+                  <strong>{category.title}</strong>
+                  <small>{`${category.sites.length}개 사이트`}</small>
+                  <ArrowRight className={styles.previewArrow} aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
-      <Link href="/toolkit" className={styles.toolkitPreview}><AudioLines aria-hidden="true" /><div><strong>MATRIX Audio Toolkit</strong><p>라이더 작성부터 측정·공연 운영까지, MATRIX 제작 도구와 외부 도구를 모았습니다.</p></div><span className={styles.toolkitStatus}>{`${audioToolCount}개 도구`}</span><ArrowRight aria-hidden="true" /></Link>
-    </section>
-    <section className={styles.preview} aria-labelledby="resource-preview-title">
-      <div className={styles.previewHeading}>
-        <div><p className={styles.eyebrow}>MATRIX RESOURCES</p><h2 id="resource-preview-title">추천 사이트</h2><p>공연 일정과 악기 렌탈부터 음악 칼럼까지, 필요한 사이트 {resourceSiteCount}곳을 모았습니다.</p></div>
-        <Link href="/resources" className={styles.previewAll}>추천 사이트 보기 <ArrowRight aria-hidden="true" /></Link>
-      </div>
-      <div className={styles.previewCategories}>
-        {resourceCategories.map((category, index) => <Link key={category.id} href={`/resources#${category.id}`}><span>{String(index + 1).padStart(2, "0")}</span><strong>{category.title}</strong><small>{category.sites.length}개 사이트 <ArrowUpRight aria-hidden="true" /></small></Link>)}
-      </div>
-    </section>
-    </>
+    </div>
   );
 }

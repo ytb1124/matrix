@@ -548,5 +548,10 @@
   "회원 코드를 복사했습니다. 팀원에게 보내주세요.": "Member code copied. Send it to your teammate.",
   "사용법 튜토리얼 영상보기": "Watch how to create and share a rider",
   "라이더 작업실 튜토리얼": "Rider workspace tutorial",
-  "튜토리얼 영상 열기": "Open tutorial video"
+  "튜토리얼 영상 열기": "Open tutorial video",
+  "공연 준비, 음향 측정, 현장 운영에 쓰는 도구를 모았습니다.": "Tools for show preparation, sound measurement, and live production.",
+  "무대 배치도와 인풋 리스트를 정리하고 팀원과 공유하세요.": "Prepare your stage plot and input list, then share them with your team.",
+  "제작비와 티켓 가격을 넣고 필요한 관객 수를 계산하세요.": "Enter production costs and ticket prices to find your break-even attendance.",
+  "{0}개 사이트": "{0} sites",
+  "공연 일정, 장비 렌탈, 합주실 등 사이트 {0}곳을 분류별로 찾을 수 있습니다.": "Browse {0} sites for show listings, gear rentals, rehearsal spaces, and more."
 }
