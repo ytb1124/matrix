@@ -29,9 +29,6 @@ html[lang="en"] .market-card-place { white-space: normal; }
 html[lang="en"] .market-card-price { flex-wrap: wrap; }
 html[lang="en"] .market-results-heading h1 > span { margin-left: 8px; white-space: nowrap; }
 html[lang="en"] .site-page-link { white-space: nowrap; }
-@media (min-width: 768px) and (max-width: 1100px) {
-  .market-search input { padding-right: 12px; }
-}
 @media (max-width: 767px) {
   .language-switch { gap: 6px; padding: 0 11px; font-size: 12px; }
   .language-switch svg { width: 18px; height: 18px; }

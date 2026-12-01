@@ -269,10 +269,11 @@ body { background: var(--background); color: var(--foreground); letter-spacing: 
 .market-logo img { display: block; width: 34px; height: 34px; object-fit: contain; }
 .market-logo b { font-weight: 820; }
 .market-search { position: relative; display: block; }
-.market-search > svg { position: absolute; top: 50%; left: 16px; width: 18px; transform: translateY(-50%); color: #64635f; }
-.market-search input { width: 100%; height: 48px; border: 1px solid #bbb9b4; border-radius: 24px; background: #fff; padding: 0 44px; color: #171717; font-size: 14px; transition: border-color .15s, box-shadow .15s; }
+.market-search > svg { position: absolute; top: 50%; left: 12px; width: 16px; transform: translateY(-50%); color: #64635f; pointer-events: none; }
+.market-search input { width: 100%; height: var(--market-search-height); border: 1px solid #bbb9b4; border-radius: 24px; background: #fff; padding: 0 14px 0 36px; color: #171717; font-size: 14px; transition: border-color .15s, box-shadow .15s; }
+.market-search:has(> button) input { padding-right: 37px; }
 .market-search input:focus { border-color: #171717; outline: 0; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
-.market-search button { position: absolute; top: 50%; right: 12px; display: grid; width: 28px; height: 28px; place-items: center; transform: translateY(-50%); color: #73716c; }
+.market-search button { position: absolute; top: 50%; right: 6px; display: grid; width: 28px; height: 28px; place-items: center; transform: translateY(-50%); color: #73716c; }
 .market-search button svg { width: 15px; }
 
 .market-filter-bar { position: sticky; top: var(--site-header-height); z-index: 40; border-bottom: 1px solid #deddd9; background: #fff; }
@@ -412,7 +413,7 @@ body { background: var(--background); color: var(--foreground); letter-spacing: 
 @media (max-width: 767px) {
   .market-logo img { width: 31px; height: 31px; }
   .market-logo b { font-size: 16px; }
-  .market-search input { height: 43px; border-radius: 3px; background: #f7f6f3; }
+  .market-search input { border-radius: 3px; background: #f7f6f3; }
   .market-filter-bar { position: fixed; right: 0; left: 0; top: 116px; z-index: 190; isolation: isolate; }
   .market-filter-scroll { padding: 9px 12px; }
   .market-filter-control, .market-filter-more { height: 36px; border-radius: 18px; }

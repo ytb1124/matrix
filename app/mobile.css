@@ -36,7 +36,7 @@
 }
 
 @media (max-width: 767px), (max-height: 500px) and (max-width: 1023px) {
-  .market-search input { height: 46px; font-size: 16px; }
+  .market-search input { font-size: 16px; }
   .market-filter-bar { position: sticky; top: 0; z-index: 40; }
   .market-filter-scroll { max-width: 100%; padding: 8px 16px; overscroll-behavior-x: contain; }
   .market-filter-control, .market-filter-more { min-height: 44px; height: auto; flex: none; }
