@@ -7,6 +7,11 @@
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
+    *,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
     body {
       margin: 0;
       font-family: system-ui, sans-serif;
@@ -1912,6 +1917,153 @@ body.rm-phone #remote .rm-grid { grid-template-columns: minmax(0, 1fr); max-widt
 #transfer .tl-verdict.good { border-color: #86d9a8; background: #ecfdf3; }
 #transfer .tl-verdict.warn { border-color: #f5c26b; background: #fff7e6; }
 #transfer .tl-verdict.bad  { border-color: #f0a0a0; background: #fdecec; }
+.cue-url-label {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.cue-url-label input {
+  width: 100%;
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .cue-timer {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .cue-timer .t {
+    font-size: 18px;
+  }
+
+  .cue-timer .mid .t {
+    font-size: 22px;
+  }
+
+  .cue-row {
+    grid-template-columns: 28px minmax(0, 1fr) auto 28px;
+    gap: 6px;
+  }
+
+  .cue-row .vol {
+    grid-column: 2 / 4;
+    width: 100%;
+  }
+}
+/* 모바일: 상단 브랜드와 메뉴가 화면 밖으로 넘어가지 않도록 */
+@media (max-width: 640px) {
+  .mx-topbar > div {
+    box-sizing: border-box;
+    height: auto;
+    min-height: 60px;
+    padding: 10px 12px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .mx-brand {
+    min-width: 0;
+  }
+
+  .mx-mark {
+    flex: 0 0 28px;
+  }
+
+  .mx-nav {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .mx-nav > a,
+  .mx-nav > .mx-tools-menu,
+  .mx-nav > button {
+    flex: 0 0 auto;
+  }
+
+  .mx-nav > a,
+  .mx-nav > .mx-tools-menu > a,
+  .mx-nav > button {
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+
+  /* 모바일 도구 드롭다운 */
+  .mx-mega {
+    left: 0;
+    right: 0;
+  }
+
+  .mx-mega > div {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 14px;
+  }
+
+  .mx-mega-col {
+    min-width: 0;
+  }
+
+  .mx-nav .mx-mega-col a {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* 상단바가 두 줄이 되므로 기존 top:60px 고정을 해제 */
+  .mx-cattabs {
+    position: static;
+  }
+}
+/* 모바일: 홈의 사용 전 확인 영역 */
+@media (max-width: 640px) {
+  .mx-split > *,
+  .mx-copy,
+  .mx-sticky,
+  .mx-stateText {
+    min-width: 0;
+  }
+
+  .mx-state {
+    grid-template-columns: 14px minmax(0, 1fr);
+  }
+
+  .mx-stateText span,
+  .mx-stateText code,
+  .mx-mock-url,
+  .mx-mock-row > div {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .mx-mock-row {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 14px 12px;
+  }
+
+  .mx-mock-url {
+    flex-wrap: wrap;
+  }
+}
+/* 모바일: Live 시계가 화면 밖으로 나가지 않도록 */
+@media (max-width: 640px) {
+  body.on-live .live-bar-l .live-clock {
+    font-size: clamp(28px, 8vw, 40px);
+  }
+}
   </style>
 </head>
 <body>
@@ -2767,7 +2919,7 @@ body.rm-phone #remote .rm-grid { grid-template-columns: minmax(0, 1fr); max-widt
       </div>
 
       <div class="rta-toolbar">
-  <label style="flex:1;min-width:280px">오디오 / 유튜브 URL
+  <label class="cue-url-label">오디오 / 유튜브 URL
     <input type="text" id="cueUrl" placeholder="mp3 직링크 또는 youtube.com/watch?v=... / youtu.be/... 붙여넣기" style="width:100%" />
   </label>
   <button id="cueUrlAdd">URL로 큐 추가</button>
@@ -3058,22 +3210,30 @@ body.rm-phone #remote .rm-grid { grid-template-columns: minmax(0, 1fr); max-widt
 
   <div class="rta-toolbar">
     <label>TB 출력 장치
-      <select id="tbOutDevice"><option value="">시스템 기본 (메인과 동일)</option></select>
+      <select id="tbOutDevice">
+  <option value="">시스템 기본 출력</option>
+</select>
     </label>
     <label>TB 채널
       <select id="tbOutCh">
-        <option value="01" selected>1+2 (L+R)</option>
-        <option value="0">1 (L)만</option>
-        <option value="1">2 (R)만</option>
-        <option value="2">3</option>
-        <option value="3">4</option>
-        <option value="4">5</option>
-        <option value="5">6</option>
-      </select>
+  <option value="01" selected>1+2 (L+R)</option>
+  <option value="0">1 (L)만</option>
+  <option value="1">2 (R)만</option>
+
+  <option value="2" disabled>3 — 미지원</option>
+  <option value="3" disabled>4 — 미지원</option>
+  <option value="4" disabled>5 — 미지원</option>
+  <option value="5" disabled>6 — 미지원</option>
+</select>
     </label>
     <button type="button" id="tbOutRefresh">장치 새로고침</button>
   </div>
-  <p class="hint">채널 3+ 는 인터페이스가 멀티채널로 열릴 때만 됩니다. Chrome/Edge. 출력 장치 변경은 브라우저에 따라 메인 소리와 같이 바뀔 수 있습니다.</p>  
+ <p class="hint">
+  토크백은 메인과 별도의 출력 장치를 선택할 수 있습니다.
+  시스템 기본은 운영체제의 기본 출력입니다.
+  현재 토크백 출력은 1+2, 1번만, 2번만 지원합니다.
+  토크백은 Output Controller의 EQ·딜레이·마스터 볼륨을 거치지 않습니다.
+</p>
 
   <button id="tbPtt" class="tb-ptt" disabled>
     PTT
@@ -3236,7 +3396,7 @@ body.rm-phone #remote .rm-grid { grid-template-columns: minmax(0, 1fr); max-widt
     <section id="output" class="card">
       <h2>Output Controller</h2>
       <p class="hint">
-        이 앱에서 나가는 모든 소리(큐랩 · 시그널젠 · 팬체커 · 토크백 · 확인음)에 적용됩니다.
+        큐랩 파일 · 시그널젠 · 팬체커 · 확인음에 적용됩니다. 토크백 전용 출력과 유튜브 큐에는 적용되지 않습니다.
       </p>
 
       <div class="rta-toolbar">
@@ -3989,6 +4149,17 @@ sgUpdateRows();
 let cues = []; // {kind:'file'|'yt', name, buffer?, vol, peaks?, downbeatSec, ytId?, ytDur?}
 let cueNext = 0;
 let cuePlaying = []; // file:{src,gain,index...} yt:{isYT,ytPlayer...}
+let cuePendingTimer = null;
+let cueGeneration = 0;
+
+function cueCancelPending() {
+  cueGeneration++;
+
+  if (cuePendingTimer !== null) {
+    clearTimeout(cuePendingTimer);
+    cuePendingTimer = null;
+  }
+}
 let cueMasterGain = null;
 let cueWaveBuf = null;
 let cueWavePeaks = null;
@@ -4276,8 +4447,15 @@ function cueRender(){
     else name.textContent=cue.name;
     name.title=cue.name;
     const dur=document.createElement('span'); dur.className='dur';
-    dur.textContent=cue.kind==='yt'?(cue.ytDur?cueTime(cue.ytDur):'YT'):cueTime(cue.buffer.duration);
-    if(cue.blocked){ dur.textContent='차단 '+cue.blocked; li.style.opacity='0.55'; }
+
+dur.textContent=cue.kind==='yt'
+  ? (cue.ytDur?cueTime(cue.ytDur):'YT')
+  : cueTime(cue.buffer.duration);
+
+if(cue.blocked){
+  dur.textContent='차단 '+cue.blocked;
+  li.style.opacity='0.55';
+}
     const vol=document.createElement('input'); vol.type='range'; vol.className='vol'; vol.min=0; vol.max=1; vol.step=0.01; vol.value=cue.vol; vol.title='큐 볼륨';
     vol.onclick=e=>e.stopPropagation();
     vol.oninput=function(e){
@@ -4506,6 +4684,8 @@ function cueOnNaturalEnd(item){
   if(mode==='next'&&cueNext<cues.length&&cuePlaying.length===0) cuePlay(cueNext,0);
 }
 function cueGo(){
+  if (cuePendingTimer !== null) return;
+
   if(!cues.length){ alert('먼저 오디오 파일을 불러오세요'); return; }
   cueEnsureMaster();
   const mode=cueGoMode(), fade=cueFadeSec();
@@ -4524,10 +4704,19 @@ function cueGo(){
     cuePlaying.slice().forEach(p=>cueStopOne(p,mode==='cut'?0.02:fade)); return;
   }
   const nextIdx=cueNext, off=startOffsetFor(nextIdx);
-  const fadeMs=(mode==='cut'?0.02:fade)*1000;
-  cuePlaying.slice().forEach(p=>cueStopOne(p,mode==='cut'?0.02:fade));
-  setTimeout(()=>{
-    cueSeekPreview=0;
+const fadeMs=(mode==='cut'?0.02:fade)*1000;
+cuePlaying.slice().forEach(p=>cueStopOne(p,mode==='cut'?0.02:fade));
+
+const generation = cueGeneration;
+const nextCue = cues[nextIdx];
+
+cuePendingTimer = setTimeout(()=>{
+  cuePendingTimer = null;
+
+  if (generation !== cueGeneration) return;
+  if (cues[nextIdx] !== nextCue) return;
+
+  cueSeekPreview=0;
     const keepRatio=(cues[nextIdx]&&cues[nextIdx].kind==='yt'&&cueYTSeekRatio>=0)?cueYTSeekRatio:-1;
     cueYTSeekRatio=-1;
     if(keepRatio>=0&&(cues[nextIdx].ytDur||0)===0){
@@ -4545,7 +4734,64 @@ function cueGo(){
     cueSeekPreview=0; cueYTSeekRatio=-1;
   },fadeMs+40);
 }
-function cueStopAll(fadeSec){ if(!audioCtx&&!cuePlaying.length) return; cuePlaying.slice().forEach(p=>cueStopOne(p,fadeSec)); }
+function cueStopAll(fadeSec){
+  cueCancelPending();
+
+  if(!audioCtx&&!cuePlaying.length) return;
+
+  cuePlaying.slice().forEach(p=>cueStopOne(p,fadeSec));
+}
+function cueEmergencyStop() {
+  // 예약된 GO / seek 재생 취소
+  cueCancelPending();
+
+  const playing = cuePlaying.slice();
+
+  playing.forEach(function (p) {
+    if (!p) return;
+
+    // YouTube 큐
+    if (p.isYT) {
+      p.stopped = true;
+
+      if (p.volTimer) {
+        clearInterval(p.volTimer);
+        p.volTimer = null;
+      }
+
+      try {
+        if (p.ytPlayer && p.ready) {
+          p.ytPlayer.stopVideo();
+        }
+      } catch (e) {}
+
+      const index = cuePlaying.indexOf(p);
+      if (index >= 0) cuePlaying.splice(index, 1);
+
+      cueYTDestroy(p);
+      return;
+    }
+
+    // 파일 큐
+    p.stopped = true;
+
+    if (!audioCtx) return;
+
+    const now = audioCtx.currentTime;
+
+    try {
+      p.gain.gain.cancelScheduledValues(now);
+      p.gain.gain.setValueAtTime(p.gain.gain.value, now);
+      p.gain.gain.linearRampToValueAtTime(0, now + 0.05);
+    } catch (e) {}
+
+    try {
+      p.src.stop(now + 0.06);
+    } catch (e) {}
+  });
+
+  cueRender();
+}
 function cueSeek(ratio){
   ratio=Math.max(0,Math.min(1,ratio));
   const p=cueCurrent();
@@ -4564,7 +4810,21 @@ function cueSeek(ratio){
     }
     const off=ratio*p.dur, idx=p.index;
     cuePlaying.slice().forEach(x=>cueStopOne(x,0.02));
-    setTimeout(()=>cuePlay(idx,off),30); return;
+    cueCancelPending();
+
+const generation = cueGeneration;
+const selectedCue = cues[idx];
+
+cuePendingTimer = setTimeout(() => {
+  cuePendingTimer = null;
+
+  if (generation !== cueGeneration) return;
+  if (cues[idx] !== selectedCue) return;
+
+  cuePlay(idx, off);
+}, 30);
+
+return;
   }
   const idx=(cueNext<cues.length)?cueNext:(cues.length-1);
   if(idx<0||!cues[idx]) return;
@@ -4607,9 +4867,11 @@ function cueSeek(ratio){
 })();
 document.getElementById('cueGo').onclick=cueGo;
 document.getElementById('cueFade').onclick=function(){ cueStopAll(cueFadeSec()); };
-document.getElementById('cueStop').onclick=function(){ cueStopAll(0.05); };
+document.getElementById('cueStop').onclick=function(){ cueEmergencyStop(); };
 function cueRemoveAt(index){
   if(index<0||index>=cues.length) return;
+
+  cueCancelPending();
   cuePlaying.slice().forEach(p=>{ if(p.index===index) cueStopOne(p,0.05); });
   cuePlaying.forEach(p=>{ if(p.index>index)p.index-=1; });
   cues.splice(index,1);
@@ -4661,7 +4923,7 @@ document.addEventListener('keydown',function(e){
     if(a&&(a.tagName==='INPUT'||a.tagName==='SELECT'||a.tagName==='TEXTAREA'))return;
     e.preventDefault(); if(e.repeat)return; if(a)a.blur(); cueGo();
   }
-  if(e.code==='Escape')cueStopAll(0.05);
+  if(e.code==='Escape')cueEmergencyStop();
 });
 setInterval(function(){
   const title=document.getElementById('cueNowTitle'), nowEl=document.getElementById('cueNow');
@@ -5107,49 +5369,195 @@ spLoad();
 spRender();
 spUpdatePanel();
 
-// ---- 공용 마이크 (RTA / 스펙트로그램 / 페이즈 / 토크백이 같이 씀) ----
-let micStream = null;
-let micSource = null;
-let micDeviceId = '';
+// ---- 도구별 마이크 관리 ----
 
-async function getMic(deviceId) {
+// 현재 사용 중인 마이크
+// key: rta / spectro / phase / talkback / transfer
+const micSessions = new Map();
+
+// 시작 요청의 취소 여부를 확인하기 위한 번호
+const micRequestVersions = new Map();
+
+function getMicRequestVersion(owner) {
+  return micRequestVersions.get(owner) || 0;
+}
+
+// 해당 도구의 현재 마이크와 대기 중인 요청을 정리
+function releaseMicFor(owner) {
+  const nextVersion = getMicRequestVersion(owner) + 1;
+  micRequestVersions.set(owner, nextVersion);
+
+  const session = micSessions.get(owner);
+
+  if (!session) return;
+
+  micSessions.delete(owner);
+
+  try {
+    session.source.disconnect();
+  } catch (e) {}
+
+  session.stream.getTracks().forEach(function (track) {
+    try {
+      track.stop();
+    } catch (e) {}
+  });
+}
+
+// 새 시작 요청을 만들고 요청 번호를 반환
+function beginMicStart(owner) {
+  releaseMicFor(owner);
+  return getMicRequestVersion(owner);
+}
+
+// 정지 버튼 등을 눌러 요청이 취소됐는지 확인
+function micRequestIsCurrent(owner, version) {
+  return getMicRequestVersion(owner) === version;
+}
+
+// 장치 연결이 끊겼을 때 화면 상태 정리
+function handleMicEnded(owner, session) {
+  if (micSessions.get(owner) !== session) return;
+
+  if (owner === 'rta') {
+    rtaStop();
+    document.getElementById('rtaState').textContent =
+      '상태: 입력 장치 연결이 종료됨';
+  }
+
+  if (owner === 'spectro') {
+    specStop();
+    document.getElementById('specState').textContent =
+      '상태: 입력 장치 연결이 종료됨';
+  }
+
+  if (owner === 'phase') {
+    phaseStop();
+    document.getElementById('phaseState').textContent =
+      '상태: 입력 장치 연결이 종료됨';
+  }
+
+  if (owner === 'talkback') {
+    tbDisarm();
+    document.getElementById('tbStateTag').textContent =
+      '입력 장치 연결 종료';
+  }
+
+  if (owner === 'transfer') {
+    if (typeof window.cancelTransferMeasurement === 'function') {
+      window.cancelTransferMeasurement();
+    }
+
+    releaseMicFor('transfer');
+  }
+}
+
+// 도구별 마이크 열기
+async function acquireMic(owner, deviceId, version) {
   ensureAudio();
-  if (deviceId === undefined) deviceId = micDeviceId;
-  if (micSource && deviceId === micDeviceId) return micSource; // 이미 열려 있으면 재사용
-  releaseMic();
+
+  if (!navigator.mediaDevices ||
+      !navigator.mediaDevices.getUserMedia) {
+    throw new Error('이 브라우저에서는 마이크를 사용할 수 없습니다.');
+  }
+
   const audio = {
-    echoCancellation: false,   // 측정용: 브라우저 자동 보정 전부 끄기
+    echoCancellation: false,
     noiseSuppression: false,
     autoGainControl: false,
     channelCount: { ideal: 2 }
   };
-  if (deviceId) audio.deviceId = { exact: deviceId };
-  micStream = await navigator.mediaDevices.getUserMedia({ audio: audio });
-  micSource = audioCtx.createMediaStreamSource(micStream);
-  micDeviceId = deviceId;
-  return micSource;
+
+  if (deviceId) {
+    audio.deviceId = { exact: deviceId };
+  }
+
+  let stream;
+
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: audio
+    });
+  } catch (e) {
+    // 권한 대기 중 사용자가 정지했다면 오류를 표시하지 않음
+    if (!micRequestIsCurrent(owner, version)) {
+      return null;
+    }
+
+    throw e;
+  }
+
+  // 권한을 기다리는 동안 정지했다면 새 스트림을 즉시 닫음
+  if (!micRequestIsCurrent(owner, version)) {
+    stream.getTracks().forEach(function (track) {
+      track.stop();
+    });
+
+    return null;
+  }
+
+  let source;
+
+  try {
+    source = audioCtx.createMediaStreamSource(stream);
+  } catch (e) {
+    stream.getTracks().forEach(function (track) {
+      track.stop();
+    });
+
+    throw e;
+  }
+
+  const session = {
+    stream: stream,
+    source: source,
+    deviceId: deviceId || ''
+  };
+
+  micSessions.set(owner, session);
+
+  stream.getAudioTracks().forEach(function (track) {
+    track.addEventListener('ended', function () {
+      handleMicEnded(owner, session);
+    });
+  });
+
+  return source;
 }
 
-function releaseMic() {
-  if (micStream) micStream.getTracks().forEach(function (t) { t.stop(); });
-  if (micSource) { try { micSource.disconnect(); } catch (e) {} }
-  micStream = null;
-  micSource = null;
-}
-
-// 입력 장치 목록 채우기 (마이크 허용 후에야 장치 이름이 보임)
+// 선택한 도구의 입력 장치 목록을 갱신
 async function fillMicDevices(selectId) {
   const sel = document.getElementById(selectId);
+
+  if (!sel || !navigator.mediaDevices ||
+      !navigator.mediaDevices.enumerateDevices) {
+    return;
+  }
+
+  // 이 셀렉트에서 사용자가 선택한 값 유지
+  const currentValue = sel.value;
   const devices = await navigator.mediaDevices.enumerateDevices();
+
   sel.innerHTML = '<option value="">기본 마이크</option>';
-  devices.filter(function (d) { return d.kind === 'audioinput'; }).forEach(function (d, i) {
-    const o = document.createElement('option');
-    o.value = d.deviceId;
-    o.textContent = d.label || ('입력 장치 ' + (i + 1));
-    sel.appendChild(o);
+
+  devices
+    .filter(function (d) {
+      return d.kind === 'audioinput';
+    })
+    .forEach(function (d, i) {
+      const option = document.createElement('option');
+
+      option.value = d.deviceId;
+      option.textContent = d.label || ('입력 장치 ' + (i + 1));
+
+      sel.appendChild(option);
+    });
+
+  const exists = Array.from(sel.options).some(function (option) {
+    return option.value === currentValue;
   });
-  const exists = Array.from(sel.options).some(function (o) { return o.value === micDeviceId; });
-  sel.value = exists ? micDeviceId : '';
+
+  sel.value = exists ? currentValue : '';
 }
 
 function micErrorMessage(e) {
@@ -5181,6 +5589,7 @@ function drawTag(g, text, x, y, rightLimit, dpr) {
 }
 // ---- RTA ----
 let rtaAnalyser = null;     // 스펙트럼 분석용
+let rtaMicSrc = null;
 let rtaLevelAna = null;     // 입력 미터용
 let rtaRunning = false;
 let rtaRaf = null;
@@ -5290,38 +5699,84 @@ function rtaShowState() {
 }
 
 async function rtaStart() {
+  // 이전 시작 요청이나 기존 RTA 입력 정리
+  rtaStop();
+
+  const version = beginMicStart('rta');
+
   try {
-    const src = await getMic(document.getElementById('rtaDevice').value);
+    const deviceId = document.getElementById('rtaDevice').value;
+    const src = await acquireMic('rta', deviceId, version);
+
+    // 마이크 권한을 기다리는 동안 정지된 경우
+    if (!src || !micRequestIsCurrent('rta', version)) return;
+
+    rtaMicSrc = src;
+
     if (!rtaAnalyser) {
       rtaAnalyser = audioCtx.createAnalyser();
       rtaAnalyser.fftSize = 16384;
       rtaFreqBuf = new Float32Array(rtaAnalyser.frequencyBinCount);
+
       rtaLevelAna = audioCtx.createAnalyser();
       rtaLevelAna.fftSize = 2048;
       rtaLevelBuf = new Float32Array(rtaLevelAna.fftSize);
     }
-    rtaAnalyser.smoothingTimeConstant = Number(document.getElementById('rtaSpeed').value);
+
+    rtaAnalyser.smoothingTimeConstant =
+      Number(document.getElementById('rtaSpeed').value);
+
     src.connect(rtaAnalyser);
     src.connect(rtaLevelAna);
+
     rtaRunning = true;
     rtaRebuild();
-    await fillMicDevices('rtaDevice');
+
+    fillMicDevices('rtaDevice').catch(function (e) {
+      console.warn('RTA 장치 목록 갱신 실패:', e);
+    });
+
     if (!rtaRaf) rtaLoop();
   } catch (e) {
+    // 이미 취소된 요청이라면 오류를 표시하지 않음
+    if (!micRequestIsCurrent('rta', version)) return;
+
+    releaseMicFor('rta');
+    rtaMicSrc = null;
+    rtaRunning = false;
+
     alert(micErrorMessage(e));
-    document.getElementById('rtaState').textContent = '상태: 오류 — ' + e.name;
+
+    document.getElementById('rtaState').textContent =
+      '상태: 오류 — ' + e.name;
   }
 }
 
 function rtaStop() {
   rtaRunning = false;
-  if (rtaRaf) cancelAnimationFrame(rtaRaf);
-  rtaRaf = null;
-  if (micSource) {
-    try { micSource.disconnect(rtaAnalyser); } catch (e) {}
-    try { micSource.disconnect(rtaLevelAna); } catch (e) {}
+
+  if (rtaRaf) {
+    cancelAnimationFrame(rtaRaf);
   }
-  if (!specRunning) releaseMic();   // 스펙트로그램이 마이크를 쓰는 중이면 끄지 않음
+
+  rtaRaf = null;
+
+  if (rtaMicSrc) {
+    try {
+      rtaMicSrc.disconnect(rtaAnalyser);
+    } catch (e) {}
+
+    try {
+      rtaMicSrc.disconnect(rtaLevelAna);
+    } catch (e) {}
+  }
+
+  rtaMicSrc = null;
+
+  // RTA의 마이크만 종료
+  // 권한 대기 중인 RTA 시작 요청도 취소
+  releaseMicFor('rta');
+
   rtaShowState();
 }
 
@@ -5709,39 +6164,79 @@ function specBuildLut() {
 
 // 3) 시작 / 정지
 async function specStart() {
+  // 이전 시작 요청이나 기존 Spectrogram 입력 정리
+  specStop();
+
+  const version = beginMicStart('spectro');
+
   try {
-    let dev = document.getElementById('specDevice').value;
-    if (!specRunning && micSource && dev === '') dev = micDeviceId;   // RTA가 쓰는 장치 그대로
-    const src = await getMic(dev);
+    const deviceId = document.getElementById('specDevice').value;
+    const src = await acquireMic('spectro', deviceId, version);
+
+    if (!src || !micRequestIsCurrent('spectro', version)) return;
+
     if (!specAnalyser) {
       specAnalyser = audioCtx.createAnalyser();
       specAnalyser.fftSize = 8192;
       specAnalyser.smoothingTimeConstant = 0;
-      specBuf = new Float32Array(specAnalyser.frequencyBinCount);
+
+      specBuf = new Float32Array(
+        specAnalyser.frequencyBinCount
+      );
     }
+
     src.connect(specAnalyser);
     specSrc = src;
-    if (rtaRunning) { src.connect(rtaAnalyser); src.connect(rtaLevelAna); }
     specRunning = true;
-    await fillMicDevices('specDevice');
-    await fillMicDevices('rtaDevice');
+
+    fillMicDevices('specDevice').catch(function (e) {
+      console.warn('Spectrogram 장치 목록 갱신 실패:', e);
+    });
+
     const binHz = audioCtx.sampleRate / specAnalyser.fftSize;
+
     document.getElementById('specState').textContent =
-      '상태: 측정 중 · ' + audioCtx.sampleRate + ' Hz · FFT 8192 (칸 간격 ' + binHz.toFixed(1) + ' Hz)';
+      '상태: 측정 중 · ' +
+      audioCtx.sampleRate +
+      ' Hz · FFT 8192 (칸 간격 ' +
+      binHz.toFixed(1) +
+      ' Hz)';
+
     if (!specRaf) specLoop();
   } catch (e) {
+    if (!micRequestIsCurrent('spectro', version)) return;
+
+    releaseMicFor('spectro');
+    specSrc = null;
+    specRunning = false;
+
     alert(micErrorMessage(e));
-    document.getElementById('specState').textContent = '상태: 오류 — ' + e.name;
+
+    document.getElementById('specState').textContent =
+      '상태: 오류 — ' + e.name;
   }
 }
 
 function specStop() {
   specRunning = false;
-  if (specRaf) cancelAnimationFrame(specRaf);
+
+  if (specRaf) {
+    cancelAnimationFrame(specRaf);
+  }
+
   specRaf = null;
-  if (specSrc) { try { specSrc.disconnect(specAnalyser); } catch (e) {} }
+
+  if (specSrc) {
+    try {
+      specSrc.disconnect(specAnalyser);
+    } catch (e) {}
+  }
+
   specSrc = null;
-  if (!rtaRunning) releaseMic();
+
+  // Spectrogram의 마이크만 종료
+  releaseMicFor('spectro');
+
   document.getElementById('specState').textContent = '상태: 정지';
 }
 
@@ -6148,10 +6643,7 @@ function specHoverText() {
 // 9) 매 프레임 반복
 function specLoop() {
   if (!specRunning) { specRaf = null; return; }
-  if (micSource && specSrc !== micSource) {
-    micSource.connect(specAnalyser);
-    specSrc = micSource;
-  }
+ 
   if (!specFrozen) {
     specAnalyser.getFloatFrequencyData(specBuf);
     specDetect();
@@ -6319,46 +6811,85 @@ function phaseShowState() {
   if (!phaseRunning) { el.textContent = '상태: 정지'; return; }
   if (phaseMode() === 'internal') { el.textContent = '상태: 분석 중 · 내부 신호'; return; }
   let ch = '?';
-  try { ch = micStream.getAudioTracks()[0].getSettings().channelCount || '?'; } catch (e) {}
+  try {
+  const session = micSessions.get('phase');
+
+  if (session) {
+    ch = session.stream.getAudioTracks()[0].getSettings().channelCount || '?';
+  }
+} catch (e) {}
   el.textContent = '상태: 분석 중 · 외부 입력 ' + ch + '채널' +
     (ch === 1 ? ' (모노 입력 — R은 비어 있습니다)' : '');
 }
 
 // 3) 시작 / 정지
 async function phaseStart() {
+  // 이전 Phase 입력과 대기 요청 정리
+  phaseStop();
+
+  const version = beginMicStart('phase');
+
   try {
     phaseEnsureNodes();
+
     if (phaseMode() === 'mic') {
-      let dev = document.getElementById('phaseDevice').value;
-      if (!phaseRunning && micSource && dev === '') dev = micDeviceId;   // RTA 등이 쓰는 장치 그대로
-      const src = await getMic(dev);
+      const deviceId = document.getElementById('phaseDevice').value;
+      const src = await acquireMic('phase', deviceId, version);
+
+      if (!src || !micRequestIsCurrent('phase', version)) return;
+
       phaseConnect(src);
-      if (rtaRunning) { src.connect(rtaAnalyser); src.connect(rtaLevelAna); }
-      await fillMicDevices('phaseDevice');
-      await fillMicDevices('rtaDevice');
+
+      fillMicDevices('phaseDevice').catch(function (e) {
+        console.warn('Phase 장치 목록 갱신 실패:', e);
+      });
     } else {
-      const wasMic = phaseSrcNode !== null && phaseSrcNode === micSource;
+      // 내부 신호는 마이크가 필요 없음
+      if (!micRequestIsCurrent('phase', version)) return;
+
       phaseConnect(getInternalBus());
-      if (wasMic && !rtaRunning && !specRunning) releaseMic();
     }
+
     phaseRunning = true;
     phaseCorrMin = 1;
+
     phaseShowState();
+
     if (!phaseRaf) phaseLoop();
   } catch (e) {
+    if (!micRequestIsCurrent('phase', version)) return;
+
+    releaseMicFor('phase');
+    phaseRunning = false;
+    phaseSrcNode = null;
+
     alert(micErrorMessage(e));
-    document.getElementById('phaseState').textContent = '상태: 오류 — ' + e.name;
+
+    document.getElementById('phaseState').textContent =
+      '상태: 오류 — ' + e.name;
   }
 }
 
 function phaseStop() {
   phaseRunning = false;
-  if (phaseRaf) cancelAnimationFrame(phaseRaf);
+
+  if (phaseRaf) {
+    cancelAnimationFrame(phaseRaf);
+  }
+
   phaseRaf = null;
-  const usedMic = phaseSrcNode !== null && phaseSrcNode === micSource;
-  if (phaseSrcNode) { try { phaseSrcNode.disconnect(phaseSplit); } catch (e) {} }
+
+  if (phaseSrcNode) {
+    try {
+      phaseSrcNode.disconnect(phaseSplit);
+    } catch (e) {}
+  }
+
   phaseSrcNode = null;
-  if (usedMic && !rtaRunning && !specRunning) releaseMic();
+
+  // Phase의 마이크만 종료
+  releaseMicFor('phase');
+
   phaseShowState();
 }
 
@@ -6638,23 +7169,6 @@ function phaseApplyView() {
 function phaseLoop() {
   if (!phaseRunning) { phaseRaf = null; return; }
 
-  // 외부 입력 모드: RTA/스펙트로그램에서 마이크가 바뀌거나 꺼졌으면 다시 연결
-  if (phaseMode() === 'mic') {
-    if (micSource && phaseSrcNode !== micSource) {
-      phaseConnect(micSource);
-      phaseShowState();
-    } else if (!micSource && !phaseReopening) {
-      phaseReopening = true;
-      getMic(micDeviceId)
-        .then(function (src) {
-          if (phaseRunning) { phaseConnect(src); phaseShowState(); }
-          else if (!rtaRunning && !specRunning) releaseMic();
-        })
-        .catch(function () {})
-        .finally(function () { setTimeout(function () { phaseReopening = false; }, 1000); });
-    }
-  }
-
   phaseAnaL.getFloatTimeDomainData(phaseBufL);
   phaseAnaR.getFloatTimeDomainData(phaseBufR);
   if (document.getElementById('phaseFlipR').checked) {
@@ -6790,6 +7304,11 @@ let tbRouteSplitter = null;
 let tbRouteMerger = null;
 let tbChannelGains = [];
 let tbDestGain = null;
+// 토크백 전용 출력 경로
+let tbOutputRoute = null;
+
+// 실제로 적용된 토크백 출력 장치
+let tbAppliedOutDevice = '';
 
 // 1) 소리 통로 만들기: 마이크 → HPF → 리미터 → 볼륨 → 스피커
 function tbEnsureNodes() {
@@ -6838,106 +7357,356 @@ function tbConnect(src) {
   tbSrc = src;
 }
 async function tbFillOutDevices() {
-  var sel = document.getElementById('tbOutDevice');
-  if (!sel || !navigator.mediaDevices) return;
-  try {
-    var list = await navigator.mediaDevices.enumerateDevices();
-    var cur = sel.value;
-    sel.innerHTML = '<option value="">시스템 기본 (메인과 동일)</option>';
-    list.filter(function (d) { return d.kind === 'audiooutput'; }).forEach(function (d, i) {
-      var o = document.createElement('option');
-      o.value = d.deviceId;
-      o.textContent = d.label || ('출력 ' + (i + 1));
-      sel.appendChild(o);
+  const sel = document.getElementById('tbOutDevice');
+
+  if (
+    !sel ||
+    !navigator.mediaDevices ||
+    !navigator.mediaDevices.enumerateDevices
+  ) {
+    return;
+  }
+
+  const currentValue = sel.value;
+  const devices = await navigator.mediaDevices.enumerateDevices();
+
+  sel.innerHTML =
+    '<option value="">시스템 기본 출력</option>';
+
+  devices
+    .filter(function (device) {
+      return device.kind === 'audiooutput';
+    })
+    .forEach(function (device, index) {
+      const option = document.createElement('option');
+
+      option.value = device.deviceId;
+      option.textContent =
+        device.label || ('출력 장치 ' + (index + 1));
+
+      sel.appendChild(option);
     });
-    if (cur) sel.value = cur;
+
+  const exists = Array.from(sel.options).some(function (option) {
+    return option.value === currentValue;
+  });
+
+  if (exists) {
+    sel.value = currentValue;
+  } else if (tbOutputRoute && currentValue) {
+    // 사용 중인 장치가 목록에서 사라졌다고 해서
+    // 화면을 시스템 기본으로 잘못 표시하지 않음
+    const option = document.createElement('option');
+
+    option.value = currentValue;
+    option.textContent = '현재 선택 장치 · 목록에서 찾을 수 없음';
+
+    sel.appendChild(option);
+    sel.value = currentValue;
+  } else {
+    sel.value = '';
+  }
+}
+
+// 토크백 출력 채널 적용
+function tbApplyOutputChannel() {
+  if (!tbOutputRoute) return;
+
+  const mode = document.getElementById('tbOutCh').value;
+  const left = tbOutputRoute.channelGains[0];
+  const right = tbOutputRoute.channelGains[1];
+
+  if (!left || !right) return;
+
+  left.gain.value = (mode === '01' || mode === '0') ? 1 : 0;
+  right.gain.value = (mode === '01' || mode === '1') ? 1 : 0;
+}
+
+// 토크백 전용 출력 경로 정리
+function tbDestroyOutputRoute(route) {
+  if (!route) return;
+
+  // 현재 경로를 정리하는 경우에만 전역 상태 삭제
+  if (tbOutputRoute === route) {
+    tbOutputRoute = null;
+  }
+
+  try {
+    tbGainNode.disconnect(route.input);
+  } catch (e) {}
+
+  try {
+    route.input.disconnect();
+  } catch (e) {}
+
+  route.channelGains.forEach(function (gain) {
+    try {
+      gain.disconnect();
+    } catch (e) {}
+  });
+
+  try {
+    route.merger.disconnect();
+  } catch (e) {}
+
+  try {
+    route.destination.disconnect();
+  } catch (e) {}
+
+  try {
+    route.destination.stream.getTracks().forEach(function (track) {
+      track.stop();
+    });
+  } catch (e) {}
+
+  try {
+    route.audio.pause();
+    route.audio.srcObject = null;
+    route.audio.remove();
   } catch (e) {}
 }
 
-async function tbBuildOutputRoute() {
-  if (!tbGainNode || !audioCtx) return;
-  try { tbGainNode.disconnect(); } catch (e) {}
-  try { if (tbRouteSplitter) tbRouteSplitter.disconnect(); } catch (e) {}
-  try { if (tbRouteMerger) tbRouteMerger.disconnect(); } catch (e) {}
-  try { if (tbDestGain) tbDestGain.disconnect(); } catch (e) {}
-
-  // 미터 분석은 유지: comp → ana 는 기존 연결 가정. gain만 destination 쪽으로 재연결
-  tbRouteSplitter = audioCtx.createGain();
-  tbRouteSplitter.gain.value = 1;
-  tbGainNode.connect(tbRouteSplitter);
-
-  var maxCh = 6;
-  tbRouteMerger = audioCtx.createChannelMerger(maxCh);
-  tbChannelGains = [];
-  for (var i = 0; i < maxCh; i++) {
-    var g = audioCtx.createGain();
-    g.gain.value = 0;
-    tbRouteSplitter.connect(g);
-    g.connect(tbRouteMerger, 0, i);
-    tbChannelGains.push(g);
+// 토크백 전용 출력 경로 만들기
+async function tbBuildOutputRoute(version) {
+  if (!tbGainNode || !audioCtx) {
+    throw new Error('토크백 오디오가 준비되지 않았습니다.');
   }
 
-  var mode = (document.getElementById('tbOutCh') || {}).value || '01';
-  if (mode === '01') {
-    tbChannelGains[0].gain.value = 1;
-    tbChannelGains[1].gain.value = 1;
-  } else {
-    var idx = Number(mode);
-    if (tbChannelGains[idx]) tbChannelGains[idx].gain.value = 1;
+  // 이전 토크백 출력 경로 정리
+  if (tbOutputRoute) {
+    tbDestroyOutputRoute(tbOutputRoute);
   }
 
-  tbDestGain = audioCtx.createGain();
-  tbDestGain.gain.value = 1;
-  tbRouteMerger.connect(tbDestGain);
-  tbDestGain.connect(audioCtx.destination);
+  const deviceId = document.getElementById('tbOutDevice').value || '';
 
-  var devEl = document.getElementById('tbOutDevice');
-  var dev = devEl ? devEl.value : '';
-  if (dev && audioCtx.setSinkId) {
-    try { await audioCtx.setSinkId(dev); } catch (err) { console.warn(err); }
+  // 토크백 입력
+  const input = audioCtx.createGain();
+  input.gain.value = 1;
+
+  // 토크백 1 / 2 채널
+  const merger = audioCtx.createChannelMerger(2);
+
+  const left = audioCtx.createGain();
+  const right = audioCtx.createGain();
+
+  input.connect(left);
+  input.connect(right);
+
+  left.connect(merger, 0, 0);
+  right.connect(merger, 0, 1);
+
+  // AudioContext의 메인 출력이 아니라 별도 스트림으로 전달
+  const destination = audioCtx.createMediaStreamDestination();
+
+  merger.connect(destination);
+  tbGainNode.connect(input);
+
+  // 토크백 전용 오디오 요소
+  const audio = document.createElement('audio');
+
+  audio.autoplay = true;
+  audio.playsInline = true;
+  audio.style.display = 'none';
+  audio.srcObject = destination.stream;
+
+  document.body.appendChild(audio);
+
+  const route = {
+    input: input,
+    merger: merger,
+    channelGains: [left, right],
+    destination: destination,
+    audio: audio
+  };
+
+  tbOutputRoute = route;
+  tbApplyOutputChannel();
+
+  try {
+    let sinkPromise;
+
+    if (typeof audio.setSinkId === 'function') {
+      // 빈 문자열이면 시스템 기본 출력
+      sinkPromise = audio.setSinkId(deviceId);
+    } else if (deviceId) {
+      throw new Error(
+        '이 브라우저는 토크백 출력 장치 선택을 지원하지 않습니다.'
+      );
+    } else {
+      // 장치 선택 미지원 브라우저에서는 시스템 기본 출력만 사용
+      sinkPromise = Promise.resolve();
+    }
+
+    // 사용자 조작 직후 가능한 한 빨리 재생 요청
+    const playPromise = audio.play();
+
+    await Promise.all([sinkPromise, playPromise]);
+
+    // 준비 중 마이크 끄기 또는 전부 정지를 눌렀다면 폐기
+    if (!micRequestIsCurrent('talkback', version)) {
+      tbDestroyOutputRoute(route);
+      return false;
+    }
+
+    // 준비 중 다른 경로로 교체되었다면 폐기
+    if (tbOutputRoute !== route) {
+      tbDestroyOutputRoute(route);
+      return false;
+    }
+
+    tbAppliedOutDevice = deviceId;
+    return true;
+  } catch (e) {
+    tbDestroyOutputRoute(route);
+    throw e;
   }
 }
 
 // 2) 마이크 준비 / 끄기
 async function tbArm() {
+  // 이전 Talkback 입력과 출력 정리
+  tbDisarm();
+
+  const version = beginMicStart('talkback');
+
   try {
     tbEnsureNodes();
-    await tbBuildOutputRoute();
-    let dev = document.getElementById('tbDevice').value;
-    if (!tbArmed && micSource && dev === '') dev = micDeviceId;   // 다른 도구가 쓰는 장치 그대로
-    const src = await getMic(dev);
+
+    // 별도 출력 경로 준비
+    const outputReady = await tbBuildOutputRoute(version);
+
+    if (!outputReady || !micRequestIsCurrent('talkback', version)) {
+      return;
+    }
+
+    const deviceId = document.getElementById('tbDevice').value;
+
+    // Talkback 전용 마이크
+    const src = await acquireMic(
+      'talkback',
+      deviceId,
+      version
+    );
+
+    // 권한 대기 중 정지한 경우
+    if (!src || !micRequestIsCurrent('talkback', version)) {
+      return;
+    }
+
     tbConnect(src);
-    if (rtaRunning) { src.connect(rtaAnalyser); src.connect(rtaLevelAna); }
-    try { cueEnsureMaster(); } catch (e) {}   // 더킹이 바로 되도록 큐랩 마스터 준비
+
+    try {
+      cueEnsureMaster();
+    } catch (e) {}
+
     tbArmed = true;
     document.getElementById('tbPtt').disabled = false;
-    await fillMicDevices('tbDevice');
-    await fillMicDevices('rtaDevice');
+
+    fillMicDevices('tbDevice').catch(function (e) {
+      console.warn('Talkback 입력 장치 목록 갱신 실패:', e);
+    });
+
+    tbFillOutDevices().catch(function (e) {
+      console.warn('Talkback 출력 장치 목록 갱신 실패:', e);
+    });
+
     tbShowState();
-    if (!tbRaf) tbLoop();
+
+    if (!tbRaf) {
+      tbLoop();
+    }
   } catch (e) {
-    alert(micErrorMessage(e));
+    // 정지된 요청이면 오류를 띄우지 않음
+    if (!micRequestIsCurrent('talkback', version)) {
+      return;
+    }
+
+    releaseMicFor('talkback');
+
+    tbSrc = null;
+    tbArmed = false;
+
+    document.getElementById('tbPtt').disabled = true;
+
+    if (tbOutputRoute) {
+      tbDestroyOutputRoute(tbOutputRoute);
+    }
+
+    console.error('Talkback 준비 실패:', e);
+
+    alert(
+      '토크백을 준비하지 못했습니다.\n\n' +
+      '출력 장치, 마이크 권한, 브라우저 자동 재생 설정을 확인하세요.\n\n' +
+      e.message
+    );
+
     tbShowState();
   }
 }
 
 function tbDisarm() {
-  tbTalk(false);
+  clearTalkRequests();
   tbArmed = false;
+
   document.getElementById('tbPtt').disabled = true;
-  if (tbRaf) cancelAnimationFrame(tbRaf);
+
+  if (tbRaf) {
+    cancelAnimationFrame(tbRaf);
+  }
+
   tbRaf = null;
-  const usedMic = tbSrc !== null && tbSrc === micSource;
-  if (tbSrc) { try { tbSrc.disconnect(tbHpfNode); } catch (e) {} }
+
+  if (tbSrc) {
+    try {
+      tbSrc.disconnect(tbHpfNode);
+    } catch (e) {}
+  }
+
   tbSrc = null;
-  if (usedMic && !rtaRunning && !specRunning && !(phaseRunning && phaseMode() === 'mic')) releaseMic();
+
+// Talkback의 마이크와 대기 중인 요청만 종료
+releaseMicFor('talkback');
+
+// Talkback 전용 출력 경로 종료
+if (tbOutputRoute) {
+  tbDestroyOutputRoute(tbOutputRoute);
+}
+
   tbPeak = -120;
+
   document.getElementById('tbBar').style.width = '0%';
   document.getElementById('tbLevelText').textContent = '— dBFS';
+
   tbShowState();
 }
 
 // 3) 말하기 켜고 끄기 (+ 더킹)
+// 현재 송화를 요청하고 있는 사용자/입력
+// 예: 로컬 버튼, T키, 래치, 리모컨 연결
+const tbTalkRequests = new Set();
+
+// 특정 입력의 송화 요청만 켜거나 끔
+function setTalkRequest(source, on) {
+  if (on) {
+    // 마이크가 준비되지 않았다면 송화하지 않음
+    if (!tbArmed) return false;
+
+    tbTalkRequests.add(source);
+  } else {
+    tbTalkRequests.delete(source);
+  }
+
+  // 한 곳이라도 누르고 있으면 송화 유지
+  tbTalk(tbArmed && tbTalkRequests.size > 0);
+
+  return true;
+}
+
+// 모든 송화 요청 삭제
+function clearTalkRequests() {
+  tbTalkRequests.clear();
+  tbTalk(false);
+}
 function tbTalk(on) {
   if (on && !tbArmed) return;
   if (on === tbTalking) return;
@@ -7004,17 +7773,6 @@ function tbShowState() {
 function tbLoop() {
   if (!tbArmed) { tbRaf = null; return; }
 
-  // 다른 도구에서 마이크가 바뀌거나 꺼졌으면 다시 연결
-  if (micSource && tbSrc !== micSource) {
-    tbConnect(micSource);
-  } else if (!micSource && !tbReopening) {
-    tbReopening = true;
-    getMic(micDeviceId)
-      .then(function (src) { if (tbArmed) tbConnect(src); })
-      .catch(function () {})
-      .finally(function () { setTimeout(function () { tbReopening = false; }, 1000); });
-  }
-
   tbAna.getFloatTimeDomainData(tbBuf);
   let peak = 0;
   for (let i = 0; i < tbBuf.length; i++) {
@@ -7035,8 +7793,82 @@ function tbLoop() {
 
 // 5) 버튼 연결
 document.getElementById('tbArm').onclick = tbArm;
+// Talkback 출력 장치 목록 새로고침
+document.getElementById('tbOutRefresh').onclick = async function () {
+  try {
+    await tbFillOutDevices();
+  } catch (e) {
+    console.error(e);
+    alert('출력 장치 목록을 불러오지 못했습니다: ' + e.message);
+  }
+};
+
+// Talkback 출력 채널 변경
+document.getElementById('tbOutCh').onchange = function () {
+  tbApplyOutputChannel();
+};
+
+// Talkback 전용 출력 장치 변경
+document.getElementById('tbOutDevice').onchange = async function () {
+  const select = this;
+  const requestedDevice = select.value || '';
+
+  // 아직 준비하지 않았다면 다음 tbArm()에서 적용
+  if (!tbOutputRoute) {
+    return;
+  }
+
+  const route = tbOutputRoute;
+  const previousDevice = tbAppliedOutDevice;
+
+  // 송화 중 장치 변경은 예상하지 못한 출력 전환을 막기 위해 제한
+  if (tbTalking) {
+    select.value = previousDevice;
+    alert('송화를 멈춘 뒤 출력 장치를 변경하세요.');
+    return;
+  }
+
+  if (typeof route.audio.setSinkId !== 'function') {
+    select.value = previousDevice;
+
+    alert(
+      '이 브라우저는 토크백 출력 장치 변경을 지원하지 않습니다.'
+    );
+
+    return;
+  }
+
+  select.disabled = true;
+
+  try {
+    await route.audio.setSinkId(requestedDevice);
+
+    // 변경 중 Talkback이 꺼졌거나 새 경로로 바뀐 경우
+    if (tbOutputRoute !== route) {
+      return;
+    }
+
+    tbAppliedOutDevice = requestedDevice;
+  } catch (e) {
+    console.error('Talkback 출력 장치 변경 실패:', e);
+
+    // 실패하면 이전 선택으로 되돌림
+    if (tbOutputRoute === route) {
+      select.value = previousDevice;
+    }
+
+    alert('토크백 출력 장치를 변경하지 못했습니다: ' + e.message);
+  } finally {
+    select.disabled = false;
+  }
+};
 document.getElementById('tbDisarm').onclick = tbDisarm;
 document.getElementById('tbDevice').onchange = function () { if (tbArmed) tbArm(); };
+document.getElementById('tbLatch').addEventListener('change', function () {
+  if (!this.checked) {
+    setTalkRequest('local-latch', false);
+  }
+});
 document.getElementById('tbHpf').oninput = function () {
   document.getElementById('tbHpfVal').textContent = this.value + ' Hz';
   tbApplySettings();
@@ -7058,18 +7890,34 @@ document.getElementById('tbDuckDb').oninput = function () {
 
 // PTT 버튼: 누르는 동안 / 래치 모드는 클릭으로 켜고 끄기
 const tbBtn = document.getElementById('tbPtt');
+
 tbBtn.addEventListener('pointerdown', function (e) {
   if (e.button !== 0 || !tbArmed) return;
+
   e.preventDefault();
-  tbBtn.setPointerCapture(e.pointerId);
-  if (document.getElementById('tbLatch').checked) tbTalk(!tbTalking);
-  else tbTalk(true);
+
+  try {
+    tbBtn.setPointerCapture(e.pointerId);
+  } catch (err) {}
+
+  if (document.getElementById('tbLatch').checked) {
+    // 래치는 다른 사람의 송화 상태가 아니라
+    // 로컬 래치 상태만 토글
+    const isLatched = tbTalkRequests.has('local-latch');
+    setTalkRequest('local-latch', !isLatched);
+  } else {
+    setTalkRequest('local-button', true);
+  }
 });
+
 function tbBtnRelease() {
-  if (!document.getElementById('tbLatch').checked) tbTalk(false);
+  // 로컬 버튼 요청만 해제
+  setTalkRequest('local-button', false);
 }
+
 tbBtn.addEventListener('pointerup', tbBtnRelease);
 tbBtn.addEventListener('pointercancel', tbBtnRelease);
+tbBtn.addEventListener('lostpointercapture', tbBtnRelease);
 
 // T 키: 어느 탭에서든 (글자 입력 중일 때는 제외)
 function tbTypingNow() {
@@ -7081,23 +7929,37 @@ function tbTypingNow() {
 document.addEventListener('keydown', function (e) {
   if (e.code !== 'KeyT' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   if (!tbArmed || tbTypingNow()) return;
+
   e.preventDefault();
-  if (document.getElementById('tbLatch').checked) tbTalk(!tbTalking);
-  else tbTalk(true);
+
+  if (document.getElementById('tbLatch').checked) {
+    const isLatched = tbTalkRequests.has('local-latch');
+    setTalkRequest('local-latch', !isLatched);
+  } else {
+    setTalkRequest('local-key', true);
+  }
 });
 document.addEventListener('keyup', function (e) {
-  if (e.code !== 'KeyT' || !tbArmed) return;
-  if (!document.getElementById('tbLatch').checked) tbTalk(false);
+  if (e.code !== 'KeyT') return;
+
+  // T키 요청만 해제
+  setTalkRequest('local-key', false);
 });
 // 창을 벗어나면 안전하게 끄기 (래치 모드 제외)
 window.addEventListener('blur', function () {
-  if (!document.getElementById('tbLatch').checked) tbTalk(false);
+  // 로컬 버튼과 T키 요청만 해제
+  // 래치와 다른 폰의 요청은 건드리지 않음
+  setTalkRequest('local-button', false);
+  setTalkRequest('local-key', false);
 });
 
 document.getElementById('tbHpf').oninput.call(document.getElementById('tbHpf'));
 document.getElementById('tbGainSlider').oninput.call(document.getElementById('tbGainSlider'));
 document.getElementById('tbDuckDb').oninput.call(document.getElementById('tbDuckDb'));
 tbShowState();
+tbFillOutDevices().catch(function (e) {
+  console.warn('Talkback 출력 장치 목록을 불러오지 못했습니다:', e);
+});
 
 // ---- 아웃풋 컨트롤러 ----
 let outIn = null, outHpfNode = null, outLpfNode = null, outEqNodes = [];
@@ -7400,6 +8262,7 @@ function outLoop() {
 function outSettings() {
   return {
     gains: outGains.slice(),
+    bandQ: outBandQ.slice(),
     hpf: document.getElementById('outHpfSlider').value,
     lpf: document.getElementById('outLpfSlider').value,
     q: document.getElementById('outQ').value,
@@ -7410,6 +8273,21 @@ function outSettings() {
 function outLoadSettings(s) {
   if (!s || !s.gains) return;
   outGains = BANDS_31.map(function (f, i) { return Number(s.gains[i]) || 0; });
+  outBandQ = BANDS_31.map(function (_, i) {
+  if (!Array.isArray(s.bandQ)) return null;
+
+  const value = s.bandQ[i];
+
+  if (value === null || value === undefined) {
+    return null;
+  }
+
+  const q = Number(value);
+
+  return Number.isFinite(q) && q > 0
+    ? q
+    : null;
+});
   document.getElementById('outHpfSlider').value = s.hpf || 20;
   document.getElementById('outLpfSlider').value = s.lpf || 20000;
   document.getElementById('outQ').value = s.q || 4.32;
@@ -7658,7 +8536,55 @@ var liveOn = false;
 var liveFocus = null;          // 크게 보는 패널 id (없으면 격자)
 var liveCells = {};
 var liveMain = document.querySelector('main');
-var livePanels = JSON.parse(localStorage.getItem('livePanels') || 'null') || ['rta', 'spectro', 'phase', 'cuelab', 'talkback'];
+const DEFAULT_LIVE_PANELS = [
+  'rta',
+  'spectro',
+  'phase',
+  'cuelab',
+  'talkback'
+];
+
+function loadLivePanels() {
+  try {
+    const raw = localStorage.getItem('livePanels');
+
+    // 저장된 설정이 없으면 기본값
+    if (raw === null) {
+      return DEFAULT_LIVE_PANELS.slice();
+    }
+
+    const parsed = JSON.parse(raw);
+
+    // 배열이 아니면 잘못된 설정
+    if (!Array.isArray(parsed)) {
+      throw new Error('livePanels must be an array');
+    }
+
+    const allowed = new Set(
+      LIVE_PANELS.map(function (panel) {
+        return panel[0];
+      })
+    );
+
+    // 문자열인지 확인 + 허용된 ID만 유지 + 중복 제거
+    return [...new Set(
+      parsed.filter(function (id) {
+        return typeof id === 'string' && allowed.has(id);
+      })
+    )];
+  } catch (e) {
+    console.warn('Live 패널 설정을 불러오지 못해 기본값을 사용합니다.', e);
+
+    // 저장공간 접근 자체도 실패할 수 있으므로 별도 보호
+    try {
+      localStorage.removeItem('livePanels');
+    } catch (_) {}
+
+    return DEFAULT_LIVE_PANELS.slice();
+  }
+}
+
+var livePanels = loadLivePanels();
 
 // 1) 들어가기: 선택한 도구 화면을 셀에 담기
 function liveEnter() {
@@ -7801,22 +8727,56 @@ document.addEventListener('keydown', function (e) {
 });
 
 // 6) 전부 시작 / 정지
+let liveStartGeneration = 0;
 document.getElementById('liveStartAll').onclick = async function () {
+  const generation = ++liveStartGeneration;
+
   try {
-    if (livePanels.includes('rta') && !rtaRunning) await rtaStart();
-    if (livePanels.includes('spectro') && !specRunning) await specStart();
+    if (livePanels.includes('rta') && !rtaRunning) {
+      await rtaStart();
+      if (generation !== liveStartGeneration) return;
+    }
+
+    if (livePanels.includes('spectro') && !specRunning) {
+      await specStart();
+      if (generation !== liveStartGeneration) return;
+    }
+
     if (livePanels.includes('phase') && !phaseRunning) {
       document.getElementById('phaseSource').value = 'mic';
+
       await phaseStart();
+      if (generation !== liveStartGeneration) return;
     }
-    if (livePanels.includes('talkback') && !tbArmed) await tbArm();
-  } catch (e) {}
+
+    if (livePanels.includes('talkback') && !tbArmed) {
+      await tbArm();
+      if (generation !== liveStartGeneration) return;
+    }
+  } catch (e) {
+    console.error('Live 전부 시작 오류:', e);
+  }
 };
 document.getElementById('liveStopAll').onclick = function () {
-  if (rtaRunning) rtaStop();
-  if (specRunning) specStop();
-  if (phaseRunning) phaseStop();
-  if (tbArmed) tbDisarm();
+  liveStartGeneration++;
+
+  // 마이크 도구
+  rtaStop();
+  specStop();
+  phaseStop();
+  tbDisarm();
+
+  // 재생 도구
+  cueEmergencyStop();
+  sgStop();
+  panStopAll();
+  phaseTestStop();
+  specToneStop();
+
+  // Transfer Lab
+  if (typeof window.cancelTransferMeasurement === 'function') {
+    window.cancelTransferMeasurement();
+  }
 };
 
 // 7) 간결 모드 · 전체화면
@@ -7839,7 +8799,12 @@ setInterval(function () {
 
   var clockEl = document.getElementById('liveClock');
   if (clockEl) {
-    clockEl.textContent = new Date().toLocaleTimeString('ko-KR', { hour12: false });
+   var now = new Date();
+
+clockEl.textContent =
+  String(now.getHours()).padStart(2, '0') + ':' +
+  String(now.getMinutes()).padStart(2, '0') + ':' +
+  String(now.getSeconds()).padStart(2, '0');
   }
 
   var nextEl = document.getElementById('liveNextCue');
@@ -8031,7 +8996,7 @@ function liveTimerSyncButtons() {
   }, 200);
 })();
 // ---- 링아웃 어시스턴트 ----
-var ringBackup = null; // 적용 전 outGains 스냅샷
+var ringBackup = new Map(); // 변경한 밴드의 기존 gain / Q
 
 function ringNearestBand(f) {
   var best = 0, bestD = Infinity;
@@ -8086,12 +9051,30 @@ function ringRender() {
 
 function ringApplyBands(bandList, depthDb) {
   if (typeof outGains === 'undefined' || !outGains) { alert('Output Controller가 없습니다'); return; }
-  if (!ringBackup) ringBackup = outGains.slice();
   outEnsure();
-  bandList.forEach(function (bi) {
-    outBandQ[bi] = 8;
-    outGains[bi] = Math.max(-12, Math.min(12, Math.round(((outGains[bi] || 0) + depthDb) * 2) / 2));
-  });
+
+bandList.forEach(function (bi) {
+  if (!Number.isInteger(bi) || bi < 0 || bi >= BANDS_31.length) {
+    return;
+  }
+
+  if (!ringBackup.has(bi)) {
+    ringBackup.set(bi, {
+      gain: outGains[bi],
+      q: outBandQ[bi]
+    });
+  }
+
+  outBandQ[bi] = 8;
+
+  outGains[bi] = Math.max(
+    -12,
+    Math.min(
+      12,
+      Math.round(((outGains[bi] || 0) + depthDb) * 2) / 2
+    )
+  );
+});
   outRefreshAll();
   outApplyAll();
   outDrawCurve();
@@ -8115,16 +9098,24 @@ function ringApplyBands(bandList, depthDb) {
     alert('Output EQ에 반영했습니다. Output 탭에서 곡선을 확인하세요.');
   };
   if (r3) r3.onclick = function () {
-    if (!ringBackup || typeof outGains === 'undefined') { alert('되돌릴 스냅샷이 없습니다'); return; }
-    outGains = ringBackup.slice();
-    outBandQ = BANDS_31.map(function () { return null; });
-    ringBackup = null;
-    outEnsure();
-    if (typeof outRefreshAll === 'function') outRefreshAll();
-    if (typeof outApplyAll === 'function') outApplyAll();
-    if (typeof outDrawCurve === 'function') outDrawCurve();
-    if (typeof outSave === 'function') outSave();
-  };
+  if (!ringBackup.size) {
+    alert('되돌릴 스냅샷이 없습니다');
+    return;
+  }
+
+  ringBackup.forEach(function (before, bi) {
+    outGains[bi] = before.gain;
+    outBandQ[bi] = before.q;
+  });
+
+  ringBackup.clear();
+
+  outEnsure();
+  outRefreshAll();
+  outApplyAll();
+  outDrawCurve();
+  outSave();
+};
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-ringone]');
     if (!b) return;
@@ -8146,6 +9137,8 @@ function ringApplyBands(bandList, depthDb) {
     lastSeen: 0, lastState: null, seq: 0, lastAck: 0, goLock: 0,
     pingTimer: null, watchTimer: null
   };
+  // 리모컨별 마지막 통신 시각
+var remotePttLastSeen = new Map();
 
   function badge(id, text, cls) {
     var el = $(id);
@@ -8204,18 +9197,23 @@ function ringApplyBands(bandList, depthDb) {
     w.hidden = !local;
     w.textContent = '이 주소는 폰에서 열리지 않습니다. 배포된 주소나 노트북 IP 주소(예: http://192.168.0.5:5500)로 바꿔 주세요.';
   }
-  function releaseTalk() {
-    try { if (tbTalking) tbTalk(false); } catch (e) {}
-  }
   function hostCount() {
     var n = RM.conns.filter(function (c) { return c.open; }).length;
     if (RM.peer) badge('rmHostBadge', n ? '연결 ' + n + '대' : '대기 중', n ? 'on' : '');
   }
   function hostClose(silent) {
-    if (RM.holder) releaseTalk();
-    RM.conns.forEach(function (c) { try { c.close(); } catch (e) {} });
-    RM.conns = [];
-    RM.holder = null;
+    RM.conns.forEach(function (c) {
+  // 각 폰의 송화 요청만 해제
+  setTalkRequest(c, false);
+  remotePttLastSeen.delete(c);
+
+  try {
+    c.close();
+  } catch (e) {}
+});
+
+RM.conns = [];
+RM.holder = null;
     var old = RM.peer;
     RM.peer = null;
     if (old) { try { old.destroy(); } catch (e) {} }
@@ -8278,13 +9276,16 @@ function ringApplyBands(bandList, depthDb) {
     });
   }
   function hostDrop(conn) {
-    RM.conns = RM.conns.filter(function (c) { return c !== conn; });
-    if (RM.holder === conn) {
-      releaseTalk();
-      RM.holder = null;
-    }
-    hostCount();
-  }
+  RM.conns = RM.conns.filter(function (c) {
+    return c !== conn;
+  });
+
+  // 연결이 끊긴 폰의 송화 요청만 삭제
+  setTalkRequest(conn, false);
+  remotePttLastSeen.delete(conn);
+
+  hostCount();
+}
   function run(cmd, on) {
     try {
       if (cmd === 'go') {
@@ -8300,13 +9301,8 @@ function ringApplyBands(bandList, depthDb) {
         return { ok: true, msg: '페이드 아웃' };
       }
       if (cmd === 'stop') {
-        cueStopAll(0.05);
+        cueEmergencyStop();
         return { ok: true, msg: '올스톱' };
-      }
-      if (cmd === 'tb') {
-        if (!tbArmed) return { ok: false, msg: '호스트에서 ‘토크백 마이크 준비’를 먼저 눌러 주세요' };
-        tbTalk(!!on);
-        return { ok: true, msg: on ? '토크백 켜짐' : '토크백 꺼짐' };
       }
       return { ok: false, msg: '알 수 없는 명령' };
     } catch (e) {
@@ -8314,20 +9310,72 @@ function ringApplyBands(bandList, depthDb) {
     }
   }
   function hostData(conn, d) {
-    if (!d || !d.type) return;
-    if (d.type === 'ping') {
-      conn.send({ type: 'state', state: state() });
-      return;
-    }
-    if (d.type !== 'cmd') return;
-    if (d.cmd === 'tb') {
-      if (d.on) RM.holder = conn;
-      else if (RM.holder === conn) RM.holder = null;
-    }
-    var r = run(d.cmd, d.on);
-    try { conn.send({ type: 'ack', id: d.id, cmd: d.cmd, ok: r.ok, msg: r.msg }); } catch (e) {}
-    hostMsg(r.ok ? '폰 명령 · ' + r.msg : '폰 명령 실행 안 됨 · ' + r.msg);
+  if (!d || !d.type) return;
+
+  // 이 연결이 아직 통신 중인지 기록
+  remotePttLastSeen.set(conn, Date.now());
+
+  if (d.type === 'ping') {
+    try {
+      conn.send({
+        type: 'state',
+        state: state()
+      });
+    } catch (e) {}
+
+    return;
   }
+
+  if (d.type !== 'cmd') return;
+
+  var r;
+
+  if (d.cmd === 'tb') {
+    if (d.on && !tbArmed) {
+      r = {
+        ok: false,
+        msg: '호스트에서 토크백 마이크를 먼저 준비해 주세요'
+      };
+    } else {
+      // 이 폰의 요청만 추가 또는 삭제
+      setTalkRequest(conn, !!d.on);
+
+      r = {
+        ok: true,
+        msg: d.on ? '토크백 요청 켜짐' : '이 폰의 토크백 요청 꺼짐'
+      };
+    }
+  } else {
+    r = run(d.cmd, d.on);
+  }
+
+  try {
+    conn.send({
+      type: 'ack',
+      id: d.id,
+      cmd: d.cmd,
+      ok: r.ok,
+      msg: r.msg
+    });
+  } catch (e) {}
+
+  hostMsg(
+    r.ok
+      ? '폰 명령 · ' + r.msg
+      : '폰 명령 실행 안 됨 · ' + r.msg
+  );
+}
+// 폰의 통신이 오래 끊기면 그 폰의 PTT 요청 해제
+setInterval(function () {
+  const now = Date.now();
+
+  remotePttLastSeen.forEach(function (lastSeen, conn) {
+    if (now - lastSeen <= 8000) return;
+
+    setTalkRequest(conn, false);
+    remotePttLastSeen.delete(conn);
+  });
+}, 2000);
 
   /* ---------- 폰 (리모컨) ---------- */
   function startTimers() {
@@ -8536,6 +9584,13 @@ function ringApplyBands(bandList, depthDb) {
   tbBtn.addEventListener('pointerup', tbOff);
   tbBtn.addEventListener('pointercancel', tbOff);
   tbBtn.addEventListener('lostpointercapture', tbOff);
+  window.addEventListener('blur', tbOff);
+
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden) {
+    tbOff();
+  }
+});
   tbBtn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
   /* ---------- 초기화 ---------- */
@@ -9009,13 +10064,28 @@ function winIR(take, len, nfft) {
     outEnsure();
 
     S.busy = true; S.cancel = false; setBusy(true);
+    const micVersion = beginMicStart('transfer');
     const label = kind === 'ref' ? '루프백' : '공간';
     const takes = [];
     let src = null;
 
     try {
       if (kind !== 'ref') {
-        src = await getMic($('tlDevice').value);
+        src = await acquireMic(
+  'transfer',
+  $('tlDevice').value,
+  micVersion
+);
+
+if (
+  !src ||
+  S.cancel ||
+  !micRequestIsCurrent('transfer', micVersion)
+) {
+  setState('측정 취소됨');
+  return;
+}
+
         fillMicDevices('tlDevice').catch(() => {});
       }
       for (let t = 0; t < n && !S.cancel; t++) {
@@ -9023,9 +10093,16 @@ function winIR(take, len, nfft) {
         const rec = kind === 'ref'
           ? await captureRef(recLen, buf)
           : await capture(src, recLen, () => play(buf, audioCtx.currentTime + 0.1));
-        stopTimer(); stopPlay();
+        stopTimer();
+stopPlay();
+S.abort = null;
 
-        if (!rec || rec.length < sr * 0.5) throw new Error('측정 데이터가 부족합니다');
+// 사용자가 정지했다면 오류로 처리하지 않음
+if (S.cancel) break;
+
+if (!rec || rec.length < sr * 0.5) {
+  throw new Error('측정 데이터가 부족합니다');
+}
         let mx = 0;
         for (let i = 0; i < rec.length; i++) { const a = Math.abs(rec[i]); if (a > mx) mx = a; }
         if (mx < 1e-4) {
@@ -9048,7 +10125,9 @@ function winIR(take, len, nfft) {
     } finally {
       stopTimer(); stopPlay();
       S.abort = null;
-      if (kind !== 'ref' && !rtaRunning && !specRunning && !phaseRunning && !tbArmed) releaseMic();
+      if (kind !== 'ref') {
+  releaseMicFor('transfer');
+}
       S.busy = false; setBusy(false);
       refresh();
     }
@@ -9453,7 +10532,21 @@ function winIR(take, len, nfft) {
 
   $('tlRef').onclick = () => run('ref');
   $('tlMeas').onclick = () => run('meas');
-  $('tlStop').onclick = () => { S.cancel = true; stopPlay(); if (S.abort) S.abort(); };
+  function cancelTransferMeasurement() {
+  S.cancel = true;
+
+  stopTimer();
+  stopPlay();
+
+  if (S.abort) {
+    S.abort();
+  }
+}
+
+$('tlStop').onclick = cancelTransferMeasurement;
+
+// Live의 전부 정지에서도 호출할 수 있게 연결
+window.cancelTransferMeasurement = cancelTransferMeasurement;
   $('tlClearRef').onclick = () => { S.ref = null; setState('루프백 기준을 지웠습니다'); refresh(); };
   $('tlApply').onclick = applyEQ;
   $('tlUndo').onclick = undoEQ;

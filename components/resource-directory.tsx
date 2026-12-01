@@ -2,6 +2,7 @@ import { PublicDataLanguage } from "@/components/public-data-language";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, AudioLines } from "lucide-react";
 import { resourceCategories, resourceSiteCount } from "@/lib/resource-sites";
+import { requestLanguage } from "@/lib/localized-metadata";
 import { audioToolCount, externalAudioTools, getAudioToolkit, planningTools } from "@/lib/audio-toolkit";
 import { PublicImage } from "@/components/public-image";
 import { ResourceCategoryNav } from "@/components/resource-category-nav";
@@ -11,7 +12,7 @@ import styles from "./resource-directory.module.css";
 export async function ResourceDirectory({ kind = "sites" }: { kind?: "sites" | "toolkit" }) {
   if (kind === "sites") return <ResourceSites />;
 
-  const tools = await getAudioToolkit();
+  const [tools, { locale }] = await Promise.all([getAudioToolkit(), requestLanguage()]);
   return (
     <PublicDataLanguage data={tools.map(tool => tool.developerName)}><main className={styles.directory} id="resources-top">
       <header className={styles.heading}>
@@ -39,17 +40,10 @@ export async function ResourceDirectory({ kind = "sites" }: { kind?: "sites" | "
                     {tool.subtitle && <small className={styles.toolSubtitle}>{tool.subtitle}</small>}
                   </div>
                   {tool.tutorialHref && (
-                    <a href={tool.tutorialHref} target="_blank" rel="noopener noreferrer" className={styles.toolTutorial}>
+                    <a href={typeof tool.tutorialHref === "string" ? tool.tutorialHref : tool.tutorialHref[locale]} target="_blank" rel="noopener noreferrer" className={styles.toolTutorial}>
                       튜토리얼 동영상 보기 <ArrowUpRight aria-hidden="true" />
                     </a>
                   )}
-                  {tool.demoHrefs && <div className={styles.toolActions}>
-                    {tool.demoHrefs.map((href, index) => (
-                      <a key={href} href={href} target="_blank" rel="noopener noreferrer" className={styles.toolTutorial}>
-                        Demo {index + 1}<ArrowUpRight aria-hidden="true" />
-                      </a>
-                    ))}
-                  </div>}
                 </div>
                 <p>{tool.description}</p>
                 <div className={styles.toolFooter}>

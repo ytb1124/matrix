@@ -1,4 +1,5 @@
 import { getEngineers } from "./engineer-data";
+import type { Locale } from "./i18n";
 
 type AudioTool = {
   id: string;
@@ -6,8 +7,7 @@ type AudioTool = {
   thumbnail: string;
   subtitle?: string;
   href: string;
-  tutorialHref?: string;
-  demoHrefs?: readonly string[];
+  tutorialHref?: string | Readonly<Record<Locale, string>>;
   overviewHref?: string;
   downloadHref?: string;
   description: string;
@@ -52,7 +52,7 @@ export const audioTools: readonly AudioTool[] = [
     thumbnail: "/toolkit-thumbnails/passaggio.webp",
     subtitle: "Audio to MIDI Converter",
     href: "https://taebin.link/ko/projects/passaggio",
-    demoHrefs: ["https://youtu.be/6WiqEygASok", "https://youtu.be/PsU7oFiptLc"],
+    tutorialHref: { ko: "https://youtu.be/PsU7oFiptLc", en: "https://youtu.be/6WiqEygASok" },
     downloadHref: "https://github.com/ytb1124/passaggio/releases/tag/v0.3.1",
     description: "오디오를 MIDI로 변환하고, 편집·미리 듣기·MIDI 내보내기를 지원하는 도구입니다.",
     developerId: "173b85bb-d701-41f4-88c5-07514dbde825",
