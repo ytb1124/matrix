@@ -1,4 +1,6 @@
+import { cache } from "react";
 import { translationModel, translationPrompt, translationInput, parseTranslations } from "./translations/model.ts";
+import { createCatalogReader } from "./translations/catalog.ts";
 import seed from "./translations/seed.en.json" with { type: "json" };
 import generated from "./translations/generated.en.json" with { type: "json" };
 import sources from "./translations/source-catalog.json" with { type: "json" };
@@ -6,7 +8,8 @@ import { hasKorean, isSourceUrl, normalizeText, type Dictionary } from "./i18n.t
 
 export type TranslationBindings = { TRANSLATION_DB: D1Database; AI: { run(model: string, input: Record<string, unknown>): Promise<{ response?: string | Record<string, unknown> }> } };
 export type TranslationRow = { source: string; english: string; mode: "auto" | "manual"; status: "pending" | "ready" | "error"; updated_at: string; updated_by?: string | null; attempts: number };
-const staticSources = new Set(sources);
+const uiSources = new Set([...sources, ...Object.keys(seed)]);
+const readCatalog = createCatalogReader();
 const baseline: Dictionary = { ...generated, ...seed };
 export function effectiveEnglish(row: TranslationRow): string {
   return !row.updated_by && Object.hasOwn(seed,row.source) ? (seed as Dictionary)[row.source] : row.english;
@@ -17,16 +20,19 @@ export async function translationBindings(): Promise<TranslationBindings | null>
   catch { return null; }
 }
 
-const unbundledSources = JSON.stringify(sources.filter(source => !Object.hasOwn(baseline, source)));
+// Metadata, layout and page rendering share this lookup in one React request.
+const requestCatalog = cache(async () => {
+  const bindings = await translationBindings();
+  return bindings ? readCatalog(bindings.TRANSLATION_DB) : null;
+});
 
 export async function getUiDictionary(): Promise<Dictionary> {
   const dictionary = { ...baseline };
-  const bindings = await translationBindings();
-  if (bindings) {
-    try {
-      const edits = await bindings.TRANSLATION_DB.prepare("SELECT source, english FROM translations WHERE (updated_by IS NOT NULL OR source IN (SELECT value FROM json_each(?))) AND status='ready' AND english<>''").bind(unbundledSources).all<{ source: string; english: string }>();
-      for (const row of edits.results) if (staticSources.has(row.source) || Object.hasOwn(seed, row.source)) dictionary[row.source] = row.english;
-    } catch { /* Bundled UI translations also work offline. */ }
+  const catalog = await requestCatalog();
+  if (!catalog) return dictionary;
+  for (const source of uiSources) {
+    const entry = catalog.entries.get(source);
+    if (entry && (entry[1] || !Object.hasOwn(baseline, source))) dictionary[source] = entry[0];
   }
   return dictionary;
 }
@@ -34,25 +40,26 @@ export async function getUiDictionary(): Promise<Dictionary> {
 export async function translationsForPublicData(data: unknown): Promise<Dictionary> {
   const keys = [...collectPublicStrings(data)].filter(key => !Object.hasOwn(baseline, key));
   if (!keys.length) return {};
-  const bindings = await translationBindings();
-  if (!bindings) return {};
-  try {
-    const query = bindings.TRANSLATION_DB.prepare("SELECT source, english FROM translations WHERE source IN (SELECT value FROM json_each(?)) AND status='ready' AND english<>''");
-    const statements = [];
-    for (let i = 0; i < keys.length; i += 100) statements.push(query.bind(JSON.stringify(keys.slice(i, i + 100))));
-    const pages = await bindings.TRANSLATION_DB.batch<{ source: string; english: string }>(statements);
-    return Object.fromEntries(pages.flatMap(page => page.results.map(row => [row.source, row.english])));
-  } catch { return {}; }
+  const catalog = await requestCatalog();
+  if (!catalog) return {};
+  const dictionary: Dictionary = {};
+  for (const key of keys) {
+    const entry = catalog.entries.get(key);
+    if (entry) dictionary[key] = entry[0];
+  }
+  return dictionary;
 }
 
 export async function getEnglishDictionary(): Promise<Dictionary> {
-  const bindings = await translationBindings();
-  if (!bindings) return { ...baseline };
-  try {
-    const allowed = await publicTranslationSources();
-    const result = await bindings.TRANSLATION_DB.prepare("SELECT source, english, updated_by FROM translations WHERE status='ready' AND english<>'' LIMIT 10000").all<{ source: string; english: string; updated_by: string | null }>();
-    return { ...baseline, ...Object.fromEntries(result.results.filter(row => allowed.has(row.source) && (row.updated_by || !Object.hasOwn(seed,row.source))).map(row => [row.source, row.english])) };
-  } catch { return { ...baseline }; }
+  const dictionary = { ...baseline };
+  const catalog = await requestCatalog();
+  if (!catalog) return dictionary;
+  const allowed = await publicTranslationSources();
+  for (const source of allowed) {
+    const entry = catalog.entries.get(source);
+    if (entry && (entry[1] || !Object.hasOwn(seed, source))) dictionary[source] = entry[0];
+  }
+  return dictionary;
 }
 
 export function collectPublicStrings(value: unknown, target = new Set<string>()): Set<string> {
