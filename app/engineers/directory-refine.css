@@ -109,6 +109,19 @@
   gap: 40px 20px;
 }
 
+.engineer-directory-page .ed-photo {
+  inline-size: min(78%, 220px);
+}
+
+.engineer-directory-page .ed-main:has(.collection-view-toggle[data-layout="list"]) .ed-card {
+  grid-template-columns: clamp(76px, 18%, 112px) minmax(0, 1fr);
+}
+
+.engineer-directory-page .ed-main:has(.collection-view-toggle[data-layout="list"]) .ed-photo {
+  inline-size: 100%;
+  min-height: 0;
+}
+
 @media (max-width: 1179px) {
   .engineer-directory-page .ed-main {
     padding-right: 24px;
