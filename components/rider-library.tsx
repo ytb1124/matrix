@@ -3,6 +3,8 @@ import { useLanguage } from "@/components/language-provider";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, FileText, Plus, RefreshCw } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { RiderCopyButton } from "./rider-copy-button";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useSiteAuth } from "@/components/site-auth-provider";
@@ -20,17 +22,18 @@ function message(error: unknown) { return error instanceof Error ? error.message
 
 export function RiderLibrary({ venue }: { venue: string }) {
   const { user, loading, supabase } = useSiteAuth();
-  const next = "/tools/rider" + (venue ? `?venue=${encodeURIComponent(venue)}` : "");
+  const { href } = useLanguage();
+  const next = href("/tools/rider" + (venue ? `?venue=${encodeURIComponent(venue)}` : ""));
   return <main className={`${page.shell} rw-library`}>
     <header className={page.heading}>
       <Link href="/toolkit" className={page.back}><ArrowLeft size={16} aria-hidden="true" /> Audio Toolkit</Link>
       <h1>라이더 작업실</h1>
-      <p>공연별 무대 배치도, 파트별 장비와 인풋 리스트를 작성하고 팀원과 공유하세요.</p>
+      <p>공연에 보낼 라이더를 만들거나 팀원이 공유한 라이더를 열어보세요.</p>
     </header>
     {loading ? <p role="status">로그인 상태 확인 중…</p> : user && supabase
       ? <FileList key={user.id} userId={user.id} supabase={supabase} venue={venue} />
       : <section className="rw-guest">
-        <div><h2>내 공연 자료</h2><p>로그인하면 내 라이더와 초대받은 라이더를 열 수 있습니다.</p></div>
+        <div><h2>로그인해서 작업실 열기</h2><p>팀원이 공유한 라이더가 있다면 초대받은 계정으로 로그인하세요.</p></div>
         <Link className="rw-primary" href={`/login?next=${encodeURIComponent(next)}`}>로그인하고 시작하기 <ArrowRight size={16} aria-hidden="true" /></Link>
       </section>}
   </main>;
@@ -40,16 +43,20 @@ function FileList({ supabase, venue, userId }: { userId: string; supabase: Supab
   const router = useRouter();
   const { href, locale } = useLanguage();
   const [files, setFiles] = useState<RiderFileEntry[] | null>(null);
-  const [error, setError] = useState("");
+  const [listError, setListError] = useState("");
+  const [createError, setCreateError] = useState("");
+  const [createOpen, setCreateOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [show, setShow] = useState<RiderShow | null>(null);
-  const [group, setGroup] = useState<"owner" | "shared">("owner");
+  const [group, setGroup] = useState<"owner" | "shared" | null>(null);
   const [notice, setNotice] = useState("");
   const listRequest = useRef<AbortController | null>(null);
-  const titleInput = useRef<HTMLInputElement>(null);
-  function addTeam(production: RiderShow) {
+  const createOpener = useRef<HTMLElement | null>(null);
+  function addTeam(production: RiderShow, opener: HTMLButtonElement) {
     setShow(production);
-    titleInput.current?.focus();
+    createOpener.current = opener;
+    setCreateError("");
+    setCreateOpen(true);
   }
   const [pending, setPending] = useState(false);
   const [refresh, setRefresh] = useState(0);
@@ -59,13 +66,14 @@ function FileList({ supabase, venue, userId }: { userId: string; supabase: Supab
     const options = { signal: controller.signal };
     riderRequest<{documents: RiderFileEntry[]}>(supabase, api, options, userId)
       .then(result => { if (!controller.signal.aborted) setFiles(result.documents); })
-      .catch(reason => { if (!controller.signal.aborted) setError(message(reason)); });
+      .catch(reason => { if (!controller.signal.aborted) setListError(message(reason)); });
     return () => controller.abort();
   }, [supabase, refresh, userId]);
   async function create(event: FormEvent) {
     event.preventDefault();
     if (pending || !title.trim()) return;
-    setPending(true); setError("");
+    setPending(true);
+    setCreateError("");
     try {
       const document = {
         ...emptyRider(venue),
@@ -74,33 +82,72 @@ function FileList({ supabase, venue, userId }: { userId: string; supabase: Supab
       };
       const result = await riderRequest<{id:string}>(supabase, api, { method:"POST", body: JSON.stringify({ document }) }, userId);
       router.push(href(`/tools/rider/${encodeURIComponent(result.id)}`));
-    } catch (reason) { setError(message(reason)); setPending(false); }
+    } catch (reason) {
+      setCreateError(reason instanceof Error ? reason.message : "라이더를 만들지 못했습니다.");
+      setPending(false);
+    }
   }
   const owned = files?.filter(file => file.role === "owner") ?? [];
   const shared = files?.filter(file => file.role !== "owner") ?? [];
-  const selected = group === "owner" ? owned : shared;
+  function reloadFiles() {
+    setListError("");
+    setRefresh(value => value + 1);
+  }
+
+  const selectedGroup = group ?? (shared.length && !owned.length ? "shared" : "owner");
+  const selected = selectedGroup === "owner" ? owned : shared;
+
   return <>
-    <form className="rw-create" onSubmit={create}>
-      {show && <div className="rw-show-selection">
-        <p>공연명 <strong>{show.title}</strong> · 공연 날짜 <strong>{show.date}</strong></p>
-        <p>새 라이더가 이 공연에 표시됩니다. 팀원에게 공유하려면 문서에서 따로 초대하세요.</p>
-        <button type="button" onClick={() => setShow(null)}>공연 선택 해제</button>
-      </div>}
-      <label htmlFor="rider-title">새 라이더 제목</label><div className="rw-formline">
-      <input ref={titleInput} id="rider-title" value={title} onChange={e=>setTitle(e.target.value)} maxLength={120} required placeholder="예: 밴드 이름 또는 공연 제목" />
-      <button className="rw-primary" disabled={pending || !title.trim()}><Plus size={16} aria-hidden="true" />{pending ? "만드는 중…" : "라이더 만들기"}</button></div></form>
-    {error && <p role="alert">{error}</p>}
-    <div className="rw-section-title"><h2>라이더 목록</h2>
-      <button type="button" onClick={() => { setError(""); setRefresh(n => n + 1); }}>
-        <RefreshCw size={15} aria-hidden="true" />새로고침
-      </button>
+    <div className="rw-section-title">
+      <h2>라이더 목록</h2>
+      <Dialog open={createOpen} onOpenChange={open => {
+        if (pending) return;
+        setCreateOpen(open);
+        setCreateError("");
+        if (open) setShow(null);
+      }}>
+        <DialogTrigger type="button" className="rw-primary">
+          <Plus size={16} aria-hidden="true" />
+          {files?.length === 0 ? "첫 라이더 만들기" : "새 라이더 만들기"}
+        </DialogTrigger>
+        <DialogContent className="rw-dialog" onCloseAutoFocus={event => {
+          if (createOpener.current?.isConnected) {
+            event.preventDefault();
+            createOpener.current.focus();
+          }
+          createOpener.current = null;
+        }}>
+          <DialogHeader>
+            <DialogTitle>{show ? "공연에 팀 라이더 추가" : "새 라이더 만들기"}</DialogTitle>
+            <DialogDescription>
+              {show ? <><strong>{show.title}</strong> · {show.date}</> : "목록에서 다시 찾기 쉬운 제목을 적어 주세요."}
+            </DialogDescription>
+          </DialogHeader>
+          <form className="rw-create-form" onSubmit={create}>
+            <label htmlFor="rider-title">라이더 제목</label>
+            <input id="rider-title" value={title} onChange={event => setTitle(event.target.value)}
+              maxLength={120} required disabled={pending} placeholder="예: 밴드 이름 또는 공연 제목" />
+            {createError && <p className="rw-error" role="alert">{createError}</p>}
+            <button className="rw-primary" disabled={pending || !title.trim()}>{pending ? "만드는 중…" : "만들고 열기"}</button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
     <p role="status" className="rw-notice">{notice}</p>
-    {!files && !error && <p role="status">라이더를 불러오는 중…</p>}
+    {listError && <div className="rw-list-error">
+      <p role="alert">{listError}</p>
+      <button type="button" onClick={reloadFiles}>
+        <RefreshCw size={15} aria-hidden="true" /> 다시 불러오기
+      </button>
+    </div>}
+    {!files && !listError && <p role="status">라이더를 불러오는 중…</p>}
     {files && <>
       <div className="rw-filters" role="group" aria-label="라이더 목록 필터">
-        <button type="button" aria-pressed={group === "owner"} onClick={() => setGroup("owner")}>내가 만든 라이더 <span>{owned.length}</span></button>
-        <button type="button" aria-pressed={group === "shared"} onClick={() => setGroup("shared")}>초대받은 라이더 <span>{shared.length}</span></button>
+        <button type="button" aria-pressed={selectedGroup === "owner"} onClick={() => setGroup("owner")}>내가 만든 라이더 <span>{owned.length}</span></button>
+        <button type="button" aria-pressed={selectedGroup === "shared"} onClick={() => setGroup("shared")}>나에게 공유된 라이더 <span>{shared.length}</span></button>
+        {!listError && <button className="rw-reload" type="button" onClick={reloadFiles}>
+          <RefreshCw size={15} aria-hidden="true" /> 다시 불러오기
+        </button>}
       </div>
       {selected.length ? <ul className="rw-files">{selected.map(file => <li key={file.id}>
         <Link href={`/tools/rider/${encodeURIComponent(file.id)}`}>
@@ -108,19 +155,23 @@ function FileList({ supabase, venue, userId }: { userId: string; supabase: Supab
           <div><strong>{file.title || "제목 없는 라이더"}</strong>
             <small>{[file.show?.artist, file.show?.date].filter(Boolean).join(" · ")}</small>
             <span>{roleName[file.role]} · 최근 수정 {new Date(file.updatedAt).toLocaleDateString(locale === "en" ? "en-GB" : "ko-KR", { timeZone: "Asia/Seoul" })}</span>
-          </div><ArrowRight size={16} aria-hidden="true" />
+          </div><span className="rw-file-open">열기 <ArrowRight size={16} aria-hidden="true" /></span>
         </Link>
         {file.role === "owner" && <RiderDeleteButton id={file.id} title={file.title} supabase={supabase} userId={userId} onDeleted={() => {
           listRequest.current?.abort();
           setFiles(previous => previous?.filter(item => item.id !== file.id) ?? null);
           setNotice("라이더를 삭제했습니다.");
-          setRefresh(n => n + 1);
+          reloadFiles();
         }} />}
-      </li>)}</ul> : <p className="rw-empty">{group === "owner"
-        ? "아직 만든 라이더가 없습니다. 위에 제목을 입력해 첫 라이더를 만드세요."
-        : "초대받은 라이더가 없습니다. 아래 회원 코드를 팀원에게 보내 초대를 요청하세요."}</p>}
+      </li>)}</ul> : <p className="rw-empty">{selectedGroup === "owner"
+        ? "아직 만든 라이더가 없어요. 위 버튼으로 첫 라이더를 만들어 보세요."
+        : "공유받은 라이더가 없어요. 팀원에게 가입 이메일이나 아래 회원 코드를 알려주세요."}</p>}
     </>}
-    <details className="rw-code"><summary>내 공유용 회원 코드</summary><p>이메일 대신 이 코드를 팀원에게 보내면 초대받을 수 있습니다.</p><input aria-label="내 공유용 회원 코드" readOnly value={`MX-${userId}`} onFocus={e=>e.target.select()} /></details>
+    <details className="rw-code">
+      <summary>초대에 사용할 내 회원 코드</summary>
+      <p>팀원이 내 가입 이메일을 모를 때 이 코드를 보내주세요.</p>
+      <RiderCopyButton value={`MX-${userId}`} label="내 회원 코드 복사" fieldLabel="내 회원 코드" success="회원 코드를 복사했습니다. 팀원에게 보내주세요." />
+    </details>
     {files && <RiderShowOverview files={files} onAddTeam={addTeam} />}
   </>;
 }

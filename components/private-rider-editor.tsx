@@ -12,6 +12,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { useSiteAuth } from "@/components/site-auth-provider";
 import { TechnicalRider } from "@/components/technical-rider";
 import { RiderMembers } from "@/components/rider-members";
+import { RiderCopyButton } from "./rider-copy-button";
+import { signOutWithAdminPush } from "@/lib/admin-push-browser";
+import { accountAuthError, type SiteAccount } from "@/lib/account-auth";
 import { mergeRider, riderValuesEqual } from "@/lib/rider-merge";
 import { reconcileRider, withDraft, type PlotMetadata, type RiderEditorState as Editor, type RiderSnapshot as Snapshot } from "@/lib/rider-sync";
 import { riderRequest, RiderRequestError } from "@/lib/rider-client";
@@ -24,29 +27,80 @@ function normalized(snapshot: Snapshot): Snapshot {
   } };
 }
 
+function riderPath(id: string) {
+  return `/tools/rider/${encodeURIComponent(id)}`;
+}
+
 export function PrivateRiderEditor({ id, venues }: { id: string; venues: RiderVenue[] }) {
   const { loading, user, supabase } = useSiteAuth();
+  const { href } = useLanguage();
   if (loading) return <main className="rider-shell"><p role="status">계정 확인 중…</p></main>;
   if (!user || !supabase) return <main className={`${page.shell} rw-library`}>
     <header className={page.heading}>
       <Link className={page.back} href="/tools/rider"><ArrowLeft size={16} aria-hidden="true" />라이더 작업실</Link>
-      <h1>비공개 라이더</h1>
-      <p>라이더를 열려면 로그인하세요.</p>
+      <h1>공유받은 라이더 열기</h1>
+      <p>초대받은 계정으로 로그인하면 이 라이더를 열 수 있어요.</p>
     </header>
-    <Link className="rw-primary" href={`/login?next=${encodeURIComponent(`/tools/rider/${id}`)}`}>로그인</Link>
+    <Link className="rw-primary" href={`/login?next=${encodeURIComponent(href(riderPath(id)))}`}>로그인하고 라이더 열기</Link>
   </main>;
-  return <DocumentEditor key={`${user.id}:${id}`} id={id} userId={user.id} supabase={supabase} venues={venues} />;
+  return <DocumentEditor key={`${user.id}:${id}`} id={id} user={user} supabase={supabase} venues={venues} />;
 }
 
-function DocumentEditor({ id, userId, supabase, venues }: {
-  id: string; userId: string; supabase: SupabaseClient; venues: RiderVenue[];
+function RiderAccessHelp({ id, user, supabase, onRetry }: {
+  id: string; user: SiteAccount; supabase: SupabaseClient; onRetry: () => void;
 }) {
+  const { href } = useLanguage();
+  const [switching, setSwitching] = useState(false);
+  const [error, setError] = useState("");
+
+  async function switchAccount() {
+    if (switching) return;
+    setSwitching(true);
+    setError("");
+    try {
+      const { error } = await signOutWithAdminPush(supabase);
+      if (error) throw error;
+      const next = encodeURIComponent(href(riderPath(id)));
+      window.location.assign(href(`/login?next=${next}`));
+    } catch (reason) {
+      setError(accountAuthError(reason));
+      setSwitching(false);
+    }
+  }
+
+  return <main className={`${page.shell} rw-library`}>
+    <header className={page.heading}>
+      <Link className={page.back} href="/tools/rider"><ArrowLeft size={16} aria-hidden="true" />라이더 작업실</Link>
+      <h1>라이더를 열 수 없어요</h1>
+      <p>보낸 사람에게 링크와 초대받은 계정을 확인해 주세요.</p>
+    </header>
+    <section className="rw-access">
+      <h2>현재 로그인한 계정</h2>
+      <p>{user.email || user.name}</p>
+      <div className="rw-share-actions">
+        <button className="rw-primary" type="button" disabled={switching} onClick={onRetry}>권한 다시 확인</button>
+        <button type="button" disabled={switching} onClick={switchAccount}>{switching ? "계정 전환 중…" : "다른 계정으로 로그인"}</button>
+      </div>
+      {error && <p className="rw-error" role="alert">{error}</p>}
+    </section>
+    <section className="rw-access-code">
+      <h2>보낸 사람에게 내 회원 코드 보내기</h2>
+      <p>팀원에게 아래 코드를 보내고 접근 권한을 추가해 달라고 요청하세요.</p>
+      <RiderCopyButton value={`MX-${user.id}`} label="내 회원 코드 복사" fieldLabel="내 회원 코드"
+        success="회원 코드를 복사했습니다. 팀원에게 보내주세요." />
+    </section>
+  </main>;
+}
+
+function DocumentEditor({ id, user, supabase, venues }: {
+  id: string; user: SiteAccount; supabase: SupabaseClient; venues: RiderVenue[];
+}) {
+  const userId = user.id;
   const router = useRouter();
   const { href, t, locale } = useLanguage();
   const [editor, setEditor] = useState<Editor | null>(null);
   const [status, setStatus] = useState("접근 권한 확인 중…");
-  const [privateLink, setPrivateLink] = useState("");
-  const [linkMessage, setLinkMessage] = useState("");
+  const [accessDenied, setAccessDenied] = useState(false);
   const [pdfStatus, setPdfStatus] = useState("");
   const [pdfBusy, setPdfBusy] = useState(false);
   const refresh = useRef<() => void>(() => {});
@@ -112,8 +166,11 @@ function DocumentEditor({ id, userId, supabase, venues }: {
         if (!active) return;
         denied = error instanceof RiderRequestError && [401, 403, 404, 410].includes(error.status);
         if (denied) {
+          setAccessDenied(true);
           current.current = null;
           exportAbort.current?.abort();
+          setPdfBusy(false);
+          setPdfStatus("");
           setEditor(null);
         }
         setStatus(denied ? "이 문서를 열 권한이 없습니다." : "연결을 확인하는 중입니다. 변경사항은 연결 후 저장됩니다.");
@@ -130,7 +187,10 @@ function DocumentEditor({ id, userId, supabase, venues }: {
       if (event.type === "pageshow") void tick();
     }
 
-    refresh.current = () => { void tick(); };
+    refresh.current = () => {
+      denied = false;
+      void tick();
+    };
     void tick();
     window.addEventListener("pagehide", forgetCachedDocument);
     window.addEventListener("pageshow", forgetCachedDocument);
@@ -176,17 +236,6 @@ function DocumentEditor({ id, userId, supabase, venues }: {
     current.current = withDraft(previous.conflict, document);
     setEditor(current.current);
     setStatus(current.current.draft === current.current.base.document ? "동기화됨" : "저장 대기 중…");
-  }
-
-  async function copyLink() {
-    const url = new URL(href(`/tools/rider/${encodeURIComponent(id)}`), window.location.origin).href;
-    try {
-      await navigator.clipboard.writeText(url);
-      setLinkMessage("링크를 복사했습니다. 접근 권한이 있는 회원만 열 수 있습니다.");
-    } catch {
-      setLinkMessage("아래 주소를 선택해 복사하세요. 접근 권한이 있는 회원만 열 수 있습니다.");
-    }
-    setPrivateLink(url);
   }
 
   async function authorizedFetch(path: string, init?: RequestInit) {
@@ -269,6 +318,12 @@ function DocumentEditor({ id, userId, supabase, venues }: {
     }
   }
 
+  if (accessDenied) return <RiderAccessHelp id={id} user={user} supabase={supabase} onRetry={() => {
+    setAccessDenied(false);
+    setStatus("접근 권한 확인 중…");
+    refresh.current();
+  }} />;
+
   const conflicts = editor?.conflict
     ? mergeRider(editor.base.document, editor.draft, editor.conflict.document).details
     : [];
@@ -279,18 +334,15 @@ function DocumentEditor({ id, userId, supabase, venues }: {
       }}><ArrowLeft size={16} aria-hidden="true" />내 라이더</Link>
       <p role="status">{status}</p>
       {editor && <>
-        <button onClick={copyLink}>문서 주소 복사</button>
+        <RiderMembers id={id} canManage={editor.base.role === "owner"} />
         <button className="rider-export" disabled={pdfBusy || Boolean(editor.conflict) || editor.draft !== editor.base.document}
           onClick={downloadCombinedPdf}>
           <Download size={16} aria-hidden="true" />
           {editor.base.hasPlot ? "라이더 + 스테이지 플롯 PDF" : "라이더 PDF"}
         </button>
         {pdfStatus && <p role="status">{pdfStatus}</p>}
-        {privateLink && <label>문서 주소<input readOnly value={privateLink} onFocus={event => event.target.select()} /></label>}
-        {linkMessage && <p role="status">{linkMessage}</p>}
       </>}
       {editor?.base.role === "owner" && <>
-        <RiderMembers id={id} />
         <RiderDeleteButton id={id} title={editor.draft.title} supabase={supabase} userId={userId} onDeleted={() => {
           current.current = null;
           setEditor(null);

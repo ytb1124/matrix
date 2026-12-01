@@ -6,7 +6,7 @@ function TeamLink({ team }: { team: RiderFileEntry }) {
   return <Link href={`/tools/rider/${encodeURIComponent(team.id)}`}>{team.show?.artist?.trim() || team.title || "제목 없는 팀"}</Link>;
 }
 
-export function RiderShowOverview({ files, onAddTeam }: { files: RiderFileEntry[]; onAddTeam: (show: RiderShow) => void }) {
+export function RiderShowOverview({ files, onAddTeam }: { files: RiderFileEntry[]; onAddTeam: (show: RiderShow, opener: HTMLButtonElement) => void }) {
   const shows = collectRiderShows(files);
   return <details className="rw-production">
     <summary>여러 팀의 공연 자료 모아보기</summary>
@@ -26,7 +26,7 @@ export function RiderShowOverview({ files, onAddTeam }: { files: RiderFileEntry[
         <summary><strong>{show.title}</strong><span>{show.date} · {show.teams.length}팀</span></summary>
         <div className="rw-show-actions">
           <RiderShowExport show={show} />
-          <button type="button" onClick={() => onAddTeam(show)}>이 공연에 팀 추가</button>
+          <button type="button" onClick={event => onAddTeam(show, event.currentTarget)}>이 공연에 팀 추가</button>
         </div>
         <h4>{hasOrder ? "공연 순서" : "팀 라이더"}</h4>
         <div className="rw-show-table"><table><thead><tr>{hasOrder && <th>순서</th>}<th>팀</th>{hasSong && <th>곡</th>}{hasTime && <th>공연 시간</th>}{hasCrew && <th>담당</th>}</tr></thead><tbody>

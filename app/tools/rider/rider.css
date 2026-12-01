@@ -68,8 +68,6 @@
 .rider-shell .prep-grid-heading h2 { margin: 0; font-size: 16px; }
 .rider-shell .prep-grid-heading { margin-bottom: 4px; }
 .rider-page .rider-workspace-toolbar { padding-block: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.rider-workspace-toolbar .rw-members { max-width: 100%; width: auto; margin: 0; padding: 6px 10px; }
-.rider-workspace-toolbar .rw-members[open], .rider-workspace-toolbar:has(.rw-members details[open]) .rw-members { flex-basis: 100%; }
 .rider-workspace-toolbar > p { margin: 0; }
 @media print { .rider-page .rider-workspace-toolbar { display: none; } }
 
@@ -86,12 +84,6 @@
   .rider-workspace-toolbar > a { text-decoration: none; }
   .rider-workspace-toolbar > p { color: #625f59; font-size: 13px; }
   .rider-workspace-toolbar > p:first-of-type { margin-right: auto; }
-  .rider-page .rider-workspace-toolbar .rw-members {
-    padding: 0 12px;
-    border: 1px solid #c9c7c2;
-    border-radius: 6px;
-  }
-  .rider-workspace-toolbar .rw-members[open] { padding-bottom: 14px; }
   .rider-sheet-title {
     gap: 12px 20px;
     margin-bottom: 20px;
