@@ -25,7 +25,7 @@ const crew: Field[] = [
 const suppliedFields = [
   ["request", "공연장 요청", "공연장 요청"], ["mic", "MIC / DI", "마이크 또는 DI"],
   ["monitorEquipment", "모니터 장비", "모니터 장비"],
-  ["backline", "백라인", "요청 악기·백라인"], ["accessories", "스탠드·부속", "스탠드·액세서리"],
+  ["backline", "백라인", "요청 악기·백라인"], ["accessories", "스탠드", "스탠드"],
   ["power", "전원", "전원"],
 ] as const;
 const materials: Field[] = [
@@ -165,7 +165,7 @@ export function PerformerSetup({ value = emptyPreproduction(), disabled, update 
           {index === 0 && <th className="prep-pinned prep-provided" rowSpan={suppliedFields.length} scope="rowgroup">제공</th>}
           <th className="prep-pinned prep-supplied-label" scope="row" title={accessible}>{label}</th>{cells(key, accessible)}
         </tr>)}
-        <tr><th className="prep-pinned" colSpan={2} scope="row" title="재생·클릭 출력">재생·클릭</th>{cells("mtr", "재생·클릭 출력")}</tr>
+        <tr><th className="prep-pinned" colSpan={2} scope="row" title="백킹트랙·클릭 출력">백킹트랙·클릭</th>{cells("mtr", "백킹트랙·클릭 출력")}</tr>
         <tr><th className="prep-pinned" colSpan={2} scope="row" title="특이사항">특이사항</th>{cells("note", "특이사항")}</tr>
       </tbody>
     </table>;
