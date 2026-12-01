@@ -114,8 +114,10 @@ test('public profile shows rates only in the sidebar, alongside contacts', async
   const engineer = { id: 'test', slug: 'test', displayName: '테스트', roles: [], venues: [], links: [{ kind: 'Email', label: '이메일', url: 'crew@example.test' }], contactUrl: '010-1234-5678', portfolioUrl: 'example.test', snsUrl: 'https://instagram.com/example', certifications: [{ name: '무대예술전문인 음향 2급', issuer: '국립중앙극장', date: '2024-02-29' }] };
   const services = [{ ...newEngineerService(), title: '라이브 믹싱', amount: 350000 }];
   for (const kakao of ['', url]) {
-    const html = renderToStaticMarkup(createElement(EngineerPublicProfile, { engineer: { ...engineer, services, links: withEngineerKakaoChat(engineer.links, kakao) }, year: 2026 }));
+    const html = renderToStaticMarkup(createElement(EngineerPublicProfile, { engineer: { ...engineer, homepageSlug: 'test-homepage', services, links: withEngineerKakaoChat(engineer.links, kakao) }, year: 2026 }));
     const sidebar = html.slice(html.indexOf('<aside'), html.indexOf('</aside>'));
+    assert.match(sidebar, /<aside[^>]*><a class="ew-homepage-link" href="\/test-homepage">개인 페이지로 보기<\/a><section[^>]*><h2[^>]*>엔지니어 기술료/);
+    assert.equal((html.match(/개인 페이지로 보기/g) ?? []).length, 1);
     assert.match(sidebar, /엔지니어 기술료/);
     assert.match(sidebar, /<li><span>라이브 믹싱<\/span><strong>350,000원 \/ 일<\/strong><\/li>/);
     assert.doesNotMatch(html.slice(0, html.indexOf('<aside')), /라이브 업무 · 요금|라이브 믹싱|350,000원/);
@@ -135,6 +137,7 @@ test('public profile shows rates only in the sidebar, alongside contacts', async
   }
   const emptyHtml = renderToStaticMarkup(createElement(EngineerPublicProfile, { engineer: { ...engineer, certifications: [] }, year: 2026 }));
   assert.doesNotMatch(emptyHtml, /<nav/);
+  assert.doesNotMatch(emptyHtml, /개인 페이지로 보기/);
   assert.equal((emptyHtml.match(/공개된 기술료가 없습니다\./g) ?? []).length, 1);
 });
 

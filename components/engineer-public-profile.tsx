@@ -44,11 +44,6 @@ export function EngineerPublicProfile({ engineer: e, year }: { engineer: Enginee
         <p className="ew-role">{e.roles.join(" · ") || "Sound Engineer"}</p>
         {e.headline && <p className="ew-headline">{e.headline}</p>}
         <div className="ew-meta">{e.region && <span>{e.region}</span>}{years !== null && <span>경력 {years}년 · {e.careerStartYear}년 시작</span>}</div>
-        {e.homepageSlug && (
-          <a className="ew-homepage-link" href={engineerHomepagePath(e.homepageSlug)}>
-            개인 페이지로 보기
-          </a>
-        )}
       </div>
     </section>
     {(Boolean(e.bio) || credits.length > 0 || career.length > 0 || certifications.length > 0 || hasSkills || hasVenueExperience) && (
@@ -69,6 +64,11 @@ export function EngineerPublicProfile({ engineer: e, year }: { engineer: Enginee
       {hasVenueExperience && <section className="ew-section" id="venues"><header><h2>공연장 경험</h2><span>본인 등록 이력</span></header><div className="ew-venue-list">{experiences.map((experience,index)=>{const linked=venuesByName.get(venueKey(experience.venueName));return <article key={`${experience.venueName}-${index}`}><h3>{linked?<a href={`/venues/${encodeURIComponent(linked.slug)}`}>{experience.venueName} ↗</a>:experience.venueName}</h3><p>{[experience.role,experience.period,experience.projectName].filter(Boolean).join(" · ") || linked?.experienceNote}</p></article>;})}{unmatched.map((venue)=><article key={venue.slug}><h3><a href={`/venues/${encodeURIComponent(venue.slug)}`}>{venue.name} ↗</a></h3>{venue.experienceNote && <p>{venue.experienceNote}</p>}</article>)}</div></section>}
     </div>
       <aside className="ew-contact">
+        {e.homepageSlug && (
+          <a className="ew-homepage-link" href={engineerHomepagePath(e.homepageSlug)}>
+            개인 페이지로 보기
+          </a>
+        )}
         <section className="ew-panel-rates" aria-labelledby="ew-panel-rates">
           <h2 id="ew-panel-rates">엔지니어 기술료</h2>
           {services.length > 0 ? (
