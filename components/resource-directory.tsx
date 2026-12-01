@@ -49,8 +49,8 @@ export async function ResourceDirectory({ kind = "sites" }: { kind?: "sites" | "
                 <div className={styles.toolFooter}>
                 <div className={styles.toolDeveloper}><span>개발자</span>{tool.developerHref ? <a href={tool.developerHref} aria-label={`${tool.developerName} 엔지니어 프로필`}>{tool.developerName}<ArrowRight aria-hidden="true" /></a> : <strong>{tool.developerName}</strong>}</div>
                 <div className={styles.toolActions}>
-                  <a href={tool.href} target="_blank" rel="noopener noreferrer" className={styles.toolLaunch} aria-label={tool.downloadHref ? `${tool.name} 소개 (새 탭)` : `${tool.name} 실행 (새 탭)`}>{tool.downloadHref ? "소개 보기" : "실행하기"}<ArrowUpRight aria-hidden="true" /></a>
                   {tool.overviewHref && <a href={tool.overviewHref} target="_blank" rel="noopener noreferrer" className={styles.toolDownload} aria-label={`${tool.name} 소개 (새 탭)`}>소개 보기<ArrowUpRight aria-hidden="true" /></a>}
+                  <a href={tool.href} target="_blank" rel="noopener noreferrer" className={styles.toolLaunch} aria-label={tool.downloadHref ? `${tool.name} 소개 (새 탭)` : `${tool.name} 실행 (새 탭)`}>{tool.downloadHref ? "소개 보기" : "실행하기"}<ArrowUpRight aria-hidden="true" /></a>
                   {tool.downloadHref && <a href={tool.downloadHref} target="_blank" rel="noopener noreferrer" className={styles.toolDownload} aria-label={`${tool.name} 다운로드 (새 탭)`}>다운로드<ArrowUpRight aria-hidden="true" /></a>}
                 </div>
                 </div>

@@ -3,7 +3,6 @@ import { ArrowUpRight, Link2, Mail, MessageCircle, Phone } from "lucide-react";
 import type { Engineer } from "@/lib/venues";
 import { engineerHomepagePath, groupedGear, profileLinks } from "@/lib/engineer-profile";
 import { careerTypes, formatServicePrice, safeContactLink, safeKakaoChatLink, safeProfileLink } from "@/lib/engineer-services";
-import { EngineerServiceCards } from "@/components/engineer-service-cards";
 import { formatKst } from "@/lib/date-format";
 import { FavoriteButton } from "@/components/favorite-button";
 
@@ -29,6 +28,7 @@ export function EngineerPublicProfile({ engineer: e, year }: { engineer: Enginee
   const featuredCredits = featured.slice(0,4);
   const remainingCredits = featured.slice(4);
   const hasSkills = Boolean(e.genres?.length || e.skills?.length || gear.length);
+  const hasVenueExperience = Boolean(experiences.length || unmatched.length);
   const creditCard = (credit: (typeof credits)[number], index: number) => <article key={`${credit.project}-${index}`} className="ew-work"><div className="ew-work-label">{credit.role || "참여 작업"}{credit.featured && <span>대표 작업</span>}</div><h3>{credit.project || credit.artist}</h3>{credit.artist && credit.artist !== credit.project && <strong>{credit.artist}</strong>}<p>{[credit.venue,credit.date].filter(Boolean).join(" · ")}</p>{credit.description && <p className="ew-description">{credit.description}</p>}{credit.url && safeProfileLink(credit.url) && <a href={safeProfileLink(credit.url)!} target="_blank" rel="noreferrer">작업 보기 ↗</a>}</article>;
   const primaryContact = kakaoChat ?? (publicLinks[0] ? safeContactLink(publicLinks[0].url) : null);
   const primaryIsWeb = Boolean(primaryContact && !/^(?:tel|mailto):/.test(primaryContact));
@@ -51,19 +51,31 @@ export function EngineerPublicProfile({ engineer: e, year }: { engineer: Enginee
         )}
       </div>
     </section>
-    <nav className="ew-section-nav" aria-label="프로필 섹션">{services.length > 0 && <a href="#services">업무 · 요금</a>}{e.bio && <a href="#about">소개</a>}{credits.length > 0 && <a href="#works">대표 작업</a>}{career.length > 0 && <a href="#career">경력</a>}{certifications.length > 0 && <a href="#certifications">자격증</a>}{hasSkills && <a href="#skills">기술 · 장비</a>}{Boolean(experiences.length || unmatched.length) && <a href="#venues">공연장 경험</a>}</nav>
-      {services.length > 0 ? <section className="ew-section" id="services"><header><h2>라이브 업무 · 요금</h2><span>KRW</span></header><EngineerServiceCards services={services}/><p className="ew-rate-note">최종 견적은 작업 범위와 일정에 따라 달라질 수 있습니다.</p></section> : <div className="ew-unlisted">공개된 업무 요금이 없습니다.</div>}
+    {(Boolean(e.bio) || credits.length > 0 || career.length > 0 || certifications.length > 0 || hasSkills || hasVenueExperience) && (
+      <nav className="ew-section-nav" aria-label="프로필 섹션">
+        {e.bio && <a href="#about">소개</a>}
+        {credits.length > 0 && <a href="#works">대표 작업</a>}
+        {career.length > 0 && <a href="#career">경력</a>}
+        {certifications.length > 0 && <a href="#certifications">자격증</a>}
+        {hasSkills && <a href="#skills">기술 · 장비</a>}
+        {hasVenueExperience && <a href="#venues">공연장 경험</a>}
+      </nav>
+    )}
       {e.bio && <section className="ew-section" id="about"><header><h2>소개</h2></header><p className="ew-bio">{e.bio}</p></section>}
       {featuredCredits.length > 0 && <section className="ew-section" id="works"><header><h2>대표 작업 · 참여 이력</h2><span>{credits.length}개 작업</span></header><div className="ew-work-grid">{featuredCredits.map(creditCard)}</div>{remainingCredits.length > 0 && <details className="ew-more"><summary>참여 이력 {remainingCredits.length}개 더 보기</summary><div className="ew-work-grid">{remainingCredits.map(creditCard)}</div></details>}</section>}
       {career.length > 0 && <section className="ew-section" id="career"><header><h2>경력 · 소속</h2></header><ol className="ew-timeline">{career.map((item) => <li key={item.id}><div><h3>{item.role}</h3><strong>{[item.organization,careerTypes[item.type]].filter(Boolean).join(" · ")}</strong><small>{[item.start,item.current?"현재":item.end].filter(Boolean).join(" — ")}</small></div>{item.description && <p>{item.description}</p>}{item.url && safeProfileLink(item.url) && <a href={safeProfileLink(item.url)!} target="_blank" rel="noreferrer">관련 경력 ↗</a>}</li>)}</ol></section>}
       {certifications.length > 0 && <section className="ew-section" id="certifications"><header><h2>자격증</h2><span>{certifications.length}개 자격증</span></header><div className="ew-certifications">{certifications.map((item, index) => <article key={index}><h3>{item.name}</h3>{item.issuer && <p>{item.issuer}</p>}{item.date && <small>취득일 <time dateTime={item.date}>{item.date.replaceAll("-", ".")}</time></small>}</article>)}</div></section>}
       {hasSkills && <section className="ew-section" id="skills"><header><h2>전문 분야 · 기술 · 장비</h2></header><div className="ew-skills">{Boolean(e.genres?.length) && <div><h3>주요 장르</h3><Chips values={e.genres!}/></div>}{Boolean(e.skills?.length) && <div><h3>주요 기술</h3><Chips values={e.skills!}/></div>}{gear.map((group)=><div key={group.category}><h3>{group.category}</h3><Chips values={group.names}/></div>)}</div></section>}
-      {Boolean(experiences.length || unmatched.length) && <section className="ew-section" id="venues"><header><h2>공연장 경험</h2><span>본인 등록 이력</span></header><div className="ew-venue-list">{experiences.map((experience,index)=>{const linked=venuesByName.get(venueKey(experience.venueName));return <article key={`${experience.venueName}-${index}`}><h3>{linked?<a href={`/venues/${encodeURIComponent(linked.slug)}`}>{experience.venueName} ↗</a>:experience.venueName}</h3><p>{[experience.role,experience.period,experience.projectName].filter(Boolean).join(" · ") || linked?.experienceNote}</p></article>;})}{unmatched.map((venue)=><article key={venue.slug}><h3><a href={`/venues/${encodeURIComponent(venue.slug)}`}>{venue.name} ↗</a></h3>{venue.experienceNote && <p>{venue.experienceNote}</p>}</article>)}</div></section>}
+      {hasVenueExperience && <section className="ew-section" id="venues"><header><h2>공연장 경험</h2><span>본인 등록 이력</span></header><div className="ew-venue-list">{experiences.map((experience,index)=>{const linked=venuesByName.get(venueKey(experience.venueName));return <article key={`${experience.venueName}-${index}`}><h3>{linked?<a href={`/venues/${encodeURIComponent(linked.slug)}`}>{experience.venueName} ↗</a>:experience.venueName}</h3><p>{[experience.role,experience.period,experience.projectName].filter(Boolean).join(" · ") || linked?.experienceNote}</p></article>;})}{unmatched.map((venue)=><article key={venue.slug}><h3><a href={`/venues/${encodeURIComponent(venue.slug)}`}>{venue.name} ↗</a></h3>{venue.experienceNote && <p>{venue.experienceNote}</p>}</article>)}</div></section>}
     </div>
       <aside className="ew-contact">
         <section className="ew-panel-rates" aria-labelledby="ew-panel-rates">
-          <h2 id="ew-panel-rates">업무 · 요금</h2>
-          {services.length > 0 ? <ul>{services.map((service) => <li key={service.id}><a href="#services"><span>{service.title}</span><strong>{formatServicePrice(service)}</strong></a></li>)}</ul> : <p className="ew-contact-help">공개된 업무 요금이 없습니다.</p>}
+          <h2 id="ew-panel-rates">엔지니어 기술료</h2>
+          {services.length > 0 ? (
+            <ul>{services.map((service) => (
+              <li key={service.id}><span>{service.title}</span><strong>{formatServicePrice(service)}</strong></li>
+            ))}</ul>
+          ) : <p className="ew-contact-help">공개된 기술료가 없습니다.</p>}
         </section>
         <h2 className="ew-contact-title">연락처</h2>
         {publicLinks.length > 0 && (
@@ -93,7 +105,7 @@ export function EngineerPublicProfile({ engineer: e, year }: { engineer: Enginee
           </ul>
         )}
         {!publicLinks.length && <p className="ew-contact-help">공개된 연락처가 없습니다.</p>}
-        <p className="ew-contact-note">업무·요금·경력은 엔지니어가 등록한 정보입니다.</p>
+        <p className="ew-contact-note">업무·기술료·경력은 엔지니어가 등록한 정보입니다.</p>
         {e.updatedAt && <small>최근 업데이트 {formatKst(e.updatedAt)}</small>}
       </aside>
     </div>

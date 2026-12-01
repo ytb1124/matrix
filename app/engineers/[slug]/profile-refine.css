@@ -165,129 +165,15 @@
   letter-spacing: -.015em;
 }
 
-.engineer-profile-page .ew-section > header > span,
-.engineer-profile-page .ew-rate-note {
+.engineer-profile-page .ew-section > header > span {
   color: var(--ew-muted);
   font-size: 13px;
-}
-
-.engineer-profile-page .ew-rate-note {
-  margin-top: 12px;
 }
 
 .engineer-profile-page .ew-bio {
   color: #3f3a35;
   font-size: 15px;
   line-height: 1.8;
-}
-
-.engineer-profile-page .ew-unlisted {
-  margin: 24px 0 0;
-  border: 1px solid var(--ew-line);
-  border-radius: 8px;
-  background: #fafaf9;
-  padding: 16px;
-  color: var(--ew-muted);
-  font-size: 14px;
-}
-
-/* 업무 카드 */
-.engineer-profile-page .es-groups {
-  gap: 24px;
-}
-
-.engineer-profile-page .es-group > h3 {
-  margin: 0 0 8px;
-  color: var(--ew-muted);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.engineer-profile-page .es-cards {
-  gap: 12px;
-}
-
-.engineer-profile-page .es-card {
-  border: 1px solid var(--ew-line-strong);
-  border-radius: 8px;
-  background: #fff;
-  padding: 20px;
-}
-
-.engineer-profile-page .es-card-meta span:first-child {
-  color: var(--ew-muted);
-  font-weight: 500;
-}
-
-.engineer-profile-page .es-card header {
-  align-items: baseline;
-  margin-top: 4px;
-}
-
-.engineer-profile-page .es-price {
-  font-weight: 700;
-}
-
-/* 공연 형태: 한 줄 글자 */
-.engineer-profile-page .es-events {
-  gap: 0;
-  margin-top: 8px;
-}
-
-.engineer-profile-page .es-events span {
-  border: 0;
-  border-radius: 0;
-  background: none;
-  padding: 0;
-  color: var(--ew-muted);
-}
-
-.engineer-profile-page .es-events span:not(:last-child)::after {
-  content: "·";
-  margin: 0 7px;
-  color: #a8a29e;
-}
-
-.engineer-profile-page .es-included {
-  color: var(--ew-text);
-  font-weight: 600;
-}
-
-.engineer-profile-page .es-scope {
-  margin-top: 12px;
-}
-
-.engineer-profile-page .es-additional {
-  margin-top: 16px;
-  border-top: 1px solid var(--ew-line);
-  padding-top: 12px;
-}
-
-.engineer-profile-page .es-additional:has(.es-no-addons) {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
-}
-
-.engineer-profile-page .es-no-addons {
-  margin-top: 0;
-  color: var(--ew-muted);
-}
-
-.engineer-profile-page .es-rates > div {
-  border-bottom-color: var(--ew-line);
-}
-
-.engineer-profile-page .es-card footer {
-  margin-top: 12px;
-  color: var(--ew-muted);
-}
-
-.engineer-profile-page .es-card summary {
-  color: var(--ew-text);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 /* 대표 작업 · 자격증 */
@@ -479,7 +365,7 @@
   list-style: none;
 }
 
-.engineer-profile-page .ew-panel-rates a {
+.engineer-profile-page .ew-panel-rates li {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -487,11 +373,6 @@
   border-bottom: 1px solid var(--ew-line);
   padding: 10px 0;
   font-size: 14px;
-}
-
-.engineer-profile-page .ew-panel-rates a:hover span {
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .engineer-profile-page .ew-panel-rates strong {
@@ -578,41 +459,6 @@
   display: none;
 }
 
-/* 데스크톱 글자 크기 (모바일은 기존의 더 큰 크기 유지) */
-@media (min-width: 701px) {
-  .engineer-profile-page .es-card-meta,
-  .engineer-profile-page .es-card footer {
-    font-size: 12px;
-  }
-
-  .engineer-profile-page .es-card h4,
-  .engineer-profile-page .es-price {
-    font-size: 18px;
-  }
-
-  .engineer-profile-page .es-events span {
-    font-size: 13px;
-  }
-
-  .engineer-profile-page .es-scope,
-  .engineer-profile-page .es-card details p {
-    color: #3f3a35;
-    font-size: 14px;
-  }
-
-  .engineer-profile-page .es-rates > div {
-    font-size: 14px;
-  }
-
-  .engineer-profile-page .es-rates dt small {
-    font-size: 12px;
-  }
-
-  .engineer-profile-page .es-additional h5 {
-    font-size: 14px;
-  }
-}
-
 /* 중간 폭(노트북·창 분할) */
 @media (min-width: 701px) and (max-width: 1099px) {
   .engineer-profile-page .ew-layout {
@@ -667,15 +513,6 @@
   .engineer-profile-page .ew-layout {
     grid-template-columns: 1fr;
     gap: 24px;
-  }
-
-  .engineer-profile-page .es-card {
-    padding: 16px;
-  }
-
-  .engineer-profile-page .es-events span {
-    font-size: 14px;
-    line-height: 1.7;
   }
 
   .engineer-profile-page .ew-skills > div,

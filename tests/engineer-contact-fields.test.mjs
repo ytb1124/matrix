@@ -102,20 +102,24 @@ test('certifications survive saving, reloading and removal while old profiles de
   }
 });
 
-test('public sidebar renders every contact and the certifications section', async () => {
+test('public profile shows rates only in the sidebar, alongside contacts', async () => {
   const { createElement } = await import('react');
   const { renderToStaticMarkup } = await import('react-dom/server');
   let source = await fs.readFile(new URL('../components/engineer-public-profile.tsx', import.meta.url), 'utf8');
-  source = source.replace(/import \{ EngineerServiceCards \} from [^;]+;/, 'const EngineerServiceCards = () => null;')
-    .replace(/import \{ FavoriteButton \} from [^;]+;/, 'const FavoriteButton = () => null;');
+  source = source.replace(/import \{ FavoriteButton \} from [^;]+;/, 'const FavoriteButton = () => null;');
   for (const name of ['engineer-profile', 'engineer-services', 'date-format']) source = source.replace(`@/lib/${name}`, new URL(`../lib/${name}.ts`, import.meta.url).href);
   source = source.replace('"lucide-react"', JSON.stringify(import.meta.resolve('lucide-react')));
   const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText.replace('"react/jsx-runtime"', JSON.stringify(import.meta.resolve('react/jsx-runtime')));
   const { EngineerPublicProfile } = await import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`);
   const engineer = { id: 'test', slug: 'test', displayName: '테스트', roles: [], venues: [], links: [{ kind: 'Email', label: '이메일', url: 'crew@example.test' }], contactUrl: '010-1234-5678', portfolioUrl: 'example.test', snsUrl: 'https://instagram.com/example', certifications: [{ name: '무대예술전문인 음향 2급', issuer: '국립중앙극장', date: '2024-02-29' }] };
+  const services = [{ ...newEngineerService(), title: '라이브 믹싱', amount: 350000 }];
   for (const kakao of ['', url]) {
-    const html = renderToStaticMarkup(createElement(EngineerPublicProfile, { engineer: { ...engineer, links: withEngineerKakaoChat(engineer.links, kakao) }, year: 2026 }));
+    const html = renderToStaticMarkup(createElement(EngineerPublicProfile, { engineer: { ...engineer, services, links: withEngineerKakaoChat(engineer.links, kakao) }, year: 2026 }));
     const sidebar = html.slice(html.indexOf('<aside'), html.indexOf('</aside>'));
+    assert.match(sidebar, /엔지니어 기술료/);
+    assert.match(sidebar, /<li><span>라이브 믹싱<\/span><strong>350,000원 \/ 일<\/strong><\/li>/);
+    assert.doesNotMatch(html.slice(0, html.indexOf('<aside')), /라이브 업무 · 요금|라이브 믹싱|350,000원/);
+    assert.doesNotMatch(html, /href="#services"/);
     assert.match(sidebar, /01012345678/);
     assert.match(sidebar, /href="mailto:crew@example.test"/);
     assert.match(sidebar, /href="https:\/\/example.test\/"/);
@@ -129,6 +133,9 @@ test('public sidebar renders every contact and the certifications section', asyn
     assert.match(html, /국립중앙극장/);
     assert.match(html, /dateTime="2024-02-29"/i);
   }
+  const emptyHtml = renderToStaticMarkup(createElement(EngineerPublicProfile, { engineer: { ...engineer, certifications: [] }, year: 2026 }));
+  assert.doesNotMatch(emptyHtml, /<nav/);
+  assert.equal((emptyHtml.match(/공개된 기술료가 없습니다\./g) ?? []).length, 1);
 });
 
 test('legacy bare website and Instagram handle remain visible and save as complete URLs', () => {
