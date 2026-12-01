@@ -5,6 +5,10 @@
 .intro { color: #706d67; font-size: 13px; line-height: 1.8; word-break: keep-all; }
 .summary { display: flex; grid-column: 2; grid-row: 1 / span 3; align-self: center; flex-direction: column; align-items: flex-end; gap: 8px; font-size: 12px; }
 .summary strong { color: #706d67; font-weight: 500; }
+.searchForm > button { left: 6px; right: auto; cursor: pointer; }
+.searchForm > button:focus-visible { outline: 2px solid #171717; border-radius: 50%; }
+.clearSearch { color: #242321; text-decoration: underline; text-underline-offset: 3px; }
+.emptySearch { padding-block: 24px; color: #56534d; font-size: 14px; }
 .summary > span { display: inline-flex; align-items: center; gap: 4px; color: #8a867f; }
 .summary svg, .backToTop svg { width: 15px; height: 15px; flex: none; }
 .sections { display: grid; gap: 40px; min-width: 0; }

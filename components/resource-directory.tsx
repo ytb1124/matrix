@@ -1,35 +1,69 @@
 import { PublicDataLanguage } from "@/components/public-data-language";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Calculator, FileText } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Calculator, FileText, Search } from "lucide-react";
 import { resourceCategories, resourceSiteCount } from "@/lib/resource-sites";
 import { requestLanguage } from "@/lib/localized-metadata";
-import { audioToolCount, externalAudioTools, getAudioToolkit, planningTools } from "@/lib/audio-toolkit";
+import { externalAudioTools, getAudioToolkit, planningTools } from "@/lib/audio-toolkit";
 import { PublicImage } from "@/components/public-image";
 import { ResourceCategoryNav } from "@/components/resource-category-nav";
 import { CollectionViewToggle } from "@/components/collection-view-toggle";
 import { ToolkitAccess, ToolkitAction } from "@/components/toolkit-access";
+import { MarketplaceHeader } from "@/components/marketplace/header";
 import styles from "./resource-directory.module.css";
 
-export async function ResourceDirectory({ kind = "sites" }: { kind?: "sites" | "toolkit" }) {
-  if (kind === "sites") return <ResourceSites />;
+function directoryMatcher(query: string, translate: (text: string) => string) {
+  const words = query.normalize("NFKC").toLowerCase().split(/\s+/).filter(Boolean);
+  return (...fields: (string | undefined)[]) => {
+    if (!words.length) return true;
+    const text = fields.flatMap(field => field ? [field, translate(field)] : []).join(" ").normalize("NFKC").toLowerCase();
+    return words.every(word => text.includes(word));
+  };
+}
 
-  const [tools, { locale }] = await Promise.all([getAudioToolkit(), requestLanguage()]);
+function DirectorySearch({ kind, query }: { kind: "resources" | "toolkit"; query: string }) {
+  const label = kind === "toolkit" ? "오디오 도구 검색" : "추천 사이트 검색";
+  const placeholder = kind === "toolkit" ? "도구 이름 또는 기능으로 검색" : "사이트 이름 또는 분류로 검색";
+  return <MarketplaceHeader active={kind}>
+    <form className={`market-search ${styles.searchForm}`} role="search" aria-label={label} action={`/${kind}`} method="get">
+      <button type="submit" aria-label="검색"><Search aria-hidden="true" /></button>
+      <input key={query} type="search" name="q" aria-label={label} placeholder={placeholder} defaultValue={query} maxLength={100} />
+    </form>
+  </MarketplaceHeader>;
+}
+
+export async function ResourceDirectory({ kind, search }: { kind: "resources" | "toolkit"; search?: string | string[] }) {
+  const query = (Array.isArray(search) ? search[0] : search)?.slice(0, 100).trim() ?? "";
+  const { locale, t } = await requestLanguage();
+  const matches = directoryMatcher(query, t);
+  const header = <DirectorySearch kind={kind} query={query} />;
+  if (kind === "resources") return <>{header}<ResourceSites query={query} matches={matches} /></>;
+
+  const planning = planningTools.filter(tool => matches(tool.name, tool.description, "공연 준비"));
+  const tools = (await getAudioToolkit()).filter(tool => matches(tool.name, tool.subtitle, tool.description, tool.developerName, "MATRIX 제작 도구"));
+  const external = externalAudioTools.filter(tool => matches(tool.name, tool.description, tool.provider, tool.environment, "외부 도구"));
+  const toolCount = planning.length + tools.length + external.length;
   return (
+    <>{header}
     <PublicDataLanguage data={tools.map(tool => tool.developerName)}><ToolkitAccess><main className={styles.directory} id="resources-top">
       <header className={styles.heading}>
         <h1>Audio Toolkit</h1>
         <p className={styles.intro}>MATRIX 제작 도구와 라이더 작성, 음향 측정, 공연·예배 운영에 쓰는 외부 도구를 모았습니다.</p>
-        <div className={styles.summary}><strong>{`${audioToolCount}개 도구`}</strong><span>외부 링크는 새 탭에서 열립니다 <ArrowUpRight aria-hidden="true" /></span><CollectionViewToggle /></div>
+        <div className={styles.summary}>
+          <strong>{`${toolCount}개 도구`}</strong>
+          {query && <Link className={styles.clearSearch} href="/toolkit">검색 초기화</Link>}
+          <span>외부 링크는 새 탭에서 열립니다 <ArrowUpRight aria-hidden="true" /></span><CollectionViewToggle />
+        </div>
       </header>
+        {toolCount === 0 ? <p className={styles.emptySearch}>검색 결과가 없습니다.</p> :
         <div className={styles.sections}>
-          <section id="performance-planning" aria-labelledby="performance-planning-title" className={styles.section}>
-            <header className={styles.sectionHeading}><h2 id="performance-planning-title">공연 준비 <small>{planningTools.length}</small></h2></header>
-            <ul className={`${styles.siteList} ${styles.planningList}`}>{planningTools.map(tool => <li key={tool.href} className={styles.site}>
+          {planning.length > 0 && <section id="performance-planning" aria-labelledby="performance-planning-title" className={styles.section}>
+            <header className={styles.sectionHeading}><h2 id="performance-planning-title">공연 준비 <small>{planning.length}</small></h2></header>
+            <ul className={`${styles.siteList} ${styles.planningList}`}>{planning.map(tool => <li key={tool.href} className={styles.site}>
               <div className={styles.siteInfo}><h3>{tool.name}</h3><p>{tool.description}</p></div>
               <ToolkitAction href={tool.href} className={styles.visit} label={`${tool.name} 시작하기`}>시작하기 <ArrowRight aria-hidden="true" /></ToolkitAction>
             </li>)}</ul>
-          </section>
-          <section id="audio-toolkit" aria-labelledby="audio-toolkit-title" className={styles.toolkit}>
+          </section>}
+          {tools.length > 0 && <section id="audio-toolkit" aria-labelledby="audio-toolkit-title" className={styles.toolkit}>
             <header className={styles.sectionHeading}><h2 id="audio-toolkit-title">MATRIX 제작 도구 <small>{tools.length}</small></h2></header>
             <ul className={styles.toolList}>
               {tools.map(tool => {
@@ -69,13 +103,13 @@ export async function ResourceDirectory({ kind = "sites" }: { kind?: "sites" | "
                 </li>;
               })}
             </ul>
-          </section>
-          <section id="external-audio-tools" aria-labelledby="external-audio-tools-title" className={styles.section}>
+          </section>}
+          {external.length > 0 && <section id="external-audio-tools" aria-labelledby="external-audio-tools-title" className={styles.section}>
             <header className={styles.sectionHeading}>
-              <h2 id="external-audio-tools-title">외부 도구 <small>{externalAudioTools.length}</small></h2>
+              <h2 id="external-audio-tools-title">외부 도구 <small>{external.length}</small></h2>
             </header>
             <ul className={styles.siteList}>
-              {externalAudioTools.map(tool => (
+              {external.map(tool => (
                 <li key={tool.id} className={styles.site}>
                   <div className={styles.siteInfo}>
                     <h3>{tool.name}</h3>
@@ -87,29 +121,37 @@ export async function ResourceDirectory({ kind = "sites" }: { kind?: "sites" | "
                 </li>
               ))}
             </ul>
-          </section>
+          </section>}
           <a href="#resources-top" className={styles.backToTop}>맨 위로 <ArrowUpRight aria-hidden="true" /></a>
-        </div>
+        </div>}
     </main></ToolkitAccess></PublicDataLanguage>
+    </>
   );
 }
 
-function ResourceSites() {
+function ResourceSites({ query, matches }: { query: string; matches: ReturnType<typeof directoryMatcher> }) {
+  const categories = resourceCategories.map(category => ({
+    ...category,
+    sites: category.sites.filter(site => matches(category.title, site.name, site.destination, site.note, site.extraLink?.label)),
+  })).filter(category => category.sites.length > 0);
+  const siteCount = categories.reduce((count, category) => count + category.sites.length, 0);
   return (
     <>
-      <ResourceCategoryNav />
+      {!query && <ResourceCategoryNav />}
       <main className={`${styles.directory} ${styles.sitesDirectory}`} id="resources-top">
         <header className={styles.heading}>
           <h1>추천 사이트</h1>
           <p className={styles.intro}>공연 일정, 악기 렌탈, 합주실, 음악 칼럼 등 공연 준비에 필요한 사이트를 모았습니다.</p>
           <div className={styles.summary}>
-            <strong>{`${resourceCategories.length}개 분류 · ${resourceSiteCount}개 사이트`}</strong>
+            <strong>{`${categories.length}개 분류 · ${siteCount}개 사이트`}</strong>
+            {query && <Link className={styles.clearSearch} href="/resources">검색 초기화</Link>}
             <span>외부 링크는 새 탭에서 열립니다 <ArrowUpRight aria-hidden="true" /></span>
             <CollectionViewToggle />
           </div>
         </header>
-        <div className={styles.siteSections}>
-          {resourceCategories.map((category) => (
+        {siteCount === 0 && <p className={styles.emptySearch}>검색 결과가 없습니다.</p>}
+        <div className={query ? styles.sections : styles.siteSections}>
+          {categories.map((category) => (
             <section key={category.id} id={category.id} aria-labelledby={`${category.id}-title`} className={styles.section}>
               <header className={styles.sectionHeading}>
                 <h2 id={`${category.id}-title`}>{category.title} <small>{category.sites.length}</small></h2>
