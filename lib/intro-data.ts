@@ -53,8 +53,15 @@ export function mapIntroVenue(row: Row, index: number, supabaseUrl = ''): IntroV
   const rate = ['weekday', 'friday', 'saturday', 'sunday', 'holiday', 'hourly'].map((day) => rates.find((r) => r.day_type === day && (number(r.price_krw) !== null || text(r.raw_text)))).find(Boolean);
   let rental = '';
   if (rate) {
+    const day = text(rate.day_type);
     const amount = number(rate.price_krw);
-    rental = amount !== null ? `${dayLabels[text(rate.day_type)]} ${amount.toLocaleString('ko-KR')}원부터` : text(rate.raw_text);
+    const raw = text(rate.raw_text);
+    const hours = number(rate.included_hours);
+    if (day === 'hourly' && hours !== null && hours > 1) {
+      rental = raw || (amount !== null ? `최소 ${hours}시간 ${amount.toLocaleString('ko-KR')}원부터` : '');
+    } else {
+      rental = amount !== null ? `${dayLabels[day]} ${amount.toLocaleString('ko-KR')}원부터` : raw;
+    }
   }
   return {
     id, name, href: `/venues/${encodeURIComponent(slug)}`, imageUrls, area: text(row.area_label) || '기타',
@@ -102,7 +109,7 @@ const unavailable = (): IntroData => ({ venues: [], engineers: [], venuesAvailab
 
 export async function loadIntroData(client: Pick<SupabaseClient, 'from'>, supabaseUrl = ''): Promise<IntroData> {
   const results = await Promise.allSettled([
-    client.from('venues').select('id,slug,name,area_label,capacity_people,seated_capacity,standing_capacity,venue_images(public_url,storage_path,sort_order,created_at),rental_rates(day_type,price_krw,raw_text)').order('name').abortSignal(AbortSignal.timeout(6000)),
+    client.from('venues').select('id,slug,name,area_label,capacity_people,seated_capacity,standing_capacity,venue_images(public_url,storage_path,sort_order,created_at),rental_rates(day_type,price_krw,raw_text,included_hours)').order('name').abortSignal(AbortSignal.timeout(6000)),
     client.from('engineers').select('id,slug,display_name,profile_image_url,profile_image_storage_path,roles,genres,headline,region,activity_areas,status,is_public,consent_confirmed').eq('status', 'approved').eq('is_public', true).eq('consent_confirmed', true).order('display_name').abortSignal(AbortSignal.timeout(6000)),
   ]);
   const read = (index: number) => {

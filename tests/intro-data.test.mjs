@@ -116,3 +116,10 @@ test('profile images support both stored URLs and storage paths without inventin
   assert.equal(mapIntroEngineer(engineer(), 0).imageUrl, null);
   assert.equal(mapIntroEngineer(engineer({ is_public: false, profile_image_url: 'https://photos.example.test/private.jpg' }), 0), null);
 });
+
+test('minimum booking totals do not appear as an hourly price', () => {
+  const rental = (rate) => mapIntroVenue(venue({ rental_rates: [{ day_type: 'hourly', ...rate }] }), 0).rental.value;
+  assert.equal(rental({ price_krw: 540000, included_hours: 4, raw_text: '시간당 13만5천원 / 최소 4시간 54만원' }), '시간당 13만5천원 / 최소 4시간 54만원');
+  assert.equal(rental({ price_krw: 140000, included_hours: 2 }), '최소 2시간 140,000원부터');
+  assert.equal(rental({ price_krw: 50000 }), '시간당 50,000원부터');
+});

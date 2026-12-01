@@ -175,7 +175,7 @@ export default async function VenueDetail({ params }: Props) {
   ) || Boolean(venue.equipmentAttachments?.length);
   const weekdayRate = venue.prices.weekday || (venue.prices.weekdayMin !== null ? `${formatWon(venue.prices.weekdayMin)}부터` : null);
   const weekendRate = venue.prices.weekend || (venue.prices.weekendMin !== null ? `${formatWon(venue.prices.weekendMin)}부터` : null);
-  const rentalNote = !weekdayRate && !weekendRate ? "기본 요금 확인 필요" : null;
+  const hasDayRates = Boolean(weekdayRate || weekendRate);
   const updatedAt = formatKst(venue.updatedAt);
   const capacityText =
     venue.seatedCapacity || venue.standingCapacity
@@ -261,7 +261,7 @@ export default async function VenueDetail({ params }: Props) {
               id="rental"
               title="대관 조건"
               rows={[
-                { label: "요금 안내", value: rentalNote },
+                { label: "요금 안내", value: hasDayRates ? null : (venue.prices.notes || "기본 요금 확인 필요") },
                 { label: "평일 대관료", value: weekdayRate },
                 { label: "주말 대관료", value: weekendRate },
                 { label: "기본 대관 시간", value: venue.prices.rentalHours },
@@ -274,7 +274,7 @@ export default async function VenueDetail({ params }: Props) {
                         ? "별도"
                         : null,
                 },
-                { label: "추가 조건", value: venue.prices.notes },
+                { label: "추가 조건", value: hasDayRates ? venue.prices.notes : null },
               ]}
             />
             <Section
