@@ -94,6 +94,22 @@ type ExternalAudioTool = {
 // information remains with the provider rather than a copied download.
 export const externalAudioTools: readonly ExternalAudioTool[] = [
   {
+    id: "mixing-station",
+    name: "Mixing Station",
+    href: "https://mixingstation.app/",
+    provider: "David Schumann",
+    environment: "iOS · Android · Windows · macOS · Linux · 오프라인 체험 / 플랫폼별 라이선스",
+    description: "X32, M32, XR18 등 지원 디지털 콘솔을 원격 제어합니다. 오프라인 모드에서 콘솔 연결 없이 조작을 익힐 수 있습니다.",
+  },
+  {
+    id: "soundbase-coord",
+    name: "SoundBase Coord",
+    href: "https://soundbase.app/coord",
+    provider: "SoundBase",
+    environment: "웹 브라우저 · 무료 계정으로 시작 / Windows·macOS 데스크톱 앱 제공",
+    description: "무선 마이크와 인이어 모니터의 모델·대역을 입력해 함께 사용할 주파수 조합을 계산하고, 공연장 RF 스캔 데이터를 반영할 수 있습니다.",
+  },
+  {
     id: "ridermaker",
     name: "Ridermaker",
     href: "https://ridermaker.com/",
