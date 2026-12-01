@@ -43,6 +43,13 @@ export async function ResourceDirectory({ kind = "sites" }: { kind?: "sites" | "
                       튜토리얼 동영상 보기 <ArrowUpRight aria-hidden="true" />
                     </a>
                   )}
+                  {tool.demoHrefs && <div className={styles.toolActions}>
+                    {tool.demoHrefs.map((href, index) => (
+                      <a key={href} href={href} target="_blank" rel="noopener noreferrer" className={styles.toolTutorial}>
+                        Demo {index + 1}<ArrowUpRight aria-hidden="true" />
+                      </a>
+                    ))}
+                  </div>}
                 </div>
                 <p>{tool.description}</p>
                 <div className={styles.toolFooter}>
