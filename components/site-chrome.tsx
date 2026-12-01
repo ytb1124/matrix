@@ -51,7 +51,8 @@ export function SiteFooter() {
       <a href="/">서비스 소개</a>
       <small>
         MATRIX는 동아방송예술대학교 음향제작학과 학생들이 산학협동프로젝트로 만든
-        공연장 정보 비영리 플랫폼입니다.
+        공연장 정보 비영리 플랫폼입니다.{" "}
+        <a className="matrix-footer-email" href="mailto:contact@stagematrix.site" translate="no">contact@stagematrix.site</a>
       </small>
     </footer>
   );

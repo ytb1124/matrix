@@ -42,21 +42,15 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const { locale, dictionary } = await requestLanguage();
-  const contactLabel = locale === "en" ? "Contact MATRIX" : "MATRIX 문의";
   return (
     <html lang={locale}>
       <body className="antialiased">
-        <link rel="stylesheet" href="/site-contact-footer.css" precedence="default" />
         <LanguageProvider locale={locale} dictionary={dictionary}>
           <SiteAuthProvider config={getPublicSupabaseConfig()}>
             <FavoritesProvider>{children}</FavoritesProvider>
           </SiteAuthProvider>
           <PageviewTracker config={getPublicSupabaseConfig()} />
         </LanguageProvider>
-        <footer className="matrix-contact-footer" aria-label={contactLabel}>
-          <span>{contactLabel}</span>
-          <a href="mailto:contact@stagematrix.site" translate="no">contact@stagematrix.site</a>
-        </footer>
       </body>
     </html>
   );
