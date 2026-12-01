@@ -1,0 +1,24 @@
+.matrix-contact-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  width: min(calc(100% - 40px), 1316px);
+  margin-inline: auto;
+  padding-block: 10px max(20px, env(safe-area-inset-bottom));
+  border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.matrix-contact-footer a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media print {
+  .matrix-contact-footer {
+    display: none;
+  }
+}
