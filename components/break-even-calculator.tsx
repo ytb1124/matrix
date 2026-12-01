@@ -27,6 +27,7 @@ export function BreakEvenCalculator({ venues, initial }: { venues: BreakEvenVenu
   const newItemFocus = useRef<string | null>(null);
   const venue = venues.find((item) => item.slug === state.venue);
   const { invalid, costTotals, result } = calculateBreakEven(state.inputs, state.costItems);
+  const needsVenueCost = !state.inputs.venueCost && invalid.length === 1 && invalid[0] === "venueCost";
   const rateText = state.day === "weekday" || state.day === "friday" ? venue?.prices.weekday : venue?.prices.weekend;
   const referenceCost = breakEvenVenueCost(venue, state.day);
 
@@ -67,7 +68,7 @@ export function BreakEvenCalculator({ venues, initial }: { venues: BreakEvenVenu
       <span>{config.label}{key === "capacity" && " (선택)"}</span>
       <div><input type="number" inputMode={key === "feePercent" ? "decimal" : "numeric"}
         min={key === "teams" ? 1 : 0} max={config.max} step={key === "ticketPrice" ? 500 : key === "feePercent" ? 0.01 : 1}
-        value={state.inputs[key]} aria-invalid={invalid.includes(key)}
+        value={state.inputs[key]} aria-invalid={invalid.includes(key) && !(needsVenueCost && key === "venueCost")}
         aria-describedby={help ? helpId : undefined}
         placeholder={key === "venueCost" ? "전체 대관비 입력" : key === "capacity" ? "미입력" : "0"}
         onChange={(event) => update({ ...state, inputs: { ...state.inputs, [key]: event.target.value } })} />
@@ -193,7 +194,9 @@ export function BreakEvenCalculator({ venues, initial }: { venues: BreakEvenVenu
             </dl>
             {result.selected.exceedsCapacity && <p className={styles.warning}>예상 관객이 판매 가능한 입장권 수를 초과합니다.</p>}
             {Number(state.inputs.teams) > 1 && <p>팀당 고정비 {formatWon(result.fixedCostPerTeam)} · 예상 적자 분담 {formatWon(result.deficitPerTeam)}<br />동일 비율로 나누고 원 단위로 올림한 금액입니다.</p>}
-          </> : <p className={styles.warning}>{invalid.map((key) => t(breakEvenFields[key].label)).join(", ")} 항목에 올바른 값을 입력해 주세요. 비용이 없으면 0을 입력합니다.</p>}
+          </> : needsVenueCost
+            ? <p>대관료 총액을 입력하면 손익분기 관객 수가 표시됩니다. 비용이 없으면 0을 입력하세요.</p>
+            : <p className={styles.warning}>{invalid.map((key) => t(breakEvenFields[key].label)).join(", ")} 항목에 올바른 값을 입력해 주세요. 비용이 없으면 0을 입력합니다.</p>}
         </section>
         {result && <section className={styles.section}>
           <h2>관객 수에 따른 예상 손익</h2>

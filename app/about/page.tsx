@@ -35,8 +35,10 @@ export default async function AboutPage() {
     <div className={`matrix-page about-page ${styles.page}`}>
       <SiteHeader active="about" />
       <MatrixIntro data={data} />
-      <ResourcePreview />
-      <SiteFooter />
+      <div className={styles.closing}>
+        <ResourcePreview />
+        <SiteFooter />
+      </div>
     </div>
   );
 }

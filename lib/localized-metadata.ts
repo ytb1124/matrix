@@ -17,7 +17,7 @@ export async function localizedMetadata(metadata: Metadata, publicData?: unknown
   const language = await requestLanguage();
   const { locale } = language;
   const path = canonicalPath ?? language.path;
-  const dictionary = locale === "en" && publicData
+  let dictionary = locale === "en" && publicData
     ? { ...language.dictionary, ...await translationsForPublicData(publicData) }
     : language.dictionary;
   const t = (text: string) => translateText(text, locale, dictionary);
@@ -28,7 +28,7 @@ export async function localizedMetadata(metadata: Metadata, publicData?: unknown
       const safe=candidates.filter(source=>allowed.has(source)).slice(0,8);
       const bindings=safe.length ? await translationBindings() : null;
       if (bindings) {
-        try { Object.assign(dictionary,(await translateSources(bindings,safe)).translations); }
+        try { dictionary = { ...dictionary, ...(await translateSources(bindings,safe)).translations }; }
         catch { /* Retain source metadata if the translation service is unavailable. */ }
       }
     }

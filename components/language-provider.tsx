@@ -65,7 +65,7 @@ export function LanguageProvider({ locale, dictionary: initial, children }: { lo
   }, [locale, initial, flush]);
   useEffect(() => { active.current = true; return () => { active.current = false; clearTimeout(timer.current); }; }, []);
   const context = useMemo(() => ({ locale, dictionary, request }), [locale, dictionary, request]);
-  return <LanguageContext.Provider value={context}>{children}{locale === "en" && status !== "idle" && <div className="language-status" role="status">{status === "loading" ? "Translating recently updated content…" : "Some new content is awaiting English translation."} <Link href="/">View Korean</Link></div>}</LanguageContext.Provider>;
+  return <LanguageContext.Provider value={context}>{children}{locale === "en" && status !== "idle" && <div className="language-status" role="status">{status === "loading" ? "Translating recently updated content…" : "Some new content is awaiting English translation."} <Link href="/" prefetch={false}>View Korean</Link></div>}</LanguageContext.Provider>;
 }
 
 export function ContentDictionary({ dictionary, children }: { dictionary: Dictionary; children: ReactNode }) {
@@ -109,7 +109,7 @@ export function L<Tag extends keyof JSX.IntrinsicElements>({ as, ...props }: { a
 
 export function LocaleLink(props: ComponentPropsWithRef<typeof Link>) {
   const { t, href } = useLanguage();
-  return <Link {...props} href={typeof props.href === "string" ? href(props.href) : props.href}
+  return <Link {...props} href={typeof props.href === "string" ? href(props.href) : props.href} prefetch={props.prefetch ?? false}
     aria-label={props["aria-label"] && t(props["aria-label"])} title={props.title && t(props.title)} />;
 }
 

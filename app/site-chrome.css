@@ -134,6 +134,10 @@
   font-weight: 700;
 }
 
+.matrix-footer small {
+  color: #65625d;
+}
+
 .matrix-footer .matrix-footer-email {
   color: #444;
   white-space: nowrap;

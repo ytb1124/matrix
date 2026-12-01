@@ -1,9 +1,10 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "matrix",
-  "main": "vinext/server/fetch-handler",
+  "main": "workers/site-entry.ts",
   "compatibility_date": "2026-09-19",
   "compatibility_flags": ["nodejs_compat"],
+  "version_metadata": { "binding": "MATRIX_VERSION" },
   "ai": { "binding": "AI" },
   "d1_databases": [{ "binding": "TRANSLATION_DB", "database_name": "matrix-translations", "database_id": "ff98d075-a9ca-4fb3-88a3-068a81077b56" }],
   "vars": {

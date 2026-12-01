@@ -11,6 +11,8 @@ export type TranslationRow = { source: string; english: string; mode: "auto" | "
 const uiSources = new Set([...sources, ...Object.keys(seed)]);
 const readCatalog = createCatalogReader();
 const baseline: Dictionary = { ...generated, ...seed };
+let lastUiCatalog: Awaited<ReturnType<typeof readCatalog>> | undefined;
+let lastUiDictionary = baseline;
 export function effectiveEnglish(row: TranslationRow): string {
   return !row.updated_by && Object.hasOwn(seed,row.source) ? (seed as Dictionary)[row.source] : row.english;
 }
@@ -27,13 +29,16 @@ const requestCatalog = cache(async () => {
 });
 
 export async function getUiDictionary(): Promise<Dictionary> {
-  const dictionary = { ...baseline };
   const catalog = await requestCatalog();
-  if (!catalog) return dictionary;
+  if (!catalog) return baseline;
+  if (catalog === lastUiCatalog) return lastUiDictionary;
+  const dictionary = { ...baseline };
   for (const source of uiSources) {
     const entry = catalog.entries.get(source);
     if (entry && (entry[1] || !Object.hasOwn(baseline, source))) dictionary[source] = entry[0];
   }
+  lastUiCatalog = catalog;
+  lastUiDictionary = dictionary;
   return dictionary;
 }
 
