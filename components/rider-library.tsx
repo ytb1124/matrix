@@ -30,7 +30,7 @@ export function RiderLibrary({ venue }: { venue: string }) {
       <h1>라이더 작업실</h1>
       <p>공연에 보낼 라이더를 만들거나 팀원이 공유한 라이더를 열어보세요.</p>
       <details id="rider-tutorial" className="rw-tutorial">
-        <summary><CirclePlay size={18} aria-hidden="true" />라이더 만들기·공유 영상 보기</summary>
+        <summary><CirclePlay size={18} aria-hidden="true" />사용법 튜토리얼 영상보기</summary>
         <video aria-label="라이더 작업실 튜토리얼" width={1600} height={900} controls playsInline preload="none"
           poster="/files/rider-workspace/tutorial-poster.webp">
           <source src="/files/rider-workspace/tutorial.mp4" type="video/mp4" />
