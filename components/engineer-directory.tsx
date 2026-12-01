@@ -10,7 +10,7 @@ import { CollectionViewToggle } from "@/components/collection-view-toggle";
 import type { EngineerDirectoryEntry } from "@/lib/engineer-directory-entry";
 import { FavoriteButton } from "@/components/favorite-button";
 import { serviceCategories, liveServiceCategories, eventTypes, formatServicePrice } from "@/lib/engineer-services";
-import { directoryServiceLabels, directoryEventLabels, directoryRoleLabel, directoryRoleOptions, directoryGenreLabel, directoryCertificationLabel, directoryTextOptions, normalizeFilterText as normalize } from "@/lib/engineer-directory-filters";
+import { directoryServiceLabels, directoryEventLabels, directoryRoleLabel, directoryRoleOptions, directoryGenreLabels, directoryGenreOptions, directoryCertificationLabel, directoryTextOptions, normalizeFilterText as normalize } from "@/lib/engineer-directory-filters";
 
 export function EngineerCard({ engineer, year, roleFilter = '', serviceFilter = '', eventFilter = '' }: { engineer: EngineerDirectoryEntry; year: number; roleFilter?: string; serviceFilter?: string; eventFilter?: string }) {
   const { t } = useLanguage();
@@ -67,7 +67,7 @@ export function EngineerDirectory({ engineers, unavailable, year }: { engineers:
   const services = useMemo(() => Object.entries(directoryServiceLabels).filter(([key]) =>
     Object.hasOwn(liveServiceCategories, key) || engineers.some((engineer) => engineer.services?.some((service) => service.category === key))), [engineers]);
   const roles = useMemo(() => directoryRoleOptions(engineers.flatMap((engineer) => engineer.roles)), [engineers]);
-  const genres = useMemo(() => directoryTextOptions(engineers.flatMap((engineer) => engineer.genres ?? []), directoryGenreLabel), [engineers]);
+  const genres = useMemo(() => directoryGenreOptions(engineers.flatMap((engineer) => engineer.genres ?? [])), [engineers]);
   const certifications = useMemo(() => directoryTextOptions(
     engineers.flatMap((engineer) => (engineer.certifications ?? []).map((item) => item.name)),
     directoryCertificationLabel,
@@ -75,10 +75,11 @@ export function EngineerDirectory({ engineers, unavailable, year }: { engineers:
   const results = useMemo(() => {
     const terms = query.trim().split(/\s+/).map(normalize).filter(Boolean);
     return engineers.filter((engineer) => {
+      const genreLabels = directoryGenreLabels(engineer.genres ?? []);
       const text = normalize([
         engineer.displayName, engineer.region, engineer.headline, ...engineer.roles,
         ...engineer.roles.map(directoryRoleLabel),
-        ...(engineer.skills ?? []), ...(engineer.genres ?? []), ...(engineer.genres ?? []).map(directoryGenreLabel),
+        ...(engineer.skills ?? []), ...(engineer.genres ?? []), ...genreLabels,
         ...(engineer.equipment ?? []).map((item) => item.name),
         ...(engineer.credits ?? []).flatMap((item) => [item.artist, item.project]),
         ...engineer.venues.map((item) => item.name),
@@ -91,7 +92,8 @@ export function EngineerDirectory({ engineers, unavailable, year }: { engineers:
       const matchesCareer = !minimumCareer || (engineer.careerStartYear != null && Math.max(0, year - engineer.careerStartYear) >= minimumCareer);
       const matchesCertification = !certification || engineer.certifications?.some((item) => normalize(directoryCertificationLabel(item.name)) === certification);
       const matchesService = (!serviceFilter && !eventFilter) || engineer.services?.some((item) => (!serviceFilter || item.category === serviceFilter) && (!eventFilter || item.eventTypes.some((event) => event === eventFilter)));
-      return matchesService && matchesCertification && (!role || engineer.roles.some((value) => normalize(directoryRoleLabel(value)) === role)) && matchesCareer && (!genre || engineer.genres?.some((value) => normalize(directoryGenreLabel(value)) === genre)) && terms.every((term) => text.includes(term));
+      const matchesGenre = !genre || genreLabels.some((label) => normalize(label) === genre);
+      return matchesService && matchesCertification && (!role || engineer.roles.some((value) => normalize(directoryRoleLabel(value)) === role)) && matchesCareer && matchesGenre && terms.every((term) => text.includes(term));
     }).sort((a, b) => sort === "career"
       ? (a.careerStartYear ?? Infinity) - (b.careerStartYear ?? Infinity) || a.displayName.localeCompare(b.displayName, "ko")
       : a.displayName.localeCompare(b.displayName, "ko"));
