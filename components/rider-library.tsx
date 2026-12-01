@@ -2,7 +2,7 @@
 import { useLanguage } from "@/components/language-provider";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, FileText, Plus, RefreshCw } from "lucide-react";
+import { ArrowLeft, ArrowRight, CirclePlay, FileText, Plus, RefreshCw } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { RiderCopyButton } from "./rider-copy-button";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -22,13 +22,23 @@ function message(error: unknown) { return error instanceof Error ? error.message
 
 export function RiderLibrary({ venue }: { venue: string }) {
   const { user, loading, supabase } = useSiteAuth();
-  const { href } = useLanguage();
+  const { href, locale } = useLanguage();
   const next = href("/tools/rider" + (venue ? `?venue=${encodeURIComponent(venue)}` : ""));
   return <main className={`${page.shell} rw-library`}>
     <header className={page.heading}>
       <Link href="/toolkit" className={page.back}><ArrowLeft size={16} aria-hidden="true" /> Audio Toolkit</Link>
       <h1>라이더 작업실</h1>
       <p>공연에 보낼 라이더를 만들거나 팀원이 공유한 라이더를 열어보세요.</p>
+      <details id="rider-tutorial" className="rw-tutorial">
+        <summary><CirclePlay size={18} aria-hidden="true" />라이더 만들기·공유 영상 보기</summary>
+        <video aria-label="라이더 작업실 튜토리얼" width={1600} height={900} controls playsInline preload="none"
+          poster="/files/rider-workspace/tutorial-poster.webp">
+          <source src="/files/rider-workspace/tutorial.mp4" type="video/mp4" />
+          <track kind="captions" src="/files/rider-workspace/tutorial.ko.vtt" srcLang="ko" label="한국어" default={locale === "ko"} />
+          <track kind="subtitles" src="/files/rider-workspace/tutorial.en.vtt" srcLang="en" label="English" default={locale === "en"} />
+          <a href="/files/rider-workspace/tutorial.mp4">튜토리얼 영상 열기</a>
+        </video>
+      </details>
     </header>
     {loading ? <p role="status">로그인 상태 확인 중…</p> : user && supabase
       ? <FileList key={user.id} userId={user.id} supabase={supabase} venue={venue} />

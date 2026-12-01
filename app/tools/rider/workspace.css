@@ -14,6 +14,30 @@
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
+.rw-tutorial {
+  margin-top: 14px;
+  scroll-margin-top: 132px;
+}
+.rw-library .rw-tutorial summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  color: #242321;
+}
+.rw-tutorial summary::-webkit-details-marker { display: none; }
+.rw-tutorial summary:hover { color: #9b351f; }
+.rw-tutorial video {
+  display: block;
+  width: min(100%, 880px);
+  height: auto;
+  margin-top: 8px;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f2efea;
+}
 .rw-guest {
   display: flex;
   justify-content: space-between;
