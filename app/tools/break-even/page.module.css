@@ -35,11 +35,30 @@
 }
 .field input { width: 100%; min-width: 0; border: 0; background: transparent; font-variant-numeric: tabular-nums; }
 .field > div:has(input[aria-invalid="true"]) { border-color: #a13220; }
-.field > div:focus-within, .field select:focus-visible, .actions button:focus-visible, .share input:focus-visible {
+.field > div:focus-within, .field select:focus-visible, .actions button:focus-visible, .secondaryButton:focus-visible, .share input:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 .field input:focus-visible { outline: none; }
+.fieldHelp { color: #57534e; font-size: 13px; font-weight: 450; line-height: 1.5; }
+.costGroups { display: grid; gap: 12px; margin-top: 18px; }
+.costGroup {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.costHeading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; width: 100%; }
+.costHeading h3 { font-size: 15px; font-weight: 650; }
+.costTotal { display: inline-flex; gap: 6px; color: #57534e; font-size: 13px; }
+.costTotal strong { color: var(--foreground); font-weight: 650; font-variant-numeric: tabular-nums; }
+.costRow { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(90px, 1fr) auto; align-items: end; gap: 8px; width: 100%; }
+.costRow .field { font-size: 13px; }
+.costRow input[type="number"] { appearance: textfield; }
+.costRow input[type="number"]::-webkit-inner-spin-button { appearance: none; }
 .reference {
   margin-block: 16px;
   padding: 14px 16px;
@@ -76,7 +95,7 @@
 .table th:last-child, .table td { text-align: right; }
 .table small { display: block; margin-top: 4px; font-size: 12px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.actions button {
+.actions button, .secondaryButton {
   min-height: 44px;
   padding: 9px 16px;
   border: 1px solid var(--foreground);
@@ -89,15 +108,23 @@
   cursor: pointer;
 }
 .actions button:hover:enabled { background: #383632; }
-.actions .reset { border-color: #c9c6c0; background: #fff; color: var(--foreground); }
-.actions .reset:hover { background: #f6f5f2; border-color: var(--foreground); }
-.actions button:disabled { opacity: .45; cursor: default; }
+.actions .reset, .secondaryButton { border-color: #c9c6c0; background: #fff; color: var(--foreground); }
+.actions .reset:hover, .secondaryButton:hover:enabled { background: #f6f5f2; border-color: var(--foreground); }
+.actions button:disabled, .secondaryButton:disabled { opacity: .45; cursor: default; }
+.secondaryButton { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding-inline: 12px; font-size: 13px; }
+.secondaryButton svg { flex: none; }
+.removeCost { width: 44px; padding: 0; }
 .share { margin-top: 14px; }
 
 @media (max-width: 767px) {
   .layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .fields { column-gap: 12px; }
   .section, .summary { padding-bottom: 24px; }
+}
+@media (max-width: 480px) {
+  .ticketFields { grid-template-columns: minmax(0, 1fr); }
+  .costGroup { padding-inline: 12px; }
+  .costRow .field input { padding-inline: 8px; }
 }
 @media (max-width: 360px) {
   .fields { grid-template-columns: minmax(0, 1fr); }

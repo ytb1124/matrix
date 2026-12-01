@@ -14,16 +14,27 @@ export const breakEvenFields = {
   audioCost: { label: "음향·조명 인건비", unit: "원", max: 100_000_000, fallback: "0" },
   equipmentCost: { label: "장비 대여비", unit: "원", max: 100_000_000, fallback: "0" },
   otherCost: { label: "기타 고정비", unit: "원", max: 100_000_000, fallback: "0" },
-  ticketPrice: { label: "티켓 가격", unit: "원", max: 100_000_000, fallback: "20000" },
-  perAttendeeCost: { label: "관객 1명당 추가 비용", unit: "원", max: 100_000_000, fallback: "0" },
-  feePercent: { label: "티켓 판매 수수료", unit: "%", max: 100, fallback: "0" },
-  attendance: { label: "예상 유료 관객", unit: "명", max: 100_000, fallback: "50" },
-  capacity: { label: "판매 가능한 입장권", unit: "장", max: 100_000, fallback: "" },
-  teams: { label: "비용을 나눌 팀 수", unit: "팀", max: 1_000, fallback: "1" },
+  ticketPrice: { label: "티켓 1장 가격", unit: "원", max: 100_000_000, fallback: "20000" },
+  perAttendeeCost: { label: "유료 관객 1명당 비용", unit: "원", max: 100_000_000, fallback: "0" },
+  feePercent: { label: "티켓 판매 수수료율", unit: "%", max: 100, fallback: "0" },
+  attendance: { label: "예상 판매량", unit: "장", max: 100_000, fallback: "50" },
+  capacity: { label: "최대 판매 수량", unit: "장", max: 100_000, fallback: "" },
+  teams: { label: "비용 분담 팀 수", unit: "팀", max: 1_000, fallback: "1" },
 } as const;
 export type BreakEvenField = keyof typeof breakEvenFields;
 export type BreakEvenInputs = Record<BreakEvenField, string>;
-export type BreakEvenState = { venue: string; day: BreakEvenDay; inputs: BreakEvenInputs };
+export const breakEvenCostGroups = ["audioCost", "equipmentCost"] as const;
+export type BreakEvenCostGroup = (typeof breakEvenCostGroups)[number];
+export type BreakEvenCostItem = { id: string; name: string; amount: string };
+export const breakEvenCostItemLimit = 12;
+export const breakEvenCostNameLimit = 40;
+type BreakEvenScalarField = Exclude<BreakEvenField, BreakEvenCostGroup>;
+export type BreakEvenState = {
+  venue: string;
+  day: BreakEvenDay;
+  inputs: Pick<BreakEvenInputs, BreakEvenScalarField>;
+  costItems: Record<BreakEvenCostGroup, BreakEvenCostItem[]>;
+};
 
 export function readBreakEvenNumber(key: BreakEvenField, value: string): number | null {
   const text = value.trim();
@@ -45,30 +56,70 @@ export function breakEvenVenueCost(venue: BreakEvenVenue | undefined, day: Break
   return Math.round(price * (prices.taxIncluded === false ? 1.1 : 1));
 }
 
+function parseCostItems(params: URLSearchParams, group: BreakEvenCostGroup): BreakEvenCostItem[] {
+  const encoded = params.get(`${group}Items`);
+  if (encoded && encoded.length <= 2048) {
+    try {
+      const items: unknown = JSON.parse(encoded);
+      if (Array.isArray(items)) return items.slice(0, breakEvenCostItemLimit).flatMap((item, index) =>
+        Array.isArray(item) && typeof item[0] === "string" && typeof item[1] === "string"
+          ? [{ id: String(index), name: item[0].slice(0, breakEvenCostNameLimit), amount: item[1].trim().slice(0, 16) }]
+          : [],
+      );
+    } catch { /* Fall back to the original single-amount parameter. */ }
+  }
+  const amount = params.get(group)?.trim();
+  return amount && amount !== "0" ? [{ id: "0", name: "", amount: amount.slice(0, 16) }] : [];
+}
+
+export function breakEvenCostTotal(group: BreakEvenCostGroup, items: BreakEvenCostItem[]): number | null {
+  let total = 0;
+  for (const item of items) {
+    if (!item.amount.trim()) continue;
+    const amount = readBreakEvenNumber(group, item.amount);
+    if (amount === null) return null;
+    total += amount;
+  }
+  return total;
+}
+
 export function parseBreakEvenState(params: URLSearchParams, venues: BreakEvenVenue[]): BreakEvenState {
   const requestedDay = params.get("day") ?? "";
   const day: BreakEvenDay = Object.hasOwn(breakEvenDays, requestedDay) ? requestedDay as BreakEvenDay : "saturday";
   const venue = venues.find((item) => item.slug === params.get("venue"));
   const startingCost = breakEvenVenueCost(venue, day);
-  const inputs = Object.fromEntries(Object.entries(breakEvenFields).map(([key, field]) => {
+  const inputs = Object.fromEntries(Object.entries(breakEvenFields).filter(([key]) => key !== "audioCost" && key !== "equipmentCost").map(([key, field]) => {
     const value = params.get(key);
     const fallback = key === "venueCost" && startingCost !== null ? String(startingCost) : field.fallback;
     return [key, value === null ? fallback : readBreakEvenNumber(key as BreakEvenField, value) === null ? "" : value.trim()];
-  })) as BreakEvenInputs;
-  return { venue: venue?.slug ?? "", day, inputs };
+  })) as BreakEvenState["inputs"];
+  return {
+    venue: venue?.slug ?? "",
+    day,
+    inputs,
+    costItems: { audioCost: parseCostItems(params, "audioCost"), equipmentCost: parseCostItems(params, "equipmentCost") },
+  };
 }
 
 export function breakEvenSharePath(state: BreakEvenState): string {
   const params = new URLSearchParams({ day: state.day });
   if (state.venue) params.set("venue", state.venue);
   for (const [key, value] of Object.entries(state.inputs)) params.set(key, value);
+  for (const group of breakEvenCostGroups) {
+    const items = state.costItems[group].filter(({ name, amount }) => name || amount);
+    if (items.length) params.set(`${group}Items`, JSON.stringify(items.map(({ name, amount }) => [name, amount])));
+  }
   return `/tools/break-even?${params.toString()}`;
 }
 
-export function calculateBreakEven(inputs: BreakEvenInputs) {
+export function calculateBreakEven(inputs: BreakEvenState["inputs"] & Partial<Pick<BreakEvenInputs, BreakEvenCostGroup>>, costItems?: BreakEvenState["costItems"]) {
   const values = Object.fromEntries(Object.entries(inputs).map(([key, value]) => [key, readBreakEvenNumber(key as BreakEvenField, value)])) as Record<BreakEvenField, number | null>;
+  for (const group of breakEvenCostGroups) {
+    values[group] = costItems ? breakEvenCostTotal(group, costItems[group]) : readBreakEvenNumber(group, inputs[group] ?? "0");
+  }
+  const costTotals = { audioCost: values.audioCost, equipmentCost: values.equipmentCost };
   const invalid = (Object.keys(breakEvenFields) as BreakEvenField[]).filter((key) => values[key] === null && !(key === "capacity" && !inputs.capacity.trim()));
-  if (invalid.length) return { invalid, result: null };
+  if (invalid.length) return { invalid, costTotals, result: null };
   const numbers = values as Record<BreakEvenField, number>;
   const fixedCost = numbers.venueCost + numbers.audioCost + numbers.equipmentCost + numbers.otherCost;
   const feeBasisPoints = Math.round(numbers.feePercent * 100);
@@ -91,6 +142,7 @@ export function calculateBreakEven(inputs: BreakEvenInputs) {
   };
   return {
     invalid,
+    costTotals,
     result: {
       fixedCost, contributionPerTicket: contributionUnits / 10_000, breakEvenAttendance,
       exceedsCapacity: breakEvenAttendance !== null && values.capacity !== null && breakEvenAttendance > values.capacity,

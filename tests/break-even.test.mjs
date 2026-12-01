@@ -66,6 +66,31 @@ test("query parser validates bounds and share URLs preserve edited prices and un
   assert.equal(parseBreakEvenState(new URL(breakEvenSharePath(unknown), "https://matrix.test").searchParams, [venue]).inputs.venueCost, "");
 });
 
+test("itemized costs are added, shared with their names, and validated separately", () => {
+  const params = new URLSearchParams({
+    venueCost: "100000",
+    audioCostItems: JSON.stringify([["음향 & FOH", "200000"], ["조명", "150000"], ["미정", ""]]),
+    equipmentCostItems: JSON.stringify([["무선 마이크 / 2대", "50000"]]),
+  });
+  const state = parseBreakEvenState(params, []);
+  const calculation = calculateBreakEven(state.inputs, state.costItems);
+  assert.deepEqual(calculation.costTotals, { audioCost: 350000, equipmentCost: 50000 });
+  assert.equal(calculation.result.fixedCost, 500000);
+  assert.equal(calculation.result.breakEvenAttendance, 25);
+  const shared = new URL(breakEvenSharePath(state), "https://matrix.test");
+  assert.deepEqual(parseBreakEvenState(shared.searchParams, []), state);
+  state.costItems.equipmentCost[0].amount = "-1";
+  assert.deepEqual(calculateBreakEven(state.inputs, state.costItems).invalid, ["equipmentCost"]);
+});
+
+test("existing calculator links reopen with their original amounts and ticket price", () => {
+  const state = parseBreakEvenState(new URLSearchParams("venueCost=100000&audioCost=250000&equipmentCost=30000&ticketPrice=12345"), []);
+  assert.equal(state.costItems.audioCost[0].amount, "250000");
+  assert.equal(state.costItems.equipmentCost[0].amount, "30000");
+  assert.equal(state.inputs.ticketPrice, "12345");
+  assert.equal(calculateBreakEven(state.inputs, state.costItems).result.fixedCost, 380000);
+});
+
 test("minimum ticket count agrees with the first nonnegative rounded settlement", () => {
   for (const [fixed, ticket, fee, variable, expected] of [
     [29011, 30001, 3.3, 0, 1], // 990.033 won fee rounds down

@@ -2,23 +2,31 @@
 "use client";
 
 import { useLanguage } from "@/components/language-provider";
-import { useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import { useId, useRef, useState } from "react";
+import { ArrowLeft, Plus, X } from "lucide-react";
 import toolPage from "./tool-page.module.css";
 import {
-  breakEvenDays, breakEvenFields, breakEvenSharePath, breakEvenVenueCost, calculateBreakEven, parseBreakEvenState,
-  type BreakEvenDay, type BreakEvenField, type BreakEvenState, type BreakEvenVenue,
+  breakEvenCostGroups, breakEvenCostItemLimit, breakEvenCostNameLimit, breakEvenDays, breakEvenFields,
+  breakEvenSharePath, breakEvenVenueCost, calculateBreakEven, parseBreakEvenState, readBreakEvenNumber,
+  type BreakEvenCostGroup, type BreakEvenCostItem, type BreakEvenDay, type BreakEvenState, type BreakEvenVenue,
 } from "@/lib/break-even";
 import { formatWon } from "@/lib/venues";
 import styles from "@/app/tools/break-even/page.module.css";
+
+const costLabels = {
+  audioCost: { name: "담당 파트", example: "예: 음향 엔지니어", add: "인건비 추가" },
+  equipmentCost: { name: "장비명", example: "예: 무선 마이크", add: "장비 대여비 추가" },
+};
 
 export function BreakEvenCalculator({ venues, initial }: { venues: BreakEvenVenue[]; initial: BreakEvenState }) {
   const { href, t } = useLanguage();
   const [state, setState] = useState(initial);
   const [shareUrl, setShareUrl] = useState("");
   const [message, setMessage] = useState("");
+  const id = useId();
+  const newItemFocus = useRef<string | null>(null);
   const venue = venues.find((item) => item.slug === state.venue);
-  const { invalid, result } = calculateBreakEven(state.inputs);
+  const { invalid, costTotals, result } = calculateBreakEven(state.inputs, state.costItems);
   const rateText = state.day === "weekday" || state.day === "friday" ? venue?.prices.weekday : venue?.prices.weekend;
   const referenceCost = breakEvenVenueCost(venue, state.day);
 
@@ -32,6 +40,7 @@ export function BreakEvenCalculator({ venues, initial }: { venues: BreakEvenVenu
     const nextVenue = venues.find((item) => item.slug === slug);
     const cost = breakEvenVenueCost(nextVenue, day);
     update({
+      ...state,
       venue: slug,
       day,
       inputs: {
@@ -51,17 +60,70 @@ export function BreakEvenCalculator({ venues, initial }: { venues: BreakEvenVenu
       setMessage("아래 링크를 선택해 복사해 주세요.");
     }
   }
-  function field(key: BreakEvenField) {
+  function field(key: keyof BreakEvenState["inputs"], help?: string) {
     const config = breakEvenFields[key];
+    const helpId = `${id}-${key}-help`;
     return <label className={styles.field} key={key}>
       <span>{config.label}{key === "capacity" && " (선택)"}</span>
       <div><input type="number" inputMode={key === "feePercent" ? "decimal" : "numeric"}
-        min={key === "teams" ? 1 : 0} max={config.max} step={key === "feePercent" ? "0.01" : "1"}
+        min={key === "teams" ? 1 : 0} max={config.max} step={key === "ticketPrice" ? 500 : key === "feePercent" ? 0.01 : 1}
         value={state.inputs[key]} aria-invalid={invalid.includes(key)}
+        aria-describedby={help ? helpId : undefined}
         placeholder={key === "venueCost" ? "전체 대관비 입력" : key === "capacity" ? "미입력" : "0"}
         onChange={(event) => update({ ...state, inputs: { ...state.inputs, [key]: event.target.value } })} />
         <span>{config.unit}</span></div>
+      {help && <small id={helpId} className={styles.fieldHelp}>{help}</small>}
     </label>;
+  }
+  function setCostItems(group: BreakEvenCostGroup, items: BreakEvenCostItem[]) {
+    update({ ...state, costItems: { ...state.costItems, [group]: items } });
+  }
+  function costGroup(group: BreakEvenCostGroup) {
+    const items = state.costItems[group];
+    const config = breakEvenFields[group];
+    const labels = costLabels[group];
+    const total = costTotals[group];
+    const heading = `${id}-${group}`;
+    const addId = `${heading}-add`;
+
+    function editItem(itemId: string, key: "name" | "amount", value: string) {
+      setCostItems(group, items.map((item) => item.id === itemId ? { ...item, [key]: value } : item));
+    }
+
+    return <section key={group} className={styles.costGroup} aria-labelledby={heading}>
+      <div className={styles.costHeading}>
+        <h3 id={heading}>{config.label}</h3>
+        <span className={styles.costTotal}>소계 <strong>{total === null ? "—" : formatWon(total)}</strong></span>
+      </div>
+      {items.map((item, index) => <div className={styles.costRow} key={item.id}>
+        <label className={styles.field}><span>{labels.name}</span>
+          <div><input type="text" maxLength={breakEvenCostNameLimit} placeholder={labels.example} value={item.name}
+            ref={(input) => {
+              if (input && newItemFocus.current === item.id) {
+                newItemFocus.current = null;
+                input.focus();
+              }
+            }}
+            onChange={(event) => editItem(item.id, "name", event.target.value)} /></div>
+        </label>
+        <label className={styles.field}><span>금액</span>
+          <div><input type="number" inputMode="numeric" min={0} max={config.max} step={1} placeholder="0" value={item.amount}
+            aria-invalid={Boolean(item.amount) && readBreakEvenNumber(group, item.amount) === null}
+            onChange={(event) => editItem(item.id, "amount", event.target.value)} /><span>원</span></div>
+        </label>
+        <button type="button" className={`${styles.secondaryButton} ${styles.removeCost}`} aria-label={`${index + 1}번째 항목 삭제`}
+          onClick={() => {
+            setCostItems(group, items.filter((row) => row.id !== item.id));
+            document.getElementById(addId)?.focus();
+          }}><X size={16} aria-hidden="true" /></button>
+      </div>)}
+      <button id={addId} type="button" className={styles.secondaryButton} disabled={items.length >= breakEvenCostItemLimit}
+        onClick={() => {
+          const id = crypto.randomUUID();
+          newItemFocus.current = id;
+          setCostItems(group, [...items, { id, name: "", amount: "" }]);
+        }}><Plus size={16} aria-hidden="true" />{labels.add}</button>
+    </section>;
   }
 
   return <main className={toolPage.shell}>
@@ -73,7 +135,7 @@ export function BreakEvenCalculator({ venues, initial }: { venues: BreakEvenVenu
     <div className={styles.layout}>
       <div className={styles.form}>
         <section className={styles.section}>
-          <h2>공연장과 대관료</h2>
+          <h2>공연장과 제작비</h2>
           <div className={styles.fields}>
             <label className={styles.field}><span>공연장</span><select value={state.venue} onChange={(event) => selectVenue(event.target.value, state.day)}>
               <option value="">직접 입력</option>{venues.map((item) => <option value={item.slug} key={item.slug}>{item.name}</option>)}
@@ -96,13 +158,25 @@ export function BreakEvenCalculator({ venues, initial }: { venues: BreakEvenVenu
               {!venue.seatedCapacity && !venue.standingCapacity ? `${venue.capacity}명` : ""}. 판매 가능한 입장권 수는 아래에 직접 입력해 주세요.
             </p>}
           </div>}
-          <div className={styles.fields}>{field("venueCost")}{field("audioCost")}{field("equipmentCost")}{field("otherCost")}</div>
+          <div className={styles.fields}>{field("venueCost")}{field("otherCost")}</div>
+          <div className={styles.costGroups}>{breakEvenCostGroups.map(costGroup)}</div>
           <p className={styles.help}>각 비용에는 실제 지출할 세금·추가시간 비용을 포함해 주세요. 대관료에 포함된 장비와 인건비는 중복해서 더하지 않습니다.</p>
         </section>
         <section className={styles.section}>
-          <h2>티켓과 관객</h2>
-          <div className={styles.fields}>{field("ticketPrice")}{field("attendance")}{field("perAttendeeCost")}{field("feePercent")}{field("capacity")}{field("teams")}</div>
-          <p className={styles.help}>추가 비용은 관객마다 발생하는 음료·소모품 등을 입력합니다. 수수료는 전체 티켓 매출에 적용하고 원 단위로 반올림합니다.</p>
+          <h2>티켓 판매</h2>
+          <div className={`${styles.fields} ${styles.ticketFields}`}>
+            {field("ticketPrice", "화살표로 500원씩 조절할 수 있습니다.")}
+            {field("attendance", "실제로 팔릴 것으로 예상하는 티켓 수입니다.")}
+            {field("capacity", "판매할 수 있는 티켓의 상한입니다.")}
+          </div>
+        </section>
+        <section className={styles.section}>
+          <h2>판매 비용과 팀별 분담</h2>
+          <div className={`${styles.fields} ${styles.ticketFields}`}>
+            {field("feePercent", "전체 티켓 매출에 적용되며 원 단위로 반올림합니다.")}
+            {field("perAttendeeCost", "음료·소모품 등 관객마다 드는 비용입니다.")}
+            {field("teams", "고정비와 적자를 나눌 팀의 수입니다.")}
+          </div>
         </section>
       </div>
       <aside className={styles.results} aria-label="손익 계산 결과">
@@ -132,7 +206,7 @@ export function BreakEvenCalculator({ venues, initial }: { venues: BreakEvenVenu
           <button type="button" className={styles.reset} onClick={() => update(parseBreakEvenState(new URLSearchParams({ venue: state.venue, day: state.day }), venues))}>입력 초기화</button></div>
         {message && <p role="status" className={styles.help}>{message}</p>}
         {shareUrl && <label className={styles.share}><span>공유 링크</span><input readOnly value={shareUrl} onFocus={(event) => event.target.select()} /></label>}
-        <p className={styles.help}>공유 링크에는 입력한 금액과 관객 수가 포함됩니다.</p>
+        <p className={styles.help}>공유 링크에는 입력한 비용 항목, 금액, 관객 수가 포함됩니다.</p>
       </aside>
     </div>
   </main>;
