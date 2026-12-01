@@ -7,6 +7,7 @@ import { audioToolCount, externalAudioTools, getAudioToolkit, planningTools } fr
 import { PublicImage } from "@/components/public-image";
 import { ResourceCategoryNav } from "@/components/resource-category-nav";
 import { CollectionViewToggle } from "@/components/collection-view-toggle";
+import { ToolkitAccess, ToolkitAction } from "@/components/toolkit-access";
 import styles from "./resource-directory.module.css";
 
 export async function ResourceDirectory({ kind = "sites" }: { kind?: "sites" | "toolkit" }) {
@@ -14,7 +15,7 @@ export async function ResourceDirectory({ kind = "sites" }: { kind?: "sites" | "
 
   const [tools, { locale }] = await Promise.all([getAudioToolkit(), requestLanguage()]);
   return (
-    <PublicDataLanguage data={tools.map(tool => tool.developerName)}><main className={styles.directory} id="resources-top">
+    <PublicDataLanguage data={tools.map(tool => tool.developerName)}><ToolkitAccess><main className={styles.directory} id="resources-top">
       <header className={styles.heading}>
         <h1>Audio Toolkit</h1>
         <p className={styles.intro}>MATRIX 제작 도구와 라이더 작성, 음향 측정, 공연·예배 운영에 쓰는 외부 도구를 모았습니다.</p>
@@ -25,37 +26,48 @@ export async function ResourceDirectory({ kind = "sites" }: { kind?: "sites" | "
             <header className={styles.sectionHeading}><h2 id="performance-planning-title">공연 준비 <small>{planningTools.length}</small></h2></header>
             <ul className={`${styles.siteList} ${styles.planningList}`}>{planningTools.map(tool => <li key={tool.href} className={styles.site}>
               <div className={styles.siteInfo}><h3>{tool.name}</h3><p>{tool.description}</p></div>
-              <Link href={tool.href} className={styles.visit} aria-label={`${tool.name} 시작하기`}>시작하기 <ArrowRight aria-hidden="true" /></Link>
+              <ToolkitAction href={tool.href} className={styles.visit} label={`${tool.name} 시작하기`}>시작하기 <ArrowRight aria-hidden="true" /></ToolkitAction>
             </li>)}</ul>
           </section>
           <section id="audio-toolkit" aria-labelledby="audio-toolkit-title" className={styles.toolkit}>
             <header className={styles.sectionHeading}><h2 id="audio-toolkit-title">MATRIX 제작 도구 <small>{tools.length}</small></h2></header>
             <ul className={styles.toolList}>
-              {tools.map(tool => <li key={tool.id} className={`${styles.toolCard} market-venue-card`}>
-                <div className={`market-card-photo ${styles.toolPhoto}`}><a href={tool.href} target="_blank" rel="noopener noreferrer" aria-label={tool.downloadHref ? `${tool.name} 소개 (새 탭)` : `${tool.name} 실행 (새 탭)`}><PublicImage src={tool.thumbnail} alt="" width={1280} height={720} sizes="(max-width: 600px) 100vw, (max-width: 1179px) 50vw, 400px" /></a></div>
-                <div className={`${styles.toolCopy} market-card-copy`}>
-                <div className={styles.toolHeading}>
-                  <div>
-                    <h3>{tool.name}</h3>
-                    {tool.subtitle && <small className={styles.toolSubtitle}>{tool.subtitle}</small>}
+              {tools.map(tool => {
+                const cardId = `tool-${tool.id}`;
+                const returnTo = `/toolkit#${cardId}`;
+                const thumbnail = <PublicImage src={tool.thumbnail} alt="" width={1280} height={720} sizes="(max-width: 600px) 100vw, (max-width: 1179px) 50vw, 400px" />;
+                return <li id={cardId} key={tool.id} className={`${styles.toolCard} market-venue-card`}>
+                  <div className={`market-card-photo ${styles.toolPhoto}`}>
+                    {tool.downloadHref
+                      ? <a href={tool.href} target="_blank" rel="noopener noreferrer" aria-label={`${tool.name} 소개 (새 탭)`}>{thumbnail}</a>
+                      : <ToolkitAction href={tool.href} returnTo={returnTo} label={`${tool.name} 실행`} newTab>{thumbnail}</ToolkitAction>}
                   </div>
-                  {tool.tutorialHref && (
-                    <a href={typeof tool.tutorialHref === "string" ? tool.tutorialHref : tool.tutorialHref[locale]} target="_blank" rel="noopener noreferrer" className={styles.toolTutorial}>
-                      튜토리얼 동영상 보기 <ArrowUpRight aria-hidden="true" />
-                    </a>
-                  )}
-                </div>
-                <p>{tool.description}</p>
-                <div className={styles.toolFooter}>
-                <div className={styles.toolDeveloper}><span>개발자</span>{tool.developerHref ? <a href={tool.developerHref} aria-label={`${tool.developerName} 엔지니어 프로필`}>{tool.developerName}<ArrowRight aria-hidden="true" /></a> : <strong>{tool.developerName}</strong>}</div>
-                <div className={styles.toolActions}>
-                  {tool.overviewHref && <a href={tool.overviewHref} target="_blank" rel="noopener noreferrer" className={styles.toolDownload} aria-label={`${tool.name} 소개 (새 탭)`}>소개 보기<ArrowUpRight aria-hidden="true" /></a>}
-                  <a href={tool.href} target="_blank" rel="noopener noreferrer" className={styles.toolLaunch} aria-label={tool.downloadHref ? `${tool.name} 소개 (새 탭)` : `${tool.name} 실행 (새 탭)`}>{tool.downloadHref ? "소개 보기" : "실행하기"}<ArrowUpRight aria-hidden="true" /></a>
-                  {tool.downloadHref && <a href={tool.downloadHref} target="_blank" rel="noopener noreferrer" className={styles.toolDownload} aria-label={`${tool.name} 다운로드 (새 탭)`}>다운로드<ArrowUpRight aria-hidden="true" /></a>}
-                </div>
-                </div>
-                </div>
-              </li>)}
+                  <div className={`${styles.toolCopy} market-card-copy`}>
+                  <div className={styles.toolHeading}>
+                    <div>
+                      <h3>{tool.name}</h3>
+                      {tool.subtitle && <small className={styles.toolSubtitle}>{tool.subtitle}</small>}
+                    </div>
+                    {tool.tutorialHref && (
+                      <a href={typeof tool.tutorialHref === "string" ? tool.tutorialHref : tool.tutorialHref[locale]} target="_blank" rel="noopener noreferrer" className={styles.toolTutorial}>
+                        튜토리얼 동영상 보기 <ArrowUpRight aria-hidden="true" />
+                      </a>
+                    )}
+                  </div>
+                  <p>{tool.description}</p>
+                  <div className={styles.toolFooter}>
+                  <div className={styles.toolDeveloper}><span>개발자</span>{tool.developerHref ? <a href={tool.developerHref} aria-label={`${tool.developerName} 엔지니어 프로필`}>{tool.developerName}<ArrowRight aria-hidden="true" /></a> : <strong>{tool.developerName}</strong>}</div>
+                  <div className={styles.toolActions}>
+                    {tool.overviewHref && <a href={tool.overviewHref} target="_blank" rel="noopener noreferrer" className={styles.toolDownload} aria-label={`${tool.name} 소개 (새 탭)`}>소개 보기<ArrowUpRight aria-hidden="true" /></a>}
+                    {tool.downloadHref
+                      ? <a href={tool.href} target="_blank" rel="noopener noreferrer" className={styles.toolLaunch} aria-label={`${tool.name} 소개 (새 탭)`}>소개 보기<ArrowUpRight aria-hidden="true" /></a>
+                      : <ToolkitAction href={tool.href} returnTo={returnTo} className={styles.toolLaunch} label={`${tool.name} 실행`} newTab>실행하기<ArrowUpRight aria-hidden="true" /></ToolkitAction>}
+                    {tool.downloadHref && <ToolkitAction href={tool.downloadHref} returnTo={returnTo} className={styles.toolDownload} label={`${tool.name} 다운로드`} newTab>다운로드<ArrowUpRight aria-hidden="true" /></ToolkitAction>}
+                  </div>
+                  </div>
+                  </div>
+                </li>;
+              })}
             </ul>
           </section>
           <section id="external-audio-tools" aria-labelledby="external-audio-tools-title" className={styles.section}>
@@ -78,7 +90,7 @@ export async function ResourceDirectory({ kind = "sites" }: { kind?: "sites" | "
           </section>
           <a href="#resources-top" className={styles.backToTop}>맨 위로 <ArrowUpRight aria-hidden="true" /></a>
         </div>
-    </main></PublicDataLanguage>
+    </main></ToolkitAccess></PublicDataLanguage>
   );
 }
 
@@ -138,20 +150,20 @@ export function ResourcePreview() {
             <Link href="/toolkit" className={styles.previewAll}>Audio Toolkit 보기 <ArrowRight aria-hidden="true" /></Link>
           </header>
           <p className={styles.previewIntro}>공연 준비, 음향 측정, 현장 운영에 쓰는 도구를 모았습니다.</p>
-          <ul className={styles.previewTools}>
+          <ToolkitAccess><ul className={styles.previewTools}>
             {planningTools.map(tool => {
               const { icon: Icon, description } = planningPreviews[tool.href];
               return (
                 <li key={tool.href}>
-                  <Link href={tool.href} className={styles.previewTool}>
+                  <ToolkitAction href={tool.href} label={`${tool.name} 시작하기`} className={styles.previewTool}>
                     <Icon className={styles.previewToolIcon} aria-hidden="true" />
                     <div><strong>{tool.name}</strong><p>{description}</p></div>
                     <ArrowRight className={styles.previewArrow} aria-hidden="true" />
-                  </Link>
+                  </ToolkitAction>
                 </li>
               );
             })}
-          </ul>
+          </ul></ToolkitAccess>
         </section>
         <section className={styles.previewPanel} aria-labelledby="resource-preview-title">
           <header className={styles.previewHeading}>

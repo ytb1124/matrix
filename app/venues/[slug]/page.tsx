@@ -29,6 +29,7 @@ import { getPublicSupabaseConfig } from "@/lib/venue-data";
 import { VenueCorrectionForm } from "@/components/venue-correction-form";
 import { FavoriteButton } from "@/components/favorite-button";
 import { KoreanAddress } from "@/components/language-provider";
+import { ToolkitAccess, ToolkitAction } from "@/components/toolkit-access";
 
 type Props = { params: Promise<{ slug: string }> };
 export const dynamic = "force-dynamic";
@@ -473,10 +474,10 @@ export default async function VenueDetail({ params }: Props) {
               {representative !== null && <CostCalculator venue={venue} />}
               <section className={styles.contact}>
                 <h2>이 공연장에서 공연 준비하기</h2>
-                <div className={styles.preparationActions}>
-                  <a href={`/tools/break-even?venue=${encodeURIComponent(venue.slug)}`}>공연 손익분기 계산하기<ArrowRight aria-hidden="true" /></a>
-                  <a href={`/tools/rider?venue=${encodeURIComponent(venue.slug)}`}>테크니컬 라이더 만들기<ArrowRight aria-hidden="true" /></a>
-                </div>
+                <ToolkitAccess><div className={styles.preparationActions}>
+                  <ToolkitAction href={`/tools/break-even?venue=${encodeURIComponent(venue.slug)}`} label="공연 손익분기 계산하기">공연 손익분기 계산하기<ArrowRight aria-hidden="true" /></ToolkitAction>
+                  <ToolkitAction href={`/tools/rider?venue=${encodeURIComponent(venue.slug)}`} label="테크니컬 라이더 만들기">테크니컬 라이더 만들기<ArrowRight aria-hidden="true" /></ToolkitAction>
+                </div></ToolkitAccess>
               </section>
               <section id="venue-sources" className="detail-source">
                 <h2>정보 출처</h2>
