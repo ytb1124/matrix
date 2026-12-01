@@ -13,9 +13,10 @@ export const requestLanguage = cache(async () => {
   return { locale: locale as "ko" | "en", path, dictionary, t: (text: string) => translateText(text, locale, dictionary) };
 });
 
-export async function localizedMetadata(metadata: Metadata, publicData?: unknown): Promise<Metadata> {
+export async function localizedMetadata(metadata: Metadata, publicData?: unknown, canonicalPath?: string): Promise<Metadata> {
   const language = await requestLanguage();
-  const { locale, path } = language;
+  const { locale } = language;
+  const path = canonicalPath ?? language.path;
   const dictionary = locale === "en" && publicData
     ? { ...language.dictionary, ...await translationsForPublicData(publicData) }
     : language.dictionary;

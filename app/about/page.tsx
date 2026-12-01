@@ -41,4 +41,7 @@ export default async function AboutPage() {
   );
 }
 
-export async function generateMetadata(): Promise<Metadata> { return localizedMetadata(pageMetadata); }
+export async function generateMetadata(): Promise<Metadata> {
+  // The home page renders this same content at the canonical address.
+  return localizedMetadata(pageMetadata, undefined, "/");
+}
