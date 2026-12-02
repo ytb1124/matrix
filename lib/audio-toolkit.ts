@@ -53,7 +53,7 @@ export const audioTools: readonly AudioTool[] = [
     subtitle: "Audio to MIDI Converter",
     href: "https://taebin.link/ko/projects/passaggio",
     tutorialHref: { ko: "https://youtu.be/PsU7oFiptLc", en: "https://youtu.be/6WiqEygASok" },
-    downloadHref: "https://github.com/ytb1124/passaggio/releases/tag/v0.3.1",
+    downloadHref: "https://github.com/ytb1124/passaggio/releases/latest",
     description: "오디오를 MIDI로 변환하고, 편집·미리 듣기·MIDI 내보내기를 지원하는 도구입니다.",
     developerId: "173b85bb-d701-41f4-88c5-07514dbde825",
     developerName: "유태빈",
