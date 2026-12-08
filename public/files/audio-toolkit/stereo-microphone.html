@@ -51,9 +51,9 @@
             <div>
                 <h1 class="text-lg font-bold text-white tracking-tight flex items-center gap-2">
                     Stereo Mic & Preamp Gain Calculator
-                    <span class="text-xs font-semibold px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">v3.0 Ultimate</span>
+                    <span class="text-xs font-semibold px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">v3.2 Pro</span>
                 </h1>
-                <p class="text-xs text-slate-400">현장 사진 업로드, 마이크 동적 일러스트 및 인터랙티브 드래그 시뮬레이션</p>
+                <p class="text-xs text-slate-400">현장 사진 분석, 지향성 기반 SRA 음장 연산 및 인터랙티브 드래그 시뮬레이션</p>
             </div>
         </div>
         <div class="hidden lg:flex items-center space-x-4 text-xs text-slate-400 bg-slate-950/60 px-4 py-2 rounded-lg border border-slate-800">
@@ -72,7 +72,7 @@
 
             <!-- SECTION 0: PHOTO UPLOAD & AI -->
             <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-xl space-y-3 relative overflow-hidden">
-                <div class="absolute -right-4 -top-4 text-slate-800 opacity-20 transform rotate-12">
+                <div class="absolute -right-4 -top-4 text-slate-800 opacity-20 transform rotate-12 pointer-events-none">
                     <i class="fa-solid fa-camera text-9xl"></i>
                 </div>
                 <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2 relative z-10">
@@ -81,7 +81,7 @@
                 
                 <div class="flex items-center justify-between relative z-10">
                     <label class="text-xs text-slate-300 font-medium">무대/악기 사진 업로드 (HEIC 지원)</label>
-                    <input type="file" id="photo-upload" accept="image/*, .heic, .HEIC" class="hidden">
+                    <input type="file" id="photo-upload" accept="image/*, .heic, .HEIC, .heif, .HEIF" class="hidden">
                     <button onclick="document.getElementById('photo-upload').click()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs px-3 py-1.5 rounded-lg font-medium transition shadow">
                         <i class="fa-solid fa-folder-open mr-1"></i> 사진 선택
                     </button>
@@ -91,8 +91,24 @@
                     <i class="fa-solid fa-circle-notch fa-spin"></i> HEIC 이미지 변환 중...
                 </div>
 
-                <div class="flex gap-2 relative z-10 pt-1">
-                    <input type="password" id="gemini-api-key" placeholder="Gemini API Key (입력 시 AI 멀티모달 정밀 분석)" class="w-full bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-lg px-3 py-2 outline-none focus:border-blue-500">
+                <div id="photo-error-box" class="hidden text-xs text-red-200 font-medium flex items-start justify-between gap-2 bg-red-950/60 p-2.5 rounded-lg border border-red-700/70 relative z-10">
+                    <div class="flex items-start gap-2">
+                        <i class="fa-solid fa-triangle-exclamation text-red-400 mt-0.5 shrink-0"></i>
+                        <span id="photo-error-text">선택한 이미지 파일이 손상되어 불러올 수 없습니다.</span>
+                    </div>
+                    <button type="button" onclick="document.getElementById('photo-error-box').classList.add('hidden')" class="text-red-400 hover:text-red-200 shrink-0 px-1" title="닫기">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-2 relative z-10 pt-1">
+                    <input type="password" id="gemini-api-key" placeholder="Gemini API Key (선택 입력 시 멀티모달 정밀 분석)" class="w-full bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-lg px-3 py-2 outline-none focus:border-blue-500">
+                    <select id="gemini-model-select" title="공식 Gemini API 모델 선택" class="sm:w-48 shrink-0 bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-2 outline-none focus:border-blue-500 font-mono">
+                        <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+                        <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+                        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+                        <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                    </select>
                 </div>
                 
                 <div class="flex gap-2 relative z-10 pt-1">
@@ -134,11 +150,14 @@
 
             <!-- SECTION 1: MIC SELECTOR -->
             <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-xl">
-                <div class="flex justify-between items-center mb-3">
+                <div class="flex justify-between items-center mb-3 gap-2">
                     <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
                         <i class="fa-solid fa-microphone text-blue-400"></i> 1. 마이크 브랜드 & 모델
                     </h2>
-                    <span id="mic-badge" class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono border border-slate-700">Neumann KM184</span>
+                    <div class="flex items-center gap-1.5">
+                        <button id="pad-toggle-btn" onclick="toggleMicPad()" class="hidden text-[11px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono border border-slate-700 transition" title="마이크 내장 감쇠 패드(Pre-attenuation) 전환">Pad: OFF</button>
+                        <span id="mic-badge" class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono border border-slate-700">Neumann KM 184</span>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-3 gap-3 mb-3">
@@ -157,11 +176,30 @@
                 </div>
 
                 <div class="bg-slate-950/70 border border-slate-800/80 rounded-lg p-3 grid grid-cols-4 gap-2 text-center text-xs">
-                    <div><div class="text-slate-500 text-[10px] mb-0.5">감도</div><div id="spec-sensitivity" class="font-bold font-mono text-blue-400">15.0 mV/Pa</div></div>
-                    <div><div class="text-slate-500 text-[10px] mb-0.5">자체 노이즈</div><div id="spec-noise" class="font-bold font-mono text-slate-300">16 dBA</div></div>
-                    <div><div class="text-slate-500 text-[10px] mb-0.5">최대 음압</div><div id="spec-maxspl" class="font-bold font-mono text-amber-400">138 dB</div></div>
-                    <div><div class="text-slate-500 text-[10px] mb-0.5">지향성</div><div id="spec-pattern" class="font-bold text-emerald-400">Cardioid</div></div>
+                    <div>
+                        <div class="text-slate-500 text-[10px] mb-0.5">감도</div>
+                        <div id="spec-sensitivity" class="font-bold font-mono text-blue-400">15.0 mV/Pa</div>
+                        <div id="spec-sensitivity-sub" class="text-[9px] text-slate-500 mt-0.5">1 kHz / 1 kΩ</div>
+                    </div>
+                    <div>
+                        <div class="text-slate-500 text-[10px] mb-0.5">자체 노이즈</div>
+                        <div id="spec-noise" class="font-bold font-mono text-slate-300">13 dB-A</div>
+                        <div class="text-[9px] text-slate-500 mt-0.5">IEC 60268-1</div>
+                    </div>
+                    <div>
+                        <div class="text-slate-500 text-[10px] mb-0.5">최대 음압</div>
+                        <div id="spec-maxspl" class="font-bold font-mono text-amber-400">138 dB</div>
+                        <div id="spec-maxspl-sub" class="text-[9px] text-slate-500 mt-0.5">THD 0.5%</div>
+                    </div>
+                    <div>
+                        <div class="text-slate-500 text-[10px] mb-0.5">지향성</div>
+                        <div id="spec-pattern" class="font-bold text-emerald-400">Cardioid</div>
+                        <div id="spec-pattern-sub" class="text-[9px] text-slate-500 mt-0.5">고정 지향성</div>
+                    </div>
                 </div>
+
+                <!-- 프리셋-마이크 지향성 호환성 안내 배너 -->
+                <div id="mic-compatibility-notice" class="hidden mt-3 p-2.5 rounded-lg border text-xs leading-relaxed"></div>
             </div>
 
             <!-- SECTION 2: GEOMETRY & MOUNTING -->
@@ -191,19 +229,33 @@
                         </div>
                         <input type="range" id="slider-distance" min="0.5" max="10" step="0.1" value="2.5" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer slider-thumb">
                     </div>
-                    <div>
-                        <div class="flex justify-between text-xs mb-1">
-                            <span class="text-slate-400">마이크 간격 (Spacing) <span class="text-emerald-400">[캔버스 하단 드래그]</span></span>
-                            <span id="val-spacing" class="font-mono text-emerald-400 font-bold">17.0 cm</span>
+                    <div id="standard-stereo-controls" class="space-y-3">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-slate-400">마이크 간격 (Spacing) <span class="text-emerald-400">[캔버스 하단 드래그]</span></span>
+                                <span id="val-spacing" class="font-mono text-emerald-400 font-bold">17 cm</span>
+                            </div>
+                            <input type="range" id="slider-spacing" min="0" max="100" step="1" value="17" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer slider-thumb">
                         </div>
-                        <input type="range" id="slider-spacing" min="0" max="100" step="1" value="17" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer slider-thumb">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-slate-400">마이크 각도 (Angle) <span class="text-amber-400">[캔버스 상단 드래그]</span></span>
+                                <span id="val-angle" class="font-mono text-amber-400 font-bold">110°</span>
+                            </div>
+                            <input type="range" id="slider-angle" min="0" max="180" step="1" value="110" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer slider-thumb">
+                        </div>
                     </div>
-                    <div>
-                        <div class="flex justify-between text-xs mb-1">
-                            <span class="text-slate-400">마이크 각도 (Angle) <span class="text-amber-400">[캔버스 상단 드래그]</span></span>
-                            <span id="val-angle" class="font-mono text-amber-400 font-bold">110°</span>
+                    <!-- M/S 전용 Side 레벨 (스테레오 폭) 컨트롤 -->
+                    <div id="ms-stereo-controls" class="hidden space-y-2 bg-purple-950/20 border border-purple-800/40 p-2.5 rounded-lg">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-purple-300 font-medium">M/S Side 레벨 (Width) <span class="text-amber-400">[Side 로브 드래그]</span></span>
+                            <span id="val-ms-side" class="font-mono text-purple-300 font-bold">+0.0 dB</span>
                         </div>
-                        <input type="range" id="slider-angle" min="0" max="180" step="5" value="110" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer slider-thumb">
+                        <input type="range" id="slider-ms-side" min="-6" max="6" step="0.5" value="0" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer slider-thumb">
+                        <div class="flex justify-between text-[10px] text-slate-400">
+                            <span>배치: Coincident (0 cm) · Mid 0° / Side 90°</span>
+                            <span>-6dB(좁음) ~ +6dB(넓음)</span>
+                        </div>
                     </div>
                 </div>
 
@@ -243,16 +295,16 @@
                 <div>
                     <div class="flex justify-between text-xs mb-1">
                         <span class="text-slate-400">음원의 1m 거리 Peak SPL</span>
-                        <span id="val-sourcespl" class="font-mono text-emerald-400 font-bold">115.0 dB SPL</span>
+                        <span id="val-sourcespl" class="font-mono text-emerald-400 font-bold">118.0 dB SPL</span>
                     </div>
-                    <input type="range" id="slider-sourcespl" min="60" max="140" step="1" value="115" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer slider-thumb">
+                    <input type="range" id="slider-sourcespl" min="60" max="140" step="1" value="118" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer slider-thumb">
                 </div>
 
                 <div class="bg-slate-950 border border-slate-800 rounded-lg p-3 space-y-2.5">
                     <div class="flex items-center justify-between px-2 pt-1">
                         <div>
                             <div class="text-xs font-semibold text-slate-300">권장 콘솔 프리앰프 게인:</div>
-                            <div class="text-[11px] text-slate-500">타겟 레벨: -18 dBFS (+4 dBu)</div>
+                            <div id="calc-headroom-info" class="text-[11px] text-slate-500">타겟 레벨: -18 dBFS (+4 dBu)</div>
                         </div>
                         <div id="calc-target-gain" class="text-2xl font-black font-mono text-emerald-400 bg-emerald-950/40 border border-emerald-800/60 px-3 py-1 rounded-lg">
                             +27.5 dB
@@ -288,13 +340,13 @@
                     
                     <!-- Overlay Legend -->
                     <div class="absolute bottom-3 left-3 bg-slate-900/80 backdrop-blur-md border border-slate-800 p-2.5 rounded-lg text-[11px] text-slate-300 space-y-1 shadow-lg pointer-events-none">
-                        <div class="flex items-center space-x-2">
+                        <div id="legend-mic-labels" class="flex items-center space-x-2">
                             <span class="w-3 h-3 rounded-full bg-blue-500 inline-block"></span>
                             <span>Left Mic (Ch 1)</span>
                             <span class="w-3 h-3 rounded-full bg-red-500 inline-block ml-2"></span>
                             <span>Right Mic (Ch 2)</span>
                         </div>
-                        <div class="text-[10px] text-amber-400">💡 마이크 캡슐 테두리를 마우스로 드래그하여 조절하세요.</div>
+                        <div id="legend-tip" class="text-[10px] text-amber-400">💡 마이크 상단(노랑)을 드래그하면 각도, 하단(초록)을 드래그하면 간격이 조절됩니다.</div>
                     </div>
                 </div>
             </div>
@@ -307,19 +359,19 @@
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
                     <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl">
                         <div class="text-slate-500 text-xs mb-1">녹음 각도 (SRA)</div>
-                        <div id="metric-sra" class="text-lg font-black font-mono text-amber-400">92°</div>
+                        <div id="metric-sra" class="text-lg font-black font-mono text-amber-400">96°</div>
                     </div>
                     <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl">
                         <div class="text-slate-500 text-xs mb-1">최대 시간차 (ITD)</div>
-                        <div id="metric-itd" class="text-lg font-black font-mono text-cyan-400">0.50 ms</div>
+                        <div id="metric-itd" class="text-lg font-black font-mono text-cyan-400">0.37 ms</div>
                     </div>
                     <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl">
                         <div class="text-slate-500 text-xs mb-1">최대 레벨차 (ILD)</div>
-                        <div id="metric-ild" class="text-lg font-black font-mono text-indigo-400">9.5 dB</div>
+                        <div id="metric-ild" class="text-lg font-black font-mono text-indigo-400">8.2 dB</div>
                     </div>
                     <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl">
                         <div class="text-slate-500 text-xs mb-1">스테레오 방식</div>
-                        <div id="metric-type" class="text-sm font-bold text-emerald-400 mt-1">혼합형</div>
+                        <div id="metric-type" class="text-sm font-bold text-emerald-400 mt-1">혼합형 (시간+레벨차)</div>
                     </div>
                 </div>
             </div>
@@ -330,43 +382,261 @@
 
     <!-- SCRIPT LOGIC -->
     <script>
+        // 제조사 공식 매뉴얼(데이터시트) 기반 마이크 사양 데이터베이스
+        // patternMode: "fixed" (고정 캡슐) | "switchable" (본체 지향성 스위치) | "capsule" (교체형 모듈 캡슐)
+        // maxSpl: 기본(Pad OFF) 상태의 최대 음압(dB SPL), padDb: 내장 패드 감쇠량(dB)
+        // patternSpecs: 지향성/캡슐 교체에 따라 감도·자체노이즈·최대음압이 달라지는 모델의 공식 사양
         const MIC_DATABASE = {
             Neumann: [
-                { model: "KM184", sensitivity: 15.0, noise: 16, maxSpl: 138, pattern: "Cardioid" },
-                { model: "KM183", sensitivity: 12.0, noise: 13, maxSpl: 140, pattern: "Omni" },
-                { model: "KM185", sensitivity: 10.0, noise: 15, maxSpl: 142, pattern: "Hypercardioid" },
-                { model: "U87 Ai", sensitivity: 28.0, noise: 12, maxSpl: 127, pattern: "Multi", patterns: ["Omni", "Cardioid", "Figure8"] },
-                { model: "TLM 103", sensitivity: 23.0, noise: 7, maxSpl: 138, pattern: "Cardioid" },
-                { model: "TLM 170 R", sensitivity: 8.0, noise: 14, maxSpl: 144, pattern: "Multi", patterns: ["Omni", "Wide-Cardioid", "Cardioid", "Hypercardioid", "Figure8"] }
+                { model: "KM 184", sensitivity: 15.0, noise: 13, maxSpl: 138, padDb: 0, thdNote: "THD 0.5%", patternMode: "fixed", pattern: "Cardioid" },
+                { model: "KM 183", sensitivity: 12.0, noise: 13, maxSpl: 140, padDb: 0, thdNote: "THD 0.5%", patternMode: "fixed", pattern: "Omni" },
+                { model: "KM 185", sensitivity: 10.0, noise: 15, maxSpl: 142, padDb: 0, thdNote: "THD 0.5%", patternMode: "fixed", pattern: "Hypercardioid" },
+                {
+                    model: "U 87 Ai",
+                    sensitivity: 28.0,
+                    noise: 12,
+                    maxSpl: 117,
+                    padDb: 10,
+                    thdNote: "THD 0.5%",
+                    patternMode: "switchable",
+                    pattern: "Multi",
+                    defaultPattern: "Cardioid",
+                    patterns: ["Cardioid", "Omni", "Figure8"],
+                    patternSpecs: {
+                        Cardioid: { sensitivity: 28.0, noise: 12, maxSpl: 117 },
+                        Omni: { sensitivity: 20.0, noise: 15, maxSpl: 120 },
+                        Figure8: { sensitivity: 22.0, noise: 14, maxSpl: 119 }
+                    }
+                },
+                { model: "TLM 103", sensitivity: 23.0, noise: 7, maxSpl: 138, padDb: 0, thdNote: "THD 0.5%", patternMode: "fixed", pattern: "Cardioid" },
+                { model: "TLM 170 R", sensitivity: 8.0, noise: 14, maxSpl: 144, padDb: 10, thdNote: "THD 0.5%", patternMode: "switchable", pattern: "Multi", defaultPattern: "Cardioid", patterns: ["Omni", "Wide-Cardioid", "Cardioid", "Hypercardioid", "Figure8"] }
             ],
             DPA: [
-                { model: "4011A", sensitivity: 10.0, noise: 18, maxSpl: 159, pattern: "Cardioid" },
-                { model: "4006A", sensitivity: 40.0, noise: 15, maxSpl: 147, pattern: "Omni" },
-                { model: "4015A", sensitivity: 10.0, noise: 18, maxSpl: 159, pattern: "Wide-Cardioid" },
-                { model: "2011C", sensitivity: 10.0, noise: 20, maxSpl: 146, pattern: "Cardioid" }
+                {
+                    model: "4011A",
+                    sensitivity: 10.0,
+                    noise: 18,
+                    maxSpl: 139,
+                    padDb: 20,
+                    thdNote: "THD <1% (Peak 159)",
+                    patternMode: "capsule",
+                    pattern: "Multi",
+                    defaultPattern: "Cardioid",
+                    patterns: ["Cardioid", "Omni", "Wide-Cardioid", "Supercardioid"],
+                    capsuleLabels: {
+                        Cardioid: "Cardioid (MMC4011)",
+                        Omni: "Omni (MMC4006)",
+                        "Wide-Cardioid": "Wide-Cardioid (MMC4015)",
+                        Supercardioid: "Supercardioid (MMC4018)"
+                    },
+                    patternSpecs: {
+                        Cardioid: { sensitivity: 10.0, noise: 18, maxSpl: 139 },
+                        Omni: { sensitivity: 40.0, noise: 15, maxSpl: 136 },
+                        "Wide-Cardioid": { sensitivity: 10.0, noise: 18, maxSpl: 139 },
+                        Supercardioid: { sensitivity: 10.0, noise: 18, maxSpl: 139 }
+                    }
+                },
+                {
+                    model: "4006A",
+                    sensitivity: 40.0,
+                    noise: 15,
+                    maxSpl: 136,
+                    padDb: 20,
+                    thdNote: "THD <1% (Peak 147)",
+                    patternMode: "capsule",
+                    pattern: "Multi",
+                    defaultPattern: "Omni",
+                    patterns: ["Omni", "Cardioid", "Wide-Cardioid", "Supercardioid"],
+                    capsuleLabels: {
+                        Omni: "Omni (MMC4006)",
+                        Cardioid: "Cardioid (MMC4011)",
+                        "Wide-Cardioid": "Wide-Cardioid (MMC4015)",
+                        Supercardioid: "Supercardioid (MMC4018)"
+                    },
+                    patternSpecs: {
+                        Omni: { sensitivity: 40.0, noise: 15, maxSpl: 136 },
+                        Cardioid: { sensitivity: 10.0, noise: 18, maxSpl: 139 },
+                        "Wide-Cardioid": { sensitivity: 10.0, noise: 18, maxSpl: 139 },
+                        Supercardioid: { sensitivity: 10.0, noise: 18, maxSpl: 139 }
+                    }
+                },
+                {
+                    model: "4015A",
+                    sensitivity: 10.0,
+                    noise: 18,
+                    maxSpl: 139,
+                    padDb: 20,
+                    thdNote: "THD <1% (Peak 159)",
+                    patternMode: "capsule",
+                    pattern: "Multi",
+                    defaultPattern: "Wide-Cardioid",
+                    patterns: ["Wide-Cardioid", "Cardioid", "Omni", "Supercardioid"],
+                    capsuleLabels: {
+                        "Wide-Cardioid": "Wide-Cardioid (MMC4015)",
+                        Cardioid: "Cardioid (MMC4011)",
+                        Omni: "Omni (MMC4006)",
+                        Supercardioid: "Supercardioid (MMC4018)"
+                    },
+                    patternSpecs: {
+                        "Wide-Cardioid": { sensitivity: 10.0, noise: 18, maxSpl: 139 },
+                        Cardioid: { sensitivity: 10.0, noise: 18, maxSpl: 139 },
+                        Omni: { sensitivity: 40.0, noise: 15, maxSpl: 136 },
+                        Supercardioid: { sensitivity: 10.0, noise: 18, maxSpl: 139 }
+                    }
+                },
+                {
+                    model: "2011C",
+                    sensitivity: 10.0,
+                    noise: 20,
+                    maxSpl: 137,
+                    padDb: 0,
+                    thdNote: "THD <1% (Peak 153)",
+                    patternMode: "capsule",
+                    pattern: "Multi",
+                    defaultPattern: "Cardioid",
+                    patterns: ["Cardioid", "Wide-Cardioid", "Omni"],
+                    capsuleLabels: {
+                        Cardioid: "Cardioid (MMC2011)",
+                        "Wide-Cardioid": "Wide-Cardioid (MMC2015)",
+                        Omni: "Omni (MMC4006)"
+                    },
+                    patternSpecs: {
+                        Cardioid: { sensitivity: 10.0, noise: 20, maxSpl: 137 },
+                        "Wide-Cardioid": { sensitivity: 10.0, noise: 18, maxSpl: 139 },
+                        Omni: { sensitivity: 40.0, noise: 15, maxSpl: 136 }
+                    }
+                }
             ],
             Shure: [
-                { model: "KSM141", sensitivity: 14.1, noise: 14, maxSpl: 139, pattern: "Multi", patterns: ["Omni", "Cardioid"] },
-                { model: "KSM44A", sensitivity: 29.8, noise: 4, maxSpl: 134, pattern: "Multi", patterns: ["Omni", "Cardioid", "Figure8"] },
-                { model: "SM81", sensitivity: 5.6, noise: 16, maxSpl: 136, pattern: "Cardioid" }
+                { model: "KSM141", sensitivity: 14.1, noise: 14, maxSpl: 134, padDb: 15, thdNote: "THD 1% (1 kΩ)", patternMode: "switchable", pattern: "Multi", defaultPattern: "Cardioid", patterns: ["Cardioid", "Omni"] },
+                {
+                    model: "KSM44A",
+                    sensitivity: 29.8,
+                    noise: 4,
+                    maxSpl: 131,
+                    padDb: 15,
+                    thdNote: "THD 1% (1 kΩ)",
+                    patternMode: "switchable",
+                    pattern: "Multi",
+                    defaultPattern: "Cardioid",
+                    patterns: ["Cardioid", "Omni", "Figure8"],
+                    patternSpecs: {
+                        Cardioid: { sensitivity: 29.8, noise: 4, maxSpl: 131 },
+                        Omni: { sensitivity: 14.8, noise: 6, maxSpl: 137 },
+                        Figure8: { sensitivity: 16.8, noise: 7.5, maxSpl: 136 }
+                    }
+                },
+                { model: "SM81", sensitivity: 5.6, noise: 16, maxSpl: 136, padDb: 10, thdNote: "THD 1% (1 kΩ)", patternMode: "fixed", pattern: "Cardioid" }
             ],
             AKG: [
-                { model: "C414 XLS", sensitivity: 23.0, noise: 6, maxSpl: 140, pattern: "Multi", patterns: ["Omni", "Wide-Cardioid", "Cardioid", "Hypercardioid", "Figure8"] },
-                { model: "C414 XLII", sensitivity: 23.0, noise: 6, maxSpl: 140, pattern: "Multi", patterns: ["Omni", "Wide-Cardioid", "Cardioid", "Hypercardioid", "Figure8"] },
-                { model: "C451 B", sensitivity: 9.0, noise: 18, maxSpl: 135, pattern: "Cardioid" },
-                { model: "C214", sensitivity: 20.0, noise: 13, maxSpl: 136, pattern: "Cardioid" },
-                { model: "C314", sensitivity: 20.0, noise: 8, maxSpl: 135, pattern: "Multi", patterns: ["Omni", "Cardioid", "Supercardioid", "Figure8"] }
+                { model: "C414 XLS", sensitivity: 23.0, noise: 6, maxSpl: 140, padDb: 18, thdNote: "THD 0.5%", patternMode: "switchable", pattern: "Multi", defaultPattern: "Cardioid", patterns: ["Omni", "Wide-Cardioid", "Cardioid", "Hypercardioid", "Figure8"] },
+                { model: "C414 XLII", sensitivity: 23.0, noise: 6, maxSpl: 140, padDb: 18, thdNote: "THD 0.5%", patternMode: "switchable", pattern: "Multi", defaultPattern: "Cardioid", patterns: ["Omni", "Wide-Cardioid", "Cardioid", "Hypercardioid", "Figure8"] },
+                { model: "C451 B", sensitivity: 9.0, noise: 18, maxSpl: 135, padDb: 20, thdNote: "THD 0.5%", patternMode: "fixed", pattern: "Cardioid" },
+                { model: "C214", sensitivity: 20.0, noise: 13, maxSpl: 136, padDb: 20, thdNote: "THD 0.5%", patternMode: "fixed", pattern: "Cardioid" },
+                { model: "C314", sensitivity: 20.0, noise: 8, maxSpl: 135, padDb: 20, thdNote: "THD 0.5%", patternMode: "switchable", pattern: "Multi", defaultPattern: "Cardioid", patterns: ["Omni", "Cardioid", "Supercardioid", "Figure8"] }
             ],
             Sennheiser: [
-                { model: "MKH 8040", sensitivity: 20.0, noise: 13, maxSpl: 142, pattern: "Cardioid" },
-                { model: "MKH 30", sensitivity: 25.0, noise: 13, maxSpl: 134, pattern: "Figure8" }
+                {
+                    model: "MKH 8040",
+                    sensitivity: 20.0,
+                    noise: 13,
+                    maxSpl: 142,
+                    padDb: 0,
+                    thdNote: "Max SPL",
+                    patternMode: "capsule",
+                    pattern: "Multi",
+                    defaultPattern: "Cardioid",
+                    patterns: ["Cardioid", "Omni", "Wide-Cardioid", "Supercardioid"],
+                    capsuleLabels: {
+                        Cardioid: "Cardioid (MKHC 8040)",
+                        Omni: "Omni (MKHC 8020)",
+                        "Wide-Cardioid": "Wide-Cardioid (MKHC 8090)",
+                        Supercardioid: "Supercardioid (MKHC 8050)"
+                    },
+                    patternSpecs: {
+                        Cardioid: { sensitivity: 20.0, noise: 13, maxSpl: 142 },
+                        Omni: { sensitivity: 10.0, noise: 10, maxSpl: 138 },
+                        "Wide-Cardioid": { sensitivity: 20.0, noise: 13, maxSpl: 142 },
+                        Supercardioid: { sensitivity: 20.0, noise: 13, maxSpl: 142 }
+                    }
+                },
+                { model: "MKH 30", sensitivity: 25.0, noise: 13, maxSpl: 134, padDb: 10, thdNote: "Max SPL", patternMode: "fixed", pattern: "Figure8" }
             ],
             RODE: [
-                { model: "NT5", sensitivity: 12.0, noise: 16, maxSpl: 143, pattern: "Cardioid" }
+                {
+                    model: "NT5",
+                    sensitivity: 12.0,
+                    noise: 16,
+                    maxSpl: 143.5,
+                    padDb: 0,
+                    thdNote: "THD 1%",
+                    patternMode: "capsule",
+                    pattern: "Multi",
+                    defaultPattern: "Cardioid",
+                    patterns: ["Cardioid", "Omni"],
+                    capsuleLabels: {
+                        Cardioid: "Cardioid (기본 캡슐)",
+                        Omni: "Omni (NT45-O 캡슐)"
+                    },
+                    patternSpecs: {
+                        Cardioid: { sensitivity: 12.0, noise: 16, maxSpl: 143.5 },
+                        Omni: { sensitivity: 10.0, noise: 21, maxSpl: 143.5 }
+                    }
+                }
             ],
             Schoeps: [
-                { model: "Colette MK4", sensitivity: 13.0, noise: 15, maxSpl: 132, pattern: "Cardioid" },
-                { model: "Colette MK8", sensitivity: 10.0, noise: 17, maxSpl: 134, pattern: "Figure8" }
+                {
+                    model: "Colette MK4",
+                    sensitivity: 15.0,
+                    noise: 14,
+                    maxSpl: 131,
+                    padDb: 0,
+                    thdNote: "THD <0.5% (CMC 6)",
+                    patternMode: "capsule",
+                    pattern: "Multi",
+                    defaultPattern: "Cardioid",
+                    patterns: ["Cardioid", "Omni", "Wide-Cardioid", "Supercardioid", "Figure8"],
+                    capsuleLabels: {
+                        Cardioid: "Cardioid (MK 4)",
+                        Omni: "Omni (MK 2)",
+                        "Wide-Cardioid": "Wide-Cardioid (MK 21)",
+                        Supercardioid: "Supercardioid (MK 41)",
+                        Figure8: "Figure8 (MK 8)"
+                    },
+                    patternSpecs: {
+                        Cardioid: { sensitivity: 15.0, noise: 14, maxSpl: 131 },
+                        Omni: { sensitivity: 17.0, noise: 10, maxSpl: 130 },
+                        "Wide-Cardioid": { sensitivity: 14.0, noise: 13, maxSpl: 131 },
+                        Supercardioid: { sensitivity: 16.0, noise: 14, maxSpl: 131 },
+                        Figure8: { sensitivity: 12.0, noise: 17, maxSpl: 133 }
+                    }
+                },
+                {
+                    model: "Colette MK8",
+                    sensitivity: 12.0,
+                    noise: 17,
+                    maxSpl: 133,
+                    padDb: 0,
+                    thdNote: "THD <0.5% (CMC 6)",
+                    patternMode: "capsule",
+                    pattern: "Multi",
+                    defaultPattern: "Figure8",
+                    patterns: ["Figure8", "Cardioid", "Omni", "Wide-Cardioid", "Supercardioid"],
+                    capsuleLabels: {
+                        Figure8: "Figure8 (MK 8)",
+                        Cardioid: "Cardioid (MK 4)",
+                        Omni: "Omni (MK 2)",
+                        "Wide-Cardioid": "Wide-Cardioid (MK 21)",
+                        Supercardioid: "Supercardioid (MK 41)"
+                    },
+                    patternSpecs: {
+                        Figure8: { sensitivity: 12.0, noise: 17, maxSpl: 133 },
+                        Cardioid: { sensitivity: 15.0, noise: 14, maxSpl: 131 },
+                        Omni: { sensitivity: 17.0, noise: 10, maxSpl: 130 },
+                        "Wide-Cardioid": { sensitivity: 14.0, noise: 13, maxSpl: 131 },
+                        Supercardioid: { sensitivity: 16.0, noise: 14, maxSpl: 131 }
+                    }
+                }
             ]
         };
 
@@ -379,31 +649,42 @@
             ambient: { name: "Audience/Hall", spl: 78, width: 15.0 }
         };
 
+        const PRESET_IDEAL_PATTERNS = {
+            ORTF: "Cardioid",
+            NOS: "Cardioid",
+            XY: "Cardioid",
+            AB60: "Omni",
+            AB80: "Omni",
+            Blumlein: "Figure8",
+            MS: "Cardioid"
+        };
+
         let state = {
             selectedBrand: "Neumann",
-            selectedModel: "KM184",
+            selectedModel: "KM 184",
             selectedPattern: "Cardioid",
             sensitivity: 15.0,
+            noise: 13,
             maxSpl: 138,
+            padDb: 0,
+            padEnabled: false,
+            thdNote: "THD 0.5%",
             distance: 2.5,
             spacing: 17,
             angle: 110,
-            sourceWidth: 4.0,
+            msSideDb: 0.0,
+            sourceWidth: 3.5,
             mounting: "bar",
             sourcePreset: "drums",
             sourceSpl: 118,
             showLobes: true,
-            
-            // Interaction drag
-            dragging: null,
-
-            // Photo / AI
+            activePresetCode: "ORTF",
             uploadedImage: null,
             uploadedBase64: null,
             uploadedMimeType: null,
-            aiSuggestion: null,
             showPhotoOverlay: false,
-            activePresetCode: 'ORTF'
+            aiSuggestion: null,
+            dragging: null
         };
 
         const brandSelect = document.getElementById('brand-select');
@@ -413,25 +694,27 @@
         const sliderDistance = document.getElementById('slider-distance');
         const sliderSpacing = document.getElementById('slider-spacing');
         const sliderAngle = document.getElementById('slider-angle');
+        const sliderMsSide = document.getElementById('slider-ms-side');
         const sliderSourceSpl = document.getElementById('slider-sourcespl');
+        const photoUpload = document.getElementById('photo-upload');
         const canvas = document.getElementById('micCanvas');
         const ctx = canvas.getContext('2d');
-        const photoUpload = document.getElementById('photo-upload');
 
         window.addEventListener('DOMContentLoaded', () => {
             initBrandSelect();
             setupEventListeners();
             setupCanvasDragListeners();
             resizeCanvas();
+            selectSource('drums');
             applyPreset('ORTF');
-            calculateAndRender();
         });
 
         function initBrandSelect() {
             brandSelect.innerHTML = '';
             Object.keys(MIC_DATABASE).forEach(brand => {
                 const opt = document.createElement('option');
-                opt.value = brand; opt.textContent = brand;
+                opt.value = brand;
+                opt.textContent = brand;
                 brandSelect.appendChild(opt);
             });
             brandSelect.value = state.selectedBrand;
@@ -443,79 +726,280 @@
             const models = MIC_DATABASE[brandSelect.value] || [];
             models.forEach(m => {
                 const opt = document.createElement('option');
-                opt.value = m.model; opt.textContent = m.model;
+                opt.value = m.model;
+                opt.textContent = m.model;
                 modelSelect.appendChild(opt);
             });
-            if (models.length > 0) modelSelect.value = models[0].model;
+            if (models.length > 0) {
+                modelSelect.value = models[0].model;
+            }
             onMicSelectionChange();
+        }
+
+        function getSelectedMicObject() {
+            const models = MIC_DATABASE[state.selectedBrand] || [];
+            return models.find(m => m.model === state.selectedModel) || models[0];
+        }
+
+        function syncActiveMicSpecs() {
+            const selected = getSelectedMicObject();
+            if (!selected) return;
+
+            const activePattern = getActivePolarPattern();
+            const patternSpec = selected.patternSpecs && selected.patternSpecs[activePattern];
+
+            state.sensitivity = patternSpec ? patternSpec.sensitivity : selected.sensitivity;
+            state.noise = patternSpec ? patternSpec.noise : selected.noise;
+            state.maxSpl = patternSpec ? patternSpec.maxSpl : selected.maxSpl;
+            state.padDb = selected.padDb || 0;
+            state.thdNote = selected.thdNote || "THD 0.5%";
+
+            if (state.padDb === 0) {
+                state.padEnabled = false;
+            }
+
+            const effectiveSensitivity = state.padEnabled
+                ? state.sensitivity * Math.pow(10, -state.padDb / 20)
+                : state.sensitivity;
+            const effectiveMaxSpl = state.padEnabled
+                ? state.maxSpl + state.padDb
+                : state.maxSpl;
+
+            document.getElementById('mic-badge').textContent = `${state.selectedBrand} ${state.selectedModel}`;
+            document.getElementById('spec-sensitivity').textContent = `${effectiveSensitivity.toFixed(1)} mV/Pa`;
+            document.getElementById('spec-sensitivity-sub').textContent = state.padEnabled
+                ? `원본 ${state.sensitivity.toFixed(1)} (-${state.padDb}dB)`
+                : "1 kHz / 1 kΩ";
+
+            const noiseText = Number.isInteger(state.noise) ? `${state.noise} dB-A` : `${state.noise.toFixed(1)} dB-A`;
+            document.getElementById('spec-noise').textContent = noiseText;
+
+            const maxSplText = Number.isInteger(effectiveMaxSpl) ? `${effectiveMaxSpl} dB` : `${effectiveMaxSpl.toFixed(1)} dB`;
+            document.getElementById('spec-maxspl').textContent = maxSplText;
+
+            const maxSplSubEl = document.getElementById('spec-maxspl-sub');
+            if (state.padDb > 0) {
+                const altSpl = state.padEnabled ? state.maxSpl : (state.maxSpl + state.padDb);
+                maxSplSubEl.textContent = state.padEnabled
+                    ? `Pad OFF: ${altSpl} dB`
+                    : `Pad -${state.padDb}dB: ${altSpl} dB`;
+            } else {
+                maxSplSubEl.textContent = state.thdNote;
+            }
+
+            document.getElementById('spec-pattern').textContent = activePattern;
+            if (selected.patternMode === "capsule") {
+                document.getElementById('spec-pattern-sub').textContent = "교체형 캡슐 (모듈형)";
+            } else if (selected.pattern === "Multi" || selected.patternMode === "switchable") {
+                document.getElementById('spec-pattern-sub').textContent = "가변 지향성 (스위치)";
+            } else {
+                document.getElementById('spec-pattern-sub').textContent = "고정 지향성";
+            }
+
+            const padBtn = document.getElementById('pad-toggle-btn');
+            if (state.padDb > 0) {
+                padBtn.classList.remove('hidden');
+                if (state.padEnabled) {
+                    padBtn.textContent = `Pad: -${state.padDb} dB ON`;
+                    padBtn.className = "text-[11px] px-2 py-0.5 rounded bg-amber-600/30 hover:bg-amber-600/40 text-amber-200 font-mono border border-amber-500/60 transition";
+                } else {
+                    padBtn.textContent = `Pad: OFF (-${state.padDb} dB)`;
+                    padBtn.className = "text-[11px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono border border-slate-700 transition";
+                }
+            } else {
+                padBtn.classList.add('hidden');
+            }
+        }
+
+        function toggleMicPad() {
+            if (state.padDb <= 0) return;
+            state.padEnabled = !state.padEnabled;
+            syncActiveMicSpecs();
+            calculateAndRender();
         }
 
         function onMicSelectionChange() {
             state.selectedBrand = brandSelect.value;
             state.selectedModel = modelSelect.value;
-            const models = MIC_DATABASE[state.selectedBrand];
-            const selected = models.find(m => m.model === state.selectedModel) || models[0];
-            state.sensitivity = selected.sensitivity;
-            state.maxSpl = selected.maxSpl;
+            state.padEnabled = false;
+            const selected = getSelectedMicObject();
 
-            // Handle Multi-pattern options
-            patternSelect.innerHTML = '';
-            if (selected.pattern === "Multi") {
+            if (selected.pattern === "Multi" && Array.isArray(selected.patterns)) {
                 patternContainer.classList.remove('opacity-50', 'pointer-events-none');
+                patternSelect.innerHTML = '';
                 selected.patterns.forEach(p => {
                     const opt = document.createElement('option');
-                    opt.value = p; opt.textContent = p;
+                    opt.value = p;
+                    opt.textContent = (selected.capsuleLabels && selected.capsuleLabels[p]) ? selected.capsuleLabels[p] : p;
                     patternSelect.appendChild(opt);
                 });
-                state.selectedPattern = selected.patterns.includes("Cardioid") ? "Cardioid" : selected.patterns[0];
+                const idealPattern = PRESET_IDEAL_PATTERNS[state.activePresetCode];
+                if (idealPattern && selected.patterns.includes(idealPattern)) {
+                    state.selectedPattern = idealPattern;
+                } else if (selected.defaultPattern && selected.patterns.includes(selected.defaultPattern)) {
+                    state.selectedPattern = selected.defaultPattern;
+                } else if (!selected.patterns.includes(state.selectedPattern)) {
+                    state.selectedPattern = selected.patterns.includes("Cardioid") ? "Cardioid" : selected.patterns[0];
+                }
                 patternSelect.value = state.selectedPattern;
             } else {
                 patternContainer.classList.add('opacity-50', 'pointer-events-none');
-                const opt = document.createElement('option');
-                opt.value = selected.pattern; opt.textContent = selected.pattern;
-                patternSelect.appendChild(opt);
+                patternSelect.innerHTML = `<option value="${selected.pattern}">${selected.pattern}</option>`;
+                patternSelect.value = selected.pattern;
                 state.selectedPattern = selected.pattern;
             }
 
-            document.getElementById('mic-badge').textContent = `${state.selectedBrand} ${state.selectedModel}`;
-            document.getElementById('spec-sensitivity').textContent = `${state.sensitivity.toFixed(1)} mV/Pa`;
-            document.getElementById('spec-maxspl').textContent = `${state.maxSpl} dB`;
-            
-            // Show polar pattern natively unless overridden by preset
-            const actualPattern = getActivePolarPattern();
-            document.getElementById('spec-pattern').textContent = actualPattern;
-            
+            syncActiveMicSpecs();
+            updateCompatibilityNotice();
             calculateAndRender();
         }
 
-        // Determine if preset forces a specific pattern (e.g. Blumlein -> Figure8)
         function getActivePolarPattern() {
-            if (state.activePresetCode === 'AB60' || state.activePresetCode === 'AB80') return "Omni";
-            if (state.activePresetCode === 'Blumlein') return "Figure8";
-            
-            // Use hardware spec or chosen pattern
-            const models = MIC_DATABASE[state.selectedBrand];
-            const selected = models.find(m => m.model === state.selectedModel) || models[0];
-            
-            if (selected.pattern === "Multi") {
+            const selected = getSelectedMicObject();
+            if (selected && selected.pattern === "Multi") {
                 return state.selectedPattern;
             }
-            return selected.pattern;
+            return selected ? selected.pattern : "Cardioid";
         }
 
+        function switchToCompatibleMic(brand, model, targetPattern) {
+            brandSelect.value = brand;
+            updateModelOptions();
+            modelSelect.value = model;
+            onMicSelectionChange();
+            if (targetPattern && !patternContainer.classList.contains('pointer-events-none')) {
+                patternSelect.value = targetPattern;
+                state.selectedPattern = targetPattern;
+                syncActiveMicSpecs();
+            }
+            updateCompatibilityNotice();
+            calculateAndRender();
+        }
+
+        function updateCompatibilityNotice() {
+            const noticeEl = document.getElementById('mic-compatibility-notice');
+            const preset = state.activePresetCode;
+            const actualPattern = getActivePolarPattern();
+            const micFullName = `${state.selectedBrand} ${state.selectedModel}`;
+
+            if (!preset || preset === 'Custom') {
+                noticeEl.classList.add('hidden');
+                return;
+            }
+
+            if (preset === 'Blumlein' && actualPattern !== 'Figure8') {
+                noticeEl.className = "mt-3 p-2.5 rounded-lg border border-amber-700/60 bg-amber-950/40 text-amber-200 text-[11px] leading-relaxed flex flex-col gap-1.5";
+                noticeEl.innerHTML = `
+                    <div><i class="fa-solid fa-triangle-exclamation text-amber-400 mr-1"></i> <strong>지향성 불일치:</strong> 선택된 <strong>${micFullName}</strong>은(는) <strong>${actualPattern}</strong> 마이크입니다. 정통 Blumlein 기법은 양지향성(Figure-8) 마이크가 필요하며, 현재는 실제 마이크 스펙(${actualPattern}) 기준으로 계산·표시됩니다.</div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="switchToCompatibleMic('Schoeps', 'Colette MK8', 'Figure8')" class="bg-amber-600/30 hover:bg-amber-600/50 border border-amber-500/50 text-amber-100 px-2.5 py-1 rounded text-[10px] font-semibold transition">
+                            ↳ Schoeps Colette (MK 8 양지향 캡슐) 전환
+                        </button>
+                        <button onclick="switchToCompatibleMic('Neumann', 'U 87 Ai', 'Figure8')" class="bg-amber-600/20 hover:bg-amber-600/40 border border-amber-500/40 text-amber-100 px-2.5 py-1 rounded text-[10px] font-semibold transition">
+                            ↳ Neumann U 87 Ai (Figure8) 전환
+                        </button>
+                    </div>
+                `;
+                noticeEl.classList.remove('hidden');
+            } else if ((preset === 'AB60' || preset === 'AB80') && actualPattern !== 'Omni') {
+                noticeEl.className = "mt-3 p-2.5 rounded-lg border border-blue-700/60 bg-blue-950/40 text-blue-200 text-[11px] leading-relaxed flex flex-col gap-1.5";
+                noticeEl.innerHTML = `
+                    <div><i class="fa-solid fa-circle-info text-blue-400 mr-1"></i> <strong>지향성 안내:</strong> 선택된 <strong>${micFullName}</strong>은(는) <strong>${actualPattern}</strong>입니다. 정통 A-B 기법은 무지향성(Omni)을 주로 사용하지만, 현재는 선택된 ${actualPattern} 지향성 기준으로 시뮬레이션됩니다.</div>
+                    <button onclick="switchToCompatibleMic('DPA', '4006A', 'Omni')" class="self-start bg-blue-600/30 hover:bg-blue-600/50 border border-blue-500/50 text-blue-100 px-2.5 py-1 rounded text-[10px] font-semibold transition">
+                        ↳ 무지향성 표준 마이크(DPA 4006A · Omni)로 전환
+                    </button>
+                `;
+                noticeEl.classList.remove('hidden');
+            } else if ((preset === 'ORTF' || preset === 'NOS' || preset === 'XY') && actualPattern === 'Figure8') {
+                noticeEl.className = "mt-3 p-2.5 rounded-lg border border-amber-700/60 bg-amber-950/40 text-amber-200 text-[11px] leading-relaxed flex flex-col gap-1.5";
+                noticeEl.innerHTML = `
+                    <div><i class="fa-solid fa-triangle-exclamation text-amber-400 mr-1"></i> <strong>지향성 안내:</strong> 선택된 <strong>${micFullName}</strong>은(는) 양지향성(Figure-8)입니다. 정통 ${preset} 기법은 단일지향성(Cardioid) 마이크를 사용하며, 현재는 Figure-8 기준으로 계산됩니다.</div>
+                    <button onclick="switchToCompatibleMic('Neumann', 'KM 184', 'Cardioid')" class="self-start bg-amber-600/30 hover:bg-amber-600/50 border border-amber-500/50 text-amber-100 px-2.5 py-1 rounded text-[10px] font-semibold transition">
+                        ↳ 단일지향성 표준 마이크(Neumann KM 184 · Cardioid)로 전환
+                    </button>
+                `;
+                noticeEl.classList.remove('hidden');
+            } else if (preset === 'MS') {
+                if (actualPattern === 'Figure8') {
+                    noticeEl.className = "mt-3 p-2.5 rounded-lg border border-amber-700/60 bg-amber-950/40 text-amber-200 text-[11px] leading-relaxed flex flex-col gap-1.5";
+                    noticeEl.innerHTML = `
+                        <div><i class="fa-solid fa-triangle-exclamation text-amber-400 mr-1"></i> <strong>M/S 구성 안내:</strong> M/S의 Mid(정면) 마이크는 주로 Cardioid/Omni를 사용하며, Side(측면) 마이크는 양지향성(Figure-8)으로 동작합니다.</div>
+                        <button onclick="switchToCompatibleMic('Neumann', 'KM 184', 'Cardioid')" class="self-start bg-amber-600/30 hover:bg-amber-600/50 border border-amber-500/50 text-amber-100 px-2.5 py-1 rounded text-[10px] font-semibold transition">
+                            ↳ Mid용 단일지향성(Neumann KM 184 · Cardioid)으로 전환
+                        </button>
+                    `;
+                } else {
+                    noticeEl.className = "mt-3 p-2.5 rounded-lg border border-purple-700/60 bg-purple-950/30 text-purple-200 text-[11px] leading-relaxed";
+                    noticeEl.innerHTML = `<i class="fa-solid fa-check-circle text-purple-400 mr-1"></i> <strong>M/S (Mid-Side) 배치:</strong> Mid(Ch 1)는 선택된 <strong>${micFullName} (${actualPattern}, 0° 정면)</strong>, Side(Ch 2)는 <strong>양지향성(Figure-8, 90° 측면)</strong>으로 수직 동축 배치됩니다.`;
+                }
+                noticeEl.classList.remove('hidden');
+            } else {
+                noticeEl.classList.add('hidden');
+            }
+        }
+
+        // -----------------------------------------------------------------
+        // EVENT LISTENERS & PHOTO / AI HANDLERS
+        // -----------------------------------------------------------------
         function setupEventListeners() {
             brandSelect.addEventListener('change', updateModelOptions);
             modelSelect.addEventListener('change', onMicSelectionChange);
+
             patternSelect.addEventListener('change', (e) => {
                 state.selectedPattern = e.target.value;
-                document.getElementById('spec-pattern').textContent = getActivePolarPattern();
+                syncActiveMicSpecs();
+                updateCompatibilityNotice();
                 calculateAndRender();
             });
 
-            sliderDistance.addEventListener('input', (e) => { state.distance = parseFloat(e.target.value); document.getElementById('val-distance').textContent = `${state.distance.toFixed(1)} m`; calculateAndRender(); });
-            sliderSpacing.addEventListener('input', (e) => { state.spacing = parseInt(e.target.value); document.getElementById('val-spacing').textContent = `${state.spacing} cm`; calculateAndRender(); });
-            sliderAngle.addEventListener('input', (e) => { state.angle = parseInt(e.target.value); document.getElementById('val-angle').textContent = `${state.angle}°`; calculateAndRender(); });
-            sliderSourceSpl.addEventListener('input', (e) => { state.sourceSpl = parseInt(e.target.value); document.getElementById('val-sourcespl').textContent = `${state.sourceSpl.toFixed(1)} dB SPL`; calculateAndRender(); });
+            sliderDistance.addEventListener('input', (e) => {
+                state.distance = parseFloat(e.target.value);
+                document.getElementById('val-distance').textContent = `${state.distance.toFixed(1)} m`;
+                calculateAndRender();
+            });
+
+            sliderSpacing.addEventListener('input', (e) => {
+                state.spacing = parseInt(e.target.value, 10);
+                document.getElementById('val-spacing').textContent = `${state.spacing} cm`;
+                document.querySelectorAll('.preset-btn').forEach(btn => {
+                    btn.classList.remove('bg-blue-600', 'text-white', 'border-blue-500');
+                    btn.classList.add('bg-slate-800', 'text-slate-200');
+                });
+                state.activePresetCode = 'Custom';
+                updateCompatibilityNotice();
+                calculateAndRender();
+            });
+
+            sliderAngle.addEventListener('input', (e) => {
+                state.angle = parseInt(e.target.value, 10);
+                document.getElementById('val-angle').textContent = `${state.angle}°`;
+                document.querySelectorAll('.preset-btn').forEach(btn => {
+                    btn.classList.remove('bg-blue-600', 'text-white', 'border-blue-500');
+                    btn.classList.add('bg-slate-800', 'text-slate-200');
+                });
+                state.activePresetCode = 'Custom';
+                updateCompatibilityNotice();
+                calculateAndRender();
+            });
+
+            sliderMsSide.addEventListener('input', (e) => {
+                state.msSideDb = parseFloat(e.target.value);
+                document.getElementById('val-ms-side').textContent = `${state.msSideDb >= 0 ? '+' : ''}${state.msSideDb.toFixed(1)} dB`;
+                calculateAndRender();
+            });
+
+            sliderSourceSpl.addEventListener('input', (e) => {
+                state.sourceSpl = parseInt(e.target.value, 10);
+                document.getElementById('val-sourcespl').textContent = `${state.sourceSpl.toFixed(1)} dB SPL`;
+                calculateAndRender();
+            });
+
+            photoUpload.addEventListener('change', handlePhotoUpload);
+
+            const btnAnalyze = document.getElementById('btn-analyze');
+            if (btnAnalyze) {
+                btnAnalyze.addEventListener('click', runAiPhotoAnalysis);
+            }
 
             document.querySelectorAll('input[name="hardware-mount"]').forEach(radio => {
                 radio.addEventListener('change', (e) => {
@@ -524,218 +1008,300 @@
                 });
             });
 
-            window.addEventListener('resize', () => { resizeCanvas(); calculateAndRender(); });
-
-            // Keyboard Shortcuts
             window.addEventListener('keydown', (e) => {
-                if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
-                const key = e.key.toUpperCase();
-                const techKeys = { '1': 'ORTF', '2': 'NOS', '3': 'XY', '4': 'AB60', '5': 'AB80', '6': 'Blumlein', '7': 'MS' };
-                const srcKeys = { 'Q': 'drums', 'W': 'piano', 'E': 'orchestra', 'R': 'choir', 'T': 'acoustic', 'Y': 'ambient' };
-                if (techKeys[key]) applyPreset(techKeys[key]);
-                if (srcKeys[key]) selectSource(srcKeys[key]);
-            });
+                const tag = e.target && e.target.tagName;
+                if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
 
-            // Photo Upload (HEIC + Standard)
-            photoUpload.addEventListener('change', async (e) => {
-                const file = e.target.files[0];
-                if (!file) return;
+                const presetKeys = { '1': 'ORTF', '2': 'NOS', '3': 'XY', '4': 'AB60', '5': 'AB80', '6': 'Blumlein', '7': 'MS' };
+                const sourceKeys = { q: 'drums', w: 'piano', e: 'orchestra', r: 'choir', t: 'acoustic', y: 'ambient', u: 'ambient' };
+                const k = e.key.toLowerCase();
 
-                const isHeic = file.name.toLowerCase().endsWith('.heic') || file.name.toLowerCase().endsWith('.heif');
-                const loadingStatus = document.getElementById('photo-loading');
-
-                try {
-                    let processBlob = file;
-                    if (isHeic) {
-                        loadingStatus.classList.remove('hidden');
-                        processBlob = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.8 });
-                        if (Array.isArray(processBlob)) processBlob = processBlob[0];
-                        loadingStatus.classList.add('hidden');
-                    }
-
-                    const reader = new FileReader();
-                    reader.onload = (event) => {
-                        const dataUrl = event.target.result;
-                        state.uploadedBase64 = dataUrl.split(',')[1];
-                        state.uploadedMimeType = dataUrl.match(/^data:(.*);base64/)[1];
-
-                        state.uploadedImage = new Image();
-                        state.uploadedImage.onload = () => {
-                            state.showPhotoOverlay = true;
-                            document.getElementById('toggle-photo-btn').classList.remove('hidden');
-                            document.getElementById('toggle-photo-btn').innerHTML = '<i class="fa-solid fa-image mr-1"></i> 사진 배경 ON';
-                            document.getElementById('toggle-photo-btn').className = "bg-blue-900/60 hover:bg-blue-800 border border-blue-700 text-blue-200 px-2.5 py-1 rounded transition";
-                            calculateAndRender();
-                        };
-                        state.uploadedImage.src = dataUrl;
-                    };
-                    reader.readAsDataURL(processBlob);
-                } catch (err) {
-                    loadingStatus.classList.add('hidden');
-                    alert('이미지 처리 중 오류가 발생했습니다. (HEIC 변환 실패 등)');
+                if (presetKeys[e.key]) {
+                    applyPreset(presetKeys[e.key]);
+                } else if (sourceKeys[k]) {
+                    selectSource(sourceKeys[k]);
                 }
             });
 
-            // AI Analyze Button
-            document.getElementById('btn-analyze').addEventListener('click', async () => {
-                if (!state.uploadedImage) {
-                    alert("먼저 현장 사진을 업로드해주세요.");
-                    return;
-                }
-                
-                const apiKey = document.getElementById('gemini-api-key').value.trim();
-                if (!apiKey) {
-                    showAiResult({
-                        instrument: "스테이지 피아노 (Mock)",
-                        technique: "ORTF",
-                        spacing: 17,
-                        angle: 110,
-                        distance: 1.8,
-                        reasoning: "API 키가 입력되지 않아 기본 시뮬레이션 결과를 제공합니다. 입력 시 Gemini 3.1 Flash 멀티모달 모델을 통해 사진 속 악기를 정확히 분석할 수 있습니다."
-                    });
-                    return;
-                }
-                
-                document.getElementById('ai-loading').classList.remove('hidden');
-                document.getElementById('ai-result-box').classList.add('hidden');
-                
-                try {
-                    const payload = {
-                        contents: [{
-                            role: "user",
-                            parts: [
-                                { text: "이 사진은 공연장이나 스튜디오의 악기/무대 사진입니다. 사진 속 주요 악기나 음원을 파악하고, 최적의 스테레오 녹음을 위한 기법(ORTF, AB20, AB40, XY, NOS, Blumlein, MS 중 택 1), 마이크 간격(cm, 0~100 정수), 캡슐 각도(도, 0~180 정수), 그리고 카메라 시점을 고려한 추천 마이크와의 거리(m, 0.5~10.0 범위 소수점 1자리)를 추천해주세요. 추천 이유를 2문장으로 명확히 설명해주세요. 반드시 JSON 형식으로만 응답해야 합니다." },
-                                { inlineData: { mimeType: state.uploadedMimeType, data: state.uploadedBase64 } }
-                            ]
-                        }],
-                        generationConfig: {
-                            responseMimeType: "application/json",
-                            responseSchema: {
-                                type: "OBJECT",
-                                properties: {
-                                    instrument: { type: "STRING" },
-                                    technique: { type: "STRING" },
-                                    spacing: { type: "NUMBER" },
-                                    angle: { type: "NUMBER" },
-                                    distance: { type: "NUMBER" },
-                                    reasoning: { type: "STRING" }
-                                }
-                            }
-                        }
-                    };
-
-                    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-preview:generateContent?key=${apiKey}`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-                    
-                    const result = await response.json();
-                    if(result.error) {
-                        alert("API 호출 오류: " + result.error.message);
-                        return;
-                    }
-                    const text = result.candidates[0].content.parts[0].text;
-                    const data = JSON.parse(text);
-                    showAiResult(data);
-                } catch (e) {
-                    alert("AI 분석 중 오류가 발생했습니다. API 키나 네트워크 상태를 확인해주세요.");
-                    console.error(e);
-                } finally {
-                    document.getElementById('ai-loading').classList.add('hidden');
-                }
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+                calculateAndRender();
             });
         }
 
-        function showAiResult(data) {
-            state.aiSuggestion = data;
-            document.getElementById('ai-instrument-name').textContent = data.instrument;
-            document.getElementById('ai-reasoning').textContent = data.reasoning;
-            document.getElementById('ai-tech-name').textContent = data.technique;
-            document.getElementById('ai-dist-spacing').textContent = `${data.distance}m / ${data.spacing}cm`;
-            document.getElementById('ai-angle').textContent = `${data.angle}°`;
-            document.getElementById('ai-result-box').classList.remove('hidden');
+        function showPhotoError(msg) {
+            const errorBox = document.getElementById('photo-error-box');
+            const errorText = document.getElementById('photo-error-text');
+            if (errorText) errorText.textContent = msg;
+            if (errorBox) errorBox.classList.remove('hidden');
+
+            // 기존 정상 사진이 없는 경우 사진 배경 상태를 OFF로 유지
+            if (!state.uploadedImage) {
+                state.showPhotoOverlay = false;
+                const toggleBtn = document.getElementById('toggle-photo-btn');
+                if (toggleBtn) toggleBtn.classList.add('hidden');
+            }
+        }
+
+        function hidePhotoError() {
+            const errorBox = document.getElementById('photo-error-box');
+            if (errorBox) errorBox.classList.add('hidden');
+        }
+
+        function loadAndValidateImage(dataUrl) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = async () => {
+                    try {
+                        if (!img.complete || img.naturalWidth <= 0 || img.naturalHeight <= 0) {
+                            reject(new Error('INVALID_DIMENSIONS'));
+                            return;
+                        }
+                        // 전체 비트스트림 디코딩 검증 (헤더만 정상이고 본문이 손상된 PNG/JPG 검출)
+                        if (typeof img.decode === 'function') {
+                            await img.decode();
+                        }
+                        // 오프스크린 캔버스 픽셀 렌더링 검증
+                        const testCanvas = document.createElement('canvas');
+                        testCanvas.width = Math.min(32, img.naturalWidth);
+                        testCanvas.height = Math.min(32, img.naturalHeight);
+                        const testCtx = testCanvas.getContext('2d');
+                        testCtx.drawImage(img, 0, 0, testCanvas.width, testCanvas.height);
+                        testCtx.getImageData(0, 0, testCanvas.width, testCanvas.height);
+
+                        resolve(img);
+                    } catch (decodeErr) {
+                        reject(decodeErr);
+                    }
+                };
+                img.onerror = () => {
+                    reject(new Error('IMAGE_LOAD_ERROR'));
+                };
+                img.src = dataUrl;
+            });
+        }
+
+        async function handlePhotoUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const isHeic = file.name.toLowerCase().endsWith('.heic') || file.name.toLowerCase().endsWith('.heif');
+            const loadingEl = document.getElementById('photo-loading');
+            const hasExistingPhoto = Boolean(state.uploadedImage);
+
+            try {
+                if (file.size === 0) {
+                    throw new Error('EMPTY_FILE');
+                }
+
+                let blobToRead = file;
+                if (isHeic) {
+                    loadingEl.classList.remove('hidden');
+                    if (typeof heic2any === 'function') {
+                        const converted = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.85 });
+                        blobToRead = Array.isArray(converted) ? converted[0] : converted;
+                    }
+                }
+
+                const dataUrl = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => resolve(ev.target.result);
+                    reader.onerror = () => reject(new Error('FILE_READ_ERROR'));
+                    reader.readAsDataURL(blobToRead);
+                });
+
+                // 기존 정상 사진을 덮어쓰기 전에 새 이미지가 실제로 디코딩·렌더링 가능한지 검증
+                const validatedImg = await loadAndValidateImage(dataUrl);
+
+                hidePhotoError();
+                state.uploadedImage = validatedImg;
+                state.uploadedBase64 = dataUrl.split(',')[1];
+                state.uploadedMimeType = isHeic ? 'image/jpeg' : (file.type || 'image/jpeg');
+                state.showPhotoOverlay = true;
+
+                const toggleBtn = document.getElementById('toggle-photo-btn');
+                toggleBtn.classList.remove('hidden');
+                toggleBtn.innerHTML = '<i class="fa-solid fa-image mr-1"></i> 사진 배경 ON';
+                toggleBtn.className = "bg-blue-900/60 hover:bg-blue-800 border border-blue-700 text-blue-200 px-2.5 py-1 rounded transition";
+
+                calculateAndRender();
+                runAiPhotoAnalysis();
+            } catch (err) {
+                const suffix = hasExistingPhoto
+                    ? " 기존 정상 사진이 그대로 유지됩니다."
+                    : " 정상적인 JPG, PNG, HEIC 파일로 다시 시도해 주세요.";
+                if (isHeic) {
+                    showPhotoError(`HEIC 이미지를 변환하거나 읽을 수 없습니다.${suffix}`);
+                } else {
+                    showPhotoError(`선택한 이미지 파일이 손상되었거나 읽을 수 없는 형식입니다.${suffix}`);
+                }
+            } finally {
+                loadingEl.classList.add('hidden');
+                photoUpload.value = '';
+            }
+        }
+
+        function showInlineNotice(msg) {
+            const resultBox = document.getElementById('ai-result-box');
+            resultBox.classList.remove('hidden');
+            document.getElementById('ai-instrument-name').textContent = "안내";
+            document.getElementById('ai-reasoning').textContent = msg;
+        }
+
+        async function runAiPhotoAnalysis() {
+            const apiKey = document.getElementById('gemini-api-key').value.trim();
+            const selectedApiModel = document.getElementById('gemini-model-select').value;
+            const aiLoading = document.getElementById('ai-loading');
+            const aiResultBox = document.getElementById('ai-result-box');
+
+            aiLoading.classList.remove('hidden');
+
+            try {
+                if (apiKey && state.uploadedBase64) {
+                    const prompt = `당신은 프로 라이브/스튜디오 음향 엔지니어입니다. 업로드된 무대 또는 악기 사진을 분석하여 다음 JSON 형식으로만 응답하세요:
+{
+  "instrument": "감지된 악기 또는 앙상블 이름 (한국어)",
+  "sourceKey": "drums | piano | orchestra | choir | acoustic | ambient 중 가장 가까운 1개",
+  "technique": "ORTF | NOS | XY | AB60 | AB80 | Blumlein | MS 중 최적 기법 1개",
+  "distance": 2.2,
+  "spacing": 17,
+  "angle": 110,
+  "reasoning": "사진 속 악기 배치, 공간 반사, 커버리지 폭을 근거로 추천 거리와 레코딩 앵글을 설명하는 2문장"
+}`;
+                    const candidateModels = Array.from(new Set([
+                        selectedApiModel,
+                        'gemini-3.8-flash',
+                        'gemini-3-flash-preview',
+                        'gemini-3.5-flash-lite',
+                        'gemini-2.5-flash'
+                    ]));
+
+                    let lastApiError = null;
+                    for (const modelId of candidateModels) {
+                        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                contents: [{
+                                    parts: [
+                                        { text: prompt },
+                                        { inlineData: { mimeType: state.uploadedMimeType || 'image/jpeg', data: state.uploadedBase64 } }
+                                    ]
+                                }],
+                                generationConfig: { responseMimeType: "application/json" }
+                            })
+                        });
+
+                        if (response.ok) {
+                            const data = await response.json();
+                            const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                            if (text) {
+                                const parsed = JSON.parse(text);
+                                const normDist = Math.round(Math.max(0.5, Math.min(10, Number(parsed.distance) || 2.5)) * 10) / 10;
+                                const normSpacing = Math.round(Math.max(0, Math.min(100, Number(parsed.spacing) ?? 17)));
+                                const normAngle = Math.round(Math.max(0, Math.min(180, Number(parsed.angle) ?? 110)));
+
+                                state.aiSuggestion = {
+                                    instrument: `${parsed.instrument || "현장 악기"} (${modelId})`,
+                                    sourceKey: SOURCE_PRESETS[parsed.sourceKey] ? parsed.sourceKey : "orchestra",
+                                    technique: PRESET_IDEAL_PATTERNS[parsed.technique] ? parsed.technique : "ORTF",
+                                    distance: normDist,
+                                    spacing: normSpacing,
+                                    angle: normAngle,
+                                    reasoning: parsed.reasoning || "사진 속 악기 폭과 무대 깊이를 분석하여 최적의 스테레오 이미지를 도출했습니다."
+                                };
+                                displayAiResult(state.aiSuggestion);
+                                aiLoading.classList.add('hidden');
+                                return;
+                            }
+                        } else {
+                            const errPayload = await response.json().catch(() => ({}));
+                            lastApiError = `${modelId} (${response.status}: ${errPayload.error?.message || response.statusText})`;
+                        }
+                    }
+
+                    if (lastApiError) {
+                        showInlineNotice(`Gemini API 호출 오류: ${lastApiError} — API 키 또는 프로젝트 권한을 확인해 주세요.`);
+                        aiLoading.classList.add('hidden');
+                        return;
+                    }
+                }
+
+                // Fallback / Simulation analysis when API Key is omitted
+                await new Promise(r => setTimeout(r, 350));
+                const aspect = state.uploadedImage ? (state.uploadedImage.width / state.uploadedImage.height) : 1.5;
+                let suggestion;
+                if (aspect >= 1.65) {
+                    suggestion = {
+                        instrument: "와이드 무대 앙상블 / 오케스트라 (모의 분석)",
+                        sourceKey: "orchestra",
+                        technique: "AB60",
+                        distance: 3.8,
+                        spacing: 60,
+                        angle: 0,
+                        reasoning: "가로 비율이 넓은 무대 구도가 감지되었습니다. 넓은 음장의 자연스러운 공간감과 시간차(ITD) 입체감을 확보하기 위해 AB 60cm 스테레오 구성을 권장합니다."
+                    };
+                } else if (aspect < 1.1) {
+                    suggestion = {
+                        instrument: "솔로 악기 / 그랜드 피아노 (모의 분석)",
+                        sourceKey: "piano",
+                        technique: "XY",
+                        distance: 1.5,
+                        spacing: 0,
+                        angle: 90,
+                        reasoning: "근접 구도의 악기 촬영이 감지되었습니다. 위상 간섭 없는 선명한 중앙 정위감과 어택 표현을 위해 Coincident X/Y 90° 마이킹을 권장합니다."
+                    };
+                } else {
+                    suggestion = {
+                        instrument: "스테이지 악기 / 드럼 & 앙상블 (모의 분석)",
+                        sourceKey: "drums",
+                        technique: "ORTF",
+                        distance: 2.2,
+                        spacing: 17,
+                        angle: 110,
+                        reasoning: "표준 스테이지 화각에서 악기 전체 폭(약 95° SRA)을 균형 있게 포착할 수 있도록 시간차와 레벨차가 조화로운 ORTF(17cm, 110°) 셋업을 권장합니다."
+                    };
+                }
+                state.aiSuggestion = suggestion;
+                displayAiResult(suggestion);
+            } catch (e) {
+                aiResultBox.classList.remove('hidden');
+            } finally {
+                aiLoading.classList.add('hidden');
+            }
+        }
+
+        function displayAiResult(s) {
+            const box = document.getElementById('ai-result-box');
+            box.classList.remove('hidden');
+            document.getElementById('ai-instrument-name').textContent = s.instrument;
+            document.getElementById('ai-reasoning').textContent = s.reasoning;
+            document.getElementById('ai-tech-name').textContent = s.technique;
+            document.getElementById('ai-dist-spacing').textContent = `${s.distance.toFixed(1)}m / ${s.spacing}cm`;
+            document.getElementById('ai-angle').textContent = `${s.angle}°`;
         }
 
         function applyAiRecommendation() {
-            if(!state.aiSuggestion) return;
-            const data = state.aiSuggestion;
-            
-            let mappedPreset = 'Custom';
-            const techUpper = data.technique.toUpperCase();
-            if (techUpper.includes('ORTF')) mappedPreset = 'ORTF';
-            else if (techUpper.includes('NOS')) mappedPreset = 'NOS';
-            else if (techUpper.includes('XY') || techUpper.includes('X/Y')) mappedPreset = 'XY';
-            else if (techUpper.includes('AB') && data.spacing <= 70) mappedPreset = 'AB60';
-            else if (techUpper.includes('AB') && data.spacing > 70) mappedPreset = 'AB80';
-            else if (techUpper.includes('BLUMLEIN')) mappedPreset = 'Blumlein';
-            else if (techUpper.includes('MS') || techUpper.includes('M/S')) mappedPreset = 'MS';
-            
-            if (mappedPreset !== 'Custom') {
-                applyPreset(mappedPreset);
-            }
-            
-            state.distance = data.distance;
-            sliderDistance.value = data.distance;
-            document.getElementById('val-distance').textContent = `${data.distance.toFixed(1)} m`;
-            
-            state.spacing = data.spacing;
-            sliderSpacing.value = data.spacing;
-            document.getElementById('val-spacing').textContent = `${data.spacing} cm`;
-            
-            state.angle = data.angle;
-            sliderAngle.value = data.angle;
-            document.getElementById('val-angle').textContent = `${data.angle}°`;
-            
-            calculateAndRender();
-        }
+            if (!state.aiSuggestion) return;
+            const s = state.aiSuggestion;
+            const normDistance = Math.round(Math.max(0.5, Math.min(10, Number(s.distance))) * 10) / 10;
+            const normSpacing = Math.round(Math.max(0, Math.min(100, Number(s.spacing))));
+            const normAngle = Math.round(Math.max(0, Math.min(180, Number(s.angle))));
 
-        function applyPreset(preset) {
-            state.activePresetCode = preset;
-            document.querySelectorAll('.preset-btn').forEach(btn => {
-                btn.classList.remove('bg-blue-600', 'text-white', 'border-blue-500');
-                btn.classList.add('bg-slate-800', 'text-slate-200');
-                if (btn.dataset.preset === preset) {
-                    btn.classList.remove('bg-slate-800', 'text-slate-200');
-                    btn.classList.add('bg-blue-600', 'text-white', 'border-blue-500');
-                }
-            });
+            selectSource(s.sourceKey);
+            applyPreset(s.technique);
 
-            if (preset === 'ORTF') { state.spacing = 17; state.angle = 110; }
-            else if (preset === 'NOS') { state.spacing = 30; state.angle = 90; }
-            else if (preset === 'XY') { state.spacing = 0; state.angle = 90; }
-            else if (preset === 'AB60') { state.spacing = 60; state.angle = 0; }
-            else if (preset === 'AB80') { state.spacing = 80; state.angle = 0; }
-            else if (preset === 'Blumlein') { state.spacing = 0; state.angle = 90; }
-            else if (preset === 'MS') { state.spacing = 0; state.angle = 90; }
+            state.distance = normDistance;
+            state.spacing = normSpacing;
+            state.angle = normAngle;
 
+            sliderDistance.value = state.distance;
+            document.getElementById('val-distance').textContent = `${state.distance.toFixed(1)} m`;
             sliderSpacing.value = state.spacing;
             document.getElementById('val-spacing').textContent = `${state.spacing} cm`;
             sliderAngle.value = state.angle;
             document.getElementById('val-angle').textContent = `${state.angle}°`;
-            
-            // Re-check polar pattern and update UI spec
-            document.getElementById('spec-pattern').textContent = getActivePolarPattern();
-            calculateAndRender();
-        }
 
-        function selectSource(key) {
-            const src = SOURCE_PRESETS[key];
-            if (!src) return;
-            document.querySelectorAll('.source-btn').forEach(btn => {
-                btn.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-500');
-                btn.classList.add('bg-slate-800', 'text-slate-300');
-                if (btn.dataset.source === key) {
-                    btn.classList.remove('bg-slate-800', 'text-slate-300');
-                    btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-500');
-                }
-            });
-
-            state.sourcePreset = key;
-            state.sourceSpl = src.spl;
-            state.sourceWidth = src.width;
-            sliderSourceSpl.value = state.sourceSpl;
-            document.getElementById('val-sourcespl').textContent = `${state.sourceSpl.toFixed(1)} dB SPL`;
             calculateAndRender();
         }
 
@@ -753,7 +1319,96 @@
         }
 
         // -----------------------------------------------------------------
-        // INTERACTIVE CANVAS DRAG
+        // PRESETS
+        // -----------------------------------------------------------------
+        function applyPreset(preset) {
+            state.activePresetCode = preset;
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white', 'border-blue-500');
+                btn.classList.add('bg-slate-800', 'text-slate-200');
+                if (btn.dataset.preset === preset) {
+                    btn.classList.remove('bg-slate-800', 'text-slate-200');
+                    btn.classList.add('bg-blue-600', 'text-white', 'border-blue-500');
+                }
+            });
+
+            // 멀티패턴 마이크인 경우 프리셋 권장 지향성으로 자동 전환 (고정 지향성 마이크는 실제 스펙 유지)
+            const selected = getSelectedMicObject();
+            const idealPattern = PRESET_IDEAL_PATTERNS[preset];
+            if (selected && selected.pattern === "Multi" && idealPattern && selected.patterns.includes(idealPattern)) {
+                state.selectedPattern = idealPattern;
+                patternSelect.value = idealPattern;
+            }
+
+            const stdControls = document.getElementById('standard-stereo-controls');
+            const msControls = document.getElementById('ms-stereo-controls');
+            const legendLabels = document.getElementById('legend-mic-labels');
+            const legendTip = document.getElementById('legend-tip');
+
+            if (preset === 'MS') {
+                state.spacing = 0;
+                state.angle = 90;
+                stdControls.classList.add('hidden');
+                msControls.classList.remove('hidden');
+                legendLabels.innerHTML = `
+                    <span class="w-3 h-3 rounded-full bg-blue-500 inline-block"></span>
+                    <span>Mid (Ch 1 · 정면)</span>
+                    <span class="w-3 h-3 rounded-full bg-purple-500 inline-block ml-2"></span>
+                    <span>Side (Ch 2 · 90° Fig-8)</span>
+                `;
+                legendTip.textContent = "💡 측면 양지향성(Side) 로브 끝을 좌우로 드래그하여 스테레오 폭(Side 레벨)을 조절하세요.";
+            } else {
+                stdControls.classList.remove('hidden');
+                msControls.classList.add('hidden');
+                legendLabels.innerHTML = `
+                    <span class="w-3 h-3 rounded-full bg-blue-500 inline-block"></span>
+                    <span>Left Mic (Ch 1)</span>
+                    <span class="w-3 h-3 rounded-full bg-red-500 inline-block ml-2"></span>
+                    <span>Right Mic (Ch 2)</span>
+                `;
+                legendTip.textContent = "💡 마이크 상단(노랑)을 드래그하면 각도, 하단(초록)을 드래그하면 간격이 조절됩니다.";
+
+                if (preset === 'ORTF') { state.spacing = 17; state.angle = 110; }
+                else if (preset === 'NOS') { state.spacing = 30; state.angle = 90; }
+                else if (preset === 'XY') { state.spacing = 0; state.angle = 90; }
+                else if (preset === 'AB60') { state.spacing = 60; state.angle = 0; }
+                else if (preset === 'AB80') { state.spacing = 80; state.angle = 0; }
+                else if (preset === 'Blumlein') { state.spacing = 0; state.angle = 90; }
+            }
+
+            sliderSpacing.value = state.spacing;
+            document.getElementById('val-spacing').textContent = `${state.spacing} cm`;
+            sliderAngle.value = state.angle;
+            document.getElementById('val-angle').textContent = `${state.angle}°`;
+
+            syncActiveMicSpecs();
+            updateCompatibilityNotice();
+            calculateAndRender();
+        }
+
+        function selectSource(key) {
+            const src = SOURCE_PRESETS[key];
+            if (!src) return;
+            state.sourcePreset = key;
+            state.sourceSpl = src.spl;
+            state.sourceWidth = src.width;
+
+            document.querySelectorAll('.source-btn').forEach(btn => {
+                btn.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-500');
+                btn.classList.add('bg-slate-800', 'text-slate-300');
+                if (btn.dataset.source === key) {
+                    btn.classList.remove('bg-slate-800', 'text-slate-300');
+                    btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-500');
+                }
+            });
+
+            sliderSourceSpl.value = state.sourceSpl;
+            document.getElementById('val-sourcespl').textContent = `${state.sourceSpl.toFixed(1)} dB SPL`;
+            calculateAndRender();
+        }
+
+        // -----------------------------------------------------------------
+        // INTERACTIVE CANVAS MOUSE/TOUCH DRAG LOGIC
         // -----------------------------------------------------------------
         function setupCanvasDragListeners() {
             const getCoords = (e) => {
@@ -767,27 +1422,33 @@
                 const w = canvas.width;
                 const h = canvas.height;
                 const originX = w / 2;
-                const isPerspective = (state.uploadedImage && state.showPhotoOverlay);
-                const originY = isPerspective ? h - 40 : h - 90;
-                const scale = Math.min(w, h) / 7.5; // Larger scale for visibility
+                const isPerspective = Boolean(state.uploadedImage && state.showPhotoOverlay);
+                const originY = isPerspective ? h - 55 : h - 95;
+                const scale = Math.min(w, h) / 7.5;
                 const spacingPx = (state.spacing / 100.0) * scale;
-                
+
                 const leftX = originX - spacingPx / 2;
                 const rightX = originX + spacingPx / 2;
                 const halfAngleRad = ((state.angle / 2) * Math.PI) / 180;
 
-                const headDist = 60; // Match physical mic drawing length
+                const headDist = 52;
                 const leftHeadX = leftX - Math.sin(-halfAngleRad) * headDist;
                 const leftHeadY = originY - Math.cos(-halfAngleRad) * headDist;
                 const rightHeadX = rightX - Math.sin(halfAngleRad) * headDist;
                 const rightHeadY = originY - Math.cos(halfAngleRad) * headDist;
+
+                const sideGain = Math.pow(10, state.msSideDb / 20);
+                const sideLobeReach = 120 * sideGain;
 
                 return {
                     leftBase: { x: leftX, y: originY },
                     leftHead: { x: leftHeadX, y: leftHeadY },
                     rightBase: { x: rightX, y: originY },
                     rightHead: { x: rightHeadX, y: rightHeadY },
+                    msSideLeftTip: { x: originX - sideLobeReach, y: originY + 8 },
+                    msSideRightTip: { x: originX + sideLobeReach, y: originY + 8 },
                     originX,
+                    originY,
                     scale
                 };
             };
@@ -796,12 +1457,23 @@
                 const pos = getCoords(e);
                 const p = getMicPositions();
 
-                if (Math.hypot(pos.x - p.leftHead.x, pos.y - p.leftHead.y) < 25 ||
-                    Math.hypot(pos.x - p.rightHead.x, pos.y - p.rightHead.y) < 25) {
-                    state.dragging = 'head'; e.preventDefault();
-                } else if (Math.hypot(pos.x - p.leftBase.x, pos.y - p.leftBase.y) < 25 ||
-                           Math.hypot(pos.x - p.rightBase.x, pos.y - p.rightBase.y) < 25) {
-                    state.dragging = 'base'; e.preventDefault();
+                if (state.activePresetCode === 'MS') {
+                    if (Math.hypot(pos.x - p.msSideLeftTip.x, pos.y - p.msSideLeftTip.y) < 35 ||
+                        Math.hypot(pos.x - p.msSideRightTip.x, pos.y - p.msSideRightTip.y) < 35) {
+                        state.dragging = 'ms-side';
+                        e.preventDefault();
+                    }
+                    return;
+                }
+
+                if (Math.hypot(pos.x - p.leftHead.x, pos.y - p.leftHead.y) < 28 ||
+                    Math.hypot(pos.x - p.rightHead.x, pos.y - p.rightHead.y) < 28) {
+                    state.dragging = 'head';
+                    e.preventDefault();
+                } else if (Math.hypot(pos.x - p.leftBase.x, pos.y - p.leftBase.y) < 28 ||
+                           Math.hypot(pos.x - p.rightBase.x, pos.y - p.rightBase.y) < 28) {
+                    state.dragging = 'base';
+                    e.preventDefault();
                 }
             };
 
@@ -810,10 +1482,21 @@
                 const pos = getCoords(e);
                 const p = getMicPositions();
 
+                if (state.dragging === 'ms-side') {
+                    const dx = Math.max(45, Math.min(240, Math.abs(pos.x - p.originX)));
+                    const gainRatio = dx / 120;
+                    const db = Math.round((20 * Math.log10(gainRatio)) * 2) / 2;
+                    state.msSideDb = Math.max(-6, Math.min(6, db));
+                    sliderMsSide.value = state.msSideDb;
+                    document.getElementById('val-ms-side').textContent = `${state.msSideDb >= 0 ? '+' : ''}${state.msSideDb.toFixed(1)} dB`;
+                    calculateAndRender();
+                    return;
+                }
+
                 if (state.dragging === 'head') {
-                    const dx = pos.x - p.originX;
-                    const newAngle = Math.round(Math.abs(dx) / 1.5 / 5) * 5;
-                    state.angle = Math.max(0, Math.min(180, newAngle * 2));
+                    const dx = Math.abs(pos.x - p.originX);
+                    const newAngle = Math.round((dx / 1.5) * 2);
+                    state.angle = Math.max(0, Math.min(180, newAngle));
                     sliderAngle.value = state.angle;
                     document.getElementById('val-angle').textContent = `${state.angle}°`;
                 } else if (state.dragging === 'base') {
@@ -823,220 +1506,544 @@
                     sliderSpacing.value = state.spacing;
                     document.getElementById('val-spacing').textContent = `${state.spacing} cm`;
                 }
-                
-                // Remove preset overrides if user manually tweaks it
+
                 document.querySelectorAll('.preset-btn').forEach(btn => {
                     btn.classList.remove('bg-blue-600', 'text-white', 'border-blue-500');
                     btn.classList.add('bg-slate-800', 'text-slate-200');
                 });
                 state.activePresetCode = 'Custom';
                 document.getElementById('spec-pattern').textContent = getActivePolarPattern();
-
+                updateCompatibilityNotice();
                 calculateAndRender();
             };
 
-            const onUp = () => { state.dragging = null; };
+            const onUp = () => {
+                state.dragging = null;
+            };
 
             canvas.addEventListener('mousedown', onDown);
             window.addEventListener('mousemove', onMove);
             window.addEventListener('mouseup', onUp);
+
             canvas.addEventListener('touchstart', onDown, { passive: false });
             window.addEventListener('touchmove', onMove, { passive: false });
             window.addEventListener('touchend', onUp);
         }
 
         // -----------------------------------------------------------------
-        // CALCULATIONS & RENDERING
+        // PSYCHOACOUSTIC STEREO & POLAR PATTERN CALCULATIONS
         // -----------------------------------------------------------------
-        function calculateAndRender() {
-            const capsuleSpl = state.sourceSpl - (20 * Math.log10(Math.max(0.5, state.distance)));
-            const sensitivityDbvPa = 20 * Math.log10(state.sensitivity / 1000.0);
-            const micOutputDbu = sensitivityDbvPa + (capsuleSpl - 94.0) + 2.21;
-            const requiredGain = 4.0 - micOutputDbu;
-
-            const spacingMeters = state.spacing / 100.0;
-            const itdMs = (spacingMeters / 343.0) * 1000.0;
-            
-            let sra = (state.spacing === 0) ? Math.round(180 - (state.angle * 0.7)) : Math.round(160 - (state.spacing * 1.8) - (state.angle * 0.45));
-            sra = Math.max(30, Math.min(180, sra));
-
-            document.getElementById('calc-target-gain').textContent = `${requiredGain >= 0 ? '+' : ''}${requiredGain.toFixed(1)} dB`;
-            document.getElementById('metric-sra').textContent = `${sra}°`;
-            document.getElementById('metric-itd').textContent = `${itdMs.toFixed(2)} ms`;
-            document.getElementById('metric-ild').textContent = `${((state.angle * 0.08) + (state.spacing * 0.1)).toFixed(1)} dB`;
-
-            renderCanvas(sra);
+        function getPolarCoefficients(pattern) {
+            switch (pattern) {
+                case 'Omni': return { a: 1.0, b: 0.0 };
+                case 'Wide-Cardioid': return { a: 0.7, b: 0.3 };
+                case 'Cardioid': return { a: 0.5, b: 0.5 };
+                case 'Supercardioid': return { a: 0.37, b: 0.63 };
+                case 'Hypercardioid': return { a: 0.25, b: 0.75 };
+                case 'Figure8': return { a: 0.0, b: 1.0 };
+                default: return { a: 0.5, b: 0.5 };
+            }
         }
 
+        function evalPolarResponse(pattern, thetaRad) {
+            const { a, b } = getPolarCoefficients(pattern);
+            return Math.abs(a + b * Math.cos(thetaRad));
+        }
+
+        function calculateStereoMetrics(spacingCm, angleDeg, pattern, isMS) {
+            // 1. M-S 기법: Mid(선택 지향성, 0°) + Side(Figure-8, 90°) 매트릭스 연산 (L = M+S, R = M-S)
+            if (isMS) {
+                const sideGain = Math.pow(10, state.msSideDb / 20);
+                let edgePhi = 90;
+                let edgeIld = 0;
+                let isNullEdge = false;
+
+                for (let phi = 0.5; phi <= 90; phi += 0.5) {
+                    const phiRad = (phi * Math.PI) / 180;
+                    const midResp = evalPolarResponse(pattern, phiRad);
+                    const sideResp = sideGain * Math.sin(phiRad);
+
+                    const nearChan = midResp + sideResp;
+                    const farChan = midResp - sideResp;
+
+                    if (farChan <= 0.005) {
+                        edgePhi = phi;
+                        isNullEdge = true;
+                        break;
+                    }
+
+                    const ild = Math.max(0, 20 * Math.log10(Math.abs(nearChan) / Math.abs(farChan)));
+                    edgePhi = phi;
+                    edgeIld = ild;
+                    if (ild >= 15.0) break;
+                }
+
+                return {
+                    sra: Math.max(25, Math.min(180, Math.round(edgePhi * 2))),
+                    itdText: '0.00 ms',
+                    ildText: isNullEdge ? '∞ (Null)' : `${edgeIld.toFixed(1)} dB`,
+                    stereoType: '레벨차 (M-S 매트릭스)'
+                };
+            }
+
+            // 2. 순수 모노 (동축 0cm + 각도 0°)
+            if (spacingCm === 0 && angleDeg === 0) {
+                return {
+                    sra: 0,
+                    itdText: '0.00 ms',
+                    ildText: '0.0 dB',
+                    stereoType: '모노 (시간/레벨차 없음)'
+                };
+            }
+
+            // 3. 표준 L/R 스테레오: Wittek/Williams 심리음향 패닝 법칙 (1.0 ms ITD = 100%, 15.0 dB ILD = 100%)
+            const spacingMeters = spacingCm / 100.0;
+            const halfAlphaRad = ((angleDeg / 2) * Math.PI) / 180;
+
+            let edgePhi = 90;
+            let edgeItdMs = 0;
+            let edgeIldDb = 0;
+            let isNullEdge = false;
+
+            for (let phi = 0.5; phi <= 90; phi += 0.5) {
+                const phiRad = (phi * Math.PI) / 180;
+                const itdMs = (spacingMeters / 343.0) * 1000.0 * Math.sin(phiRad);
+
+                // 왼쪽 입사각 phi 기준 좌/우 캡슐 축으로부터의 오프축 각도
+                const thetaNear = Math.abs(phiRad - halfAlphaRad);
+                const thetaFar = phiRad + halfAlphaRad;
+
+                const respNear = evalPolarResponse(pattern, thetaNear);
+                const respFar = evalPolarResponse(pattern, thetaFar);
+
+                edgePhi = phi;
+                edgeItdMs = itdMs;
+
+                if (respFar <= 0.005 && respNear > 0.01) {
+                    isNullEdge = true;
+                    edgeIldDb = Infinity;
+                    break;
+                }
+
+                const ildDb = Math.max(0, 20 * Math.log10(Math.max(respNear, 1e-6) / Math.max(respFar, 1e-6)));
+                edgeIldDb = ildDb;
+
+                const localizationShift = (itdMs / 1.0) + (ildDb / 15.0);
+                if (localizationShift >= 1.0) {
+                    break;
+                }
+            }
+
+            const sra = Math.max(20, Math.min(180, Math.round(edgePhi * 2)));
+            const hasTime = spacingCm > 0;
+            const hasLevel = (pattern !== 'Omni' && angleDeg > 0);
+
+            let stereoType = '혼합형 (시간+레벨차)';
+            if (hasTime && !hasLevel) stereoType = '시간차 방식 (ITD)';
+            else if (!hasTime && hasLevel) stereoType = '레벨차 방식 (ILD)';
+            else if (!hasTime && !hasLevel) stereoType = '모노 (시간/레벨차 없음)';
+
+            return {
+                sra,
+                itdText: `${edgeItdMs.toFixed(2)} ms`,
+                ildText: isNullEdge ? '∞ (Null)' : `${edgeIldDb.toFixed(1)} dB`,
+                stereoType
+            };
+        }
+
+        function calculateAndRender() {
+            const effectiveSensitivity = state.padEnabled
+                ? state.sensitivity * Math.pow(10, -state.padDb / 20)
+                : state.sensitivity;
+            const effectiveMaxSpl = state.padEnabled
+                ? state.maxSpl + state.padDb
+                : state.maxSpl;
+
+            const capsuleSpl = state.sourceSpl - (20 * Math.log10(Math.max(0.5, state.distance)));
+            const sensitivityDbvPa = 20 * Math.log10(effectiveSensitivity / 1000.0);
+            const micOutputDbu = sensitivityDbvPa + (capsuleSpl - 94.0) + 2.21;
+            const requiredGain = Math.max(0, 4.0 - micOutputDbu);
+            const headroom = Math.round(effectiveMaxSpl - capsuleSpl);
+
+            document.getElementById('calc-target-gain').textContent = `+${requiredGain.toFixed(1)} dB`;
+            const headroomEl = document.getElementById('calc-headroom-info');
+            if (headroom < 6) {
+                const padHint = (!state.padEnabled && state.padDb > 0) ? ` · Pad(-${state.padDb}dB) 권장` : '';
+                headroomEl.textContent = `주의: 캡슐 SPL ${capsuleSpl.toFixed(0)} dB (여유 ${headroom} dB${padHint})`;
+                headroomEl.className = "text-[11px] text-red-400 font-semibold";
+            } else {
+                headroomEl.textContent = `타겟 -18 dBFS (+4 dBu) · 헤드룸 ${headroom} dB 안전`;
+                headroomEl.className = "text-[11px] text-slate-500";
+            }
+
+            const pattern = getActivePolarPattern();
+            const isMS = (state.activePresetCode === 'MS');
+            const metrics = calculateStereoMetrics(state.spacing, state.angle, pattern, isMS);
+
+            document.getElementById('metric-sra').textContent = `${metrics.sra}°`;
+            document.getElementById('metric-itd').textContent = metrics.itdText;
+            document.getElementById('metric-ild').textContent = metrics.ildText;
+            document.getElementById('metric-type').textContent = metrics.stereoType;
+
+            renderCanvas(metrics.sra);
+        }
+
+        // -----------------------------------------------------------------
+        // CANVAS RENDERING
+        // -----------------------------------------------------------------
         function resizeCanvas() {
             const rect = canvas.parentElement.getBoundingClientRect();
-            canvas.width = rect.width;
-            canvas.height = rect.height;
-            calculateAndRender();
+            if (rect.width > 0 && rect.height > 0) {
+                canvas.width = rect.width;
+                canvas.height = rect.height;
+            }
         }
 
         function renderCanvas(sraAngle) {
             const w = canvas.width;
             const h = canvas.height;
             if (!w || !h) return;
+
             ctx.clearRect(0, 0, w, h);
 
-            const isPerspective = (state.uploadedImage && state.showPhotoOverlay);
+            const isPerspective = Boolean(state.uploadedImage && state.showPhotoOverlay);
+            const originX = w / 2;
+            const originY = isPerspective ? h - 55 : h - 95;
+            const scale = Math.min(w, h) / 7.5;
 
-            // Draw Background (Photo or Grid)
             if (isPerspective) {
                 ctx.save();
-                ctx.globalAlpha = 0.55; // Fade photo to let overlays pop
+                ctx.globalAlpha = 0.65;
                 const imgAspect = state.uploadedImage.width / state.uploadedImage.height;
                 const canvasAspect = w / h;
                 let dw = w, dh = h, dx = 0, dy = 0;
-                if (imgAspect > canvasAspect) { dh = w / imgAspect; dy = (h - dh) / 2; }
-                else { dw = h * imgAspect; dx = (w - dw) / 2; }
-                ctx.drawImage(state.uploadedImage, dx, dy, dw, dh);
+                if (imgAspect > canvasAspect) {
+                    dh = w / imgAspect;
+                    dy = (h - dh) / 2;
+                } else {
+                    dw = h * imgAspect;
+                    dx = (w - dw) / 2;
+                }
+                try {
+                    ctx.drawImage(state.uploadedImage, dx, dy, dw, dh);
+                } catch (drawErr) {
+                    state.uploadedImage = null;
+                    state.showPhotoOverlay = false;
+                }
                 ctx.restore();
             } else {
-                ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
-                for (let r = 1; r <= 8; r++) { ctx.beginPath(); ctx.arc(w/2, h-90, r * (Math.min(w,h)/7.5), 0, Math.PI * 2); ctx.stroke(); }
+                // Distance concentric grid rings
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 1;
+                for (let r = 1; r <= 7; r++) {
+                    ctx.beginPath();
+                    ctx.arc(originX, originY, r * scale, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                // Sound Source Vector Illustration
+                const sourceY = Math.max(65, originY - (state.distance * scale * 0.65));
+                const sourcePixelWidth = Math.min(w * 0.78, Math.max(150, state.sourceWidth * scale * 0.55));
+                drawSoundSourceIllustration(originX - sourcePixelWidth / 2, sourceY, sourcePixelWidth);
             }
 
-            const originX = w / 2;
-            const originY = isPerspective ? h - 40 : h - 90;
-            const scale = Math.min(w, h) / 7.5;
+            // SRA Cone Sector
+            if (sraAngle > 0) {
+                const coneRadius = isPerspective ? h * 0.68 : Math.min(h * 0.65, state.distance * scale * 0.85 + 90);
+                const coneOriginY = isPerspective ? originY - 25 : originY;
+                const halfSraRad = ((sraAngle / 2) * Math.PI) / 180;
 
-            // SRA Overlay Sector
-            const halfSraRad = ((sraAngle / 2) * Math.PI) / 180;
-            
-            if (isPerspective) {
-                // Draw 3D-ish projecting beam for SRA pointing into the photo
-                const gradient = ctx.createLinearGradient(originX, originY, originX, 0);
-                gradient.addColorStop(0, 'rgba(16, 185, 129, 0.4)');
-                gradient.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
-                
-                ctx.fillStyle = gradient;
+                const grad = ctx.createRadialGradient(originX, coneOriginY, 10, originX, coneOriginY, coneRadius);
+                grad.addColorStop(0, isPerspective ? 'rgba(16, 185, 129, 0.30)' : 'rgba(251, 191, 36, 0.16)');
+                grad.addColorStop(1, isPerspective ? 'rgba(16, 185, 129, 0.04)' : 'rgba(251, 191, 36, 0.02)');
+
+                ctx.fillStyle = grad;
+                ctx.strokeStyle = isPerspective ? 'rgba(52, 211, 153, 0.85)' : 'rgba(251, 191, 36, 0.55)';
+                ctx.lineWidth = 1.8;
                 ctx.beginPath();
-                ctx.moveTo(originX, originY);
-                const beamLength = h; 
-                ctx.lineTo(originX - Math.sin(halfSraRad) * beamLength, originY - Math.cos(halfSraRad) * beamLength);
-                ctx.lineTo(originX + Math.sin(halfSraRad) * beamLength, originY - Math.cos(halfSraRad) * beamLength);
-                ctx.closePath();
-                ctx.fill();
-
-                // Draw Target Box inside photo
-                const targetY = h * 0.35;
-                const sourcePixelWidth = state.sourceWidth * scale * 0.8;
-                ctx.strokeStyle = 'rgba(59, 130, 246, 0.7)'; ctx.lineWidth = 2;
-                ctx.setLineDash([4, 4]);
-                ctx.strokeRect(originX - sourcePixelWidth/2, targetY - 20, sourcePixelWidth, 40);
-                ctx.setLineDash([]);
-                ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
-                ctx.fillRect(originX - 70, targetY - 42, 140, 22);
-                ctx.fillStyle = '#93c5fd'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
-                ctx.fillText(`📍 AI 렌즈 타겟 (${state.sourceWidth}m)`, originX, targetY - 27);
-                
-            } else {
-                // Vector Instrument (only if no photo)
-                const sourceY = originY - (state.distance * scale);
-                const sourcePixelWidth = state.sourceWidth * scale;
-                drawSoundSourceIllustration(originX - sourcePixelWidth / 2, sourceY, sourcePixelWidth, scale);
-
-                ctx.fillStyle = 'rgba(251, 191, 36, 0.12)';
-                ctx.strokeStyle = 'rgba(251, 191, 36, 0.6)';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.moveTo(originX, originY);
-                ctx.arc(originX, originY, state.distance * scale * 1.25, -Math.PI / 2 - halfSraRad, -Math.PI / 2 + halfSraRad);
+                ctx.moveTo(originX, coneOriginY);
+                ctx.arc(originX, coneOriginY, coneRadius, -Math.PI / 2 - halfSraRad, -Math.PI / 2 + halfSraRad);
                 ctx.closePath();
                 ctx.fill();
                 ctx.stroke();
+
+                // SRA Angle Badge on Cone
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+                ctx.fillRect(originX - 44, coneOriginY - coneRadius * 0.55 - 11, 88, 20);
+                ctx.fillStyle = isPerspective ? '#6ee7b7' : '#fcd34d';
+                ctx.font = 'bold 11px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`SRA ${sraAngle}°`, originX, coneOriginY - coneRadius * 0.55 + 3);
             }
 
-            // Mics Logic
+            // Microphones & Hardware Rendering
+            const pattern = getActivePolarPattern();
+            const isMS = (state.activePresetCode === 'MS');
+
+            if (isMS) {
+                if (!isPerspective) {
+                    ctx.fillStyle = '#475569';
+                    ctx.beginPath();
+                    ctx.arc(originX, originY + 32, 14, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.fillStyle = '#475569';
+                    ctx.fillRect(originX - 4, originY + 12, 8, 45);
+                }
+                drawMidSideMicrophones(originX, originY, pattern, isPerspective);
+                return;
+            }
+
             const spacingPixels = (state.spacing / 100.0) * scale;
-            // Coincident fix: spacing=0 shouldn't make them exactly overlap physically visually
             let visualSpacing = spacingPixels;
             let visualYOffsetL = 0;
             let visualYOffsetR = 0;
             if (state.spacing === 0) {
-                // Stack them visually vertically (offset slightly in 2D top-down)
-                visualYOffsetL = -8;
-                visualYOffsetR = 8;
+                visualYOffsetL = -7;
+                visualYOffsetR = 7;
             }
 
             const micLeftX = originX - visualSpacing / 2;
             const micRightX = originX + visualSpacing / 2;
 
-            // Draw Mounting Hardware
-            if (state.mounting === 'bar' && !isPerspective) {
-                ctx.fillStyle = '#475569';
-                ctx.beginPath(); ctx.arc(originX, originY + 28, 14, 0, Math.PI * 2); ctx.fill();
-                ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 8; ctx.lineCap = 'round';
-                ctx.beginPath(); ctx.moveTo(micLeftX - 16, originY); ctx.lineTo(micRightX + 16, originY); ctx.stroke();
-            } else if (state.mounting === 'dual' && !isPerspective && state.spacing > 0) {
-                ctx.fillStyle = '#475569';
-                ctx.beginPath(); ctx.arc(micLeftX, originY + 28, 12, 0, Math.PI * 2); ctx.fill();
-                ctx.beginPath(); ctx.arc(micRightX, originY + 28, 12, 0, Math.PI * 2); ctx.fill();
+            // Hardware Stand / Stereo Bar
+            if (state.mounting === 'bar') {
+                if (isPerspective) {
+                    ctx.fillStyle = '#475569';
+                    ctx.fillRect(originX - 4, originY + 12, 8, 45);
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.fillRect(micLeftX - 18, originY + 8, (micRightX - micLeftX) + 36, 7);
+                } else {
+                    ctx.fillStyle = '#475569';
+                    ctx.beginPath();
+                    ctx.arc(originX, originY + 28, 14, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#94a3b8';
+                    ctx.lineWidth = 8;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(micLeftX - 16, originY);
+                    ctx.lineTo(micRightX + 16, originY);
+                    ctx.stroke();
+                }
+            } else if (state.mounting === 'dual') {
+                if (isPerspective) {
+                    ctx.fillStyle = '#475569';
+                    ctx.fillRect(micLeftX - 4, originY + 12, 8, 45);
+                    ctx.fillRect(micRightX - 4, originY + 12, 8, 45);
+                } else {
+                    ctx.fillStyle = '#475569';
+                    ctx.beginPath();
+                    ctx.arc(micLeftX, originY + 28, 12, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(micRightX, originY + 28, 12, 0, Math.PI * 2);
+                    ctx.fill();
+                }
             }
 
             const halfAngleRad = ((state.angle / 2) * Math.PI) / 180;
-            const pattern = getActivePolarPattern();
-            
             drawDynamicMicrophone(micLeftX, originY + visualYOffsetL, -halfAngleRad, '#3b82f6', 'Ch 1 (L)', pattern, isPerspective);
             drawDynamicMicrophone(micRightX, originY + visualYOffsetR, halfAngleRad, '#ef4444', 'Ch 2 (R)', pattern, isPerspective);
         }
 
-        // Instrument Vector graphics
-        function drawSoundSourceIllustration(x, y, w, scale) {
+        // M-S (Mid-Side) Dedicated Illustration
+        function drawMidSideMicrophones(cx, cy, midPattern, isPerspective) {
+            const sideGain = Math.pow(10, state.msSideDb / 20);
+            const sideRadius = 120 * sideGain;
+            const midY = cy - 14;
+            const sideY = cy + 8;
+
+            if (state.showLobes) {
+                // Mid Polar Lobe (0° Front, Blue)
+                ctx.save();
+                ctx.translate(cx, midY);
+                ctx.fillStyle = 'rgba(59, 130, 246, 0.14)';
+                ctx.strokeStyle = '#3b82f6';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([4, 3]);
+                ctx.beginPath();
+                for (let a = -Math.PI; a <= Math.PI; a += 0.05) {
+                    const rFactor = evalPolarResponse(midPattern, a);
+                    const r = 120 * rFactor;
+                    const px = r * Math.sin(a);
+                    const py = -r * Math.cos(a);
+                    if (a === -Math.PI) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+
+                // Side Figure-8 Polar Lobe (90° Lateral, Purple)
+                ctx.save();
+                ctx.translate(cx, sideY);
+                ctx.fillStyle = 'rgba(168, 85, 247, 0.16)';
+                ctx.strokeStyle = '#a855f7';
+                ctx.lineWidth = 1.8;
+                ctx.setLineDash([4, 3]);
+                ctx.beginPath();
+                for (let a = -Math.PI; a <= Math.PI; a += 0.04) {
+                    const r = sideRadius * Math.abs(Math.sin(a));
+                    const px = r * Math.sin(a);
+                    const py = -r * Math.cos(a);
+                    if (a === -Math.PI) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#e9d5ff';
+                ctx.font = 'bold 12px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('+', -sideRadius * 0.58, 4);
+                ctx.fillText('−', sideRadius * 0.58, 4);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(-sideRadius, 0, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(sideRadius, 0, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // Side Mic Body (Horizontal 90° Figure-8 Capsule)
+            ctx.save();
+            ctx.translate(cx, sideY);
+            ctx.fillStyle = '#1e293b';
+            ctx.strokeStyle = '#a855f7';
+            ctx.lineWidth = 2;
+            ctx.fillRect(-24, -7, 48, 14);
+            ctx.strokeRect(-24, -7, 48, 14);
+            ctx.fillStyle = '#a855f7';
+            ctx.fillRect(-26, -8, 8, 16);
+            ctx.fillRect(18, -8, 8, 16);
+            ctx.restore();
+
+            // Mid Mic Body (Front 0° Capsule)
+            ctx.save();
+            ctx.translate(cx, midY);
+            ctx.fillStyle = '#1e293b';
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 2;
+            ctx.fillRect(-7, -36, 14, 36);
+            ctx.strokeRect(-7, -36, 14, 36);
+
+            ctx.beginPath();
+            ctx.fillStyle = '#3b82f6';
+            if (midPattern === 'Omni') {
+                ctx.arc(0, -44, 12, 0, Math.PI * 2);
+            } else if (midPattern === 'Figure8') {
+                ctx.rect(-14, -48, 28, 12);
+            } else {
+                ctx.rect(-10, -46, 20, 12);
+            }
+            ctx.fill();
+            ctx.strokeStyle = '#93c5fd';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.fillStyle = '#93c5fd';
+            ctx.font = 'bold 11px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`Mid: Ch 1 (0° · ${midPattern})`, cx, cy + (isPerspective ? 32 : 52));
+            ctx.fillStyle = '#d8b4fe';
+            ctx.fillText('Side: Ch 2 (90° · Figure8)', cx, cy + (isPerspective ? 46 : 66));
+        }
+
+        // Instrument Vector Graphics (Top-Down View)
+        function drawSoundSourceIllustration(x, y, w) {
             ctx.save();
             const cx = x + w / 2;
 
-            ctx.fillStyle = 'rgba(30, 41, 59, 0.8)'; ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 2;
+            ctx.fillStyle = 'rgba(30, 41, 59, 0.8)';
+            ctx.strokeStyle = '#3b82f6';
+            ctx.lineWidth = 2;
             ctx.beginPath();
-            if (ctx.roundRect) ctx.roundRect(x, y - 45, w, 90, 12); else ctx.rect(x, y-45, w, 90);
-            ctx.fill(); ctx.stroke();
+            if (ctx.roundRect) ctx.roundRect(x, y - 45, w, 90, 12);
+            else ctx.rect(x, y - 45, w, 90);
+            ctx.fill();
+            ctx.stroke();
 
             const srcObj = SOURCE_PRESETS[state.sourcePreset] || { name: '집음 대상' };
-            ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText(`${srcObj.name} (${state.sourceWidth}m)`, cx, y - 55);
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = 'bold 13px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${srcObj.name} (${state.sourceWidth}m · 거리 ${state.distance.toFixed(1)}m)`, cx, y - 54);
 
-            ctx.strokeStyle = '#94a3b8'; ctx.fillStyle = '#475569';
+            ctx.strokeStyle = '#94a3b8';
+            ctx.fillStyle = '#475569';
 
             if (state.sourcePreset === 'drums') {
-                ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.ellipse(cx, y + 12, 30, 21, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                ctx.fillStyle = '#475569'; ctx.beginPath(); ctx.arc(cx - 33, y + 12, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#1e293b';
+                ctx.beginPath(); ctx.ellipse(cx, y + 12, 30, 21, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#475569';
+                ctx.beginPath(); ctx.arc(cx - 33, y + 12, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
                 ctx.beginPath(); ctx.arc(cx - 33, y + 12, 10, 0, Math.PI * 2); ctx.stroke();
                 ctx.beginPath(); ctx.arc(cx - 18, y - 15, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
                 ctx.beginPath(); ctx.arc(cx + 18, y - 15, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
                 ctx.beginPath(); ctx.arc(cx + 37, y + 15, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                ctx.strokeStyle = '#f59e0b'; ctx.fillStyle = 'rgba(245, 158, 11, 0.2)';
+                ctx.strokeStyle = '#f59e0b';
+                ctx.fillStyle = 'rgba(245, 158, 11, 0.2)';
                 ctx.beginPath(); ctx.arc(cx - 51, y - 9, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
                 ctx.beginPath(); ctx.arc(cx + 51, y - 15, 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             } else if (state.sourcePreset === 'orchestra') {
-                ctx.strokeStyle = '#60a5fa'; ctx.fillStyle = 'rgba(96, 165, 250, 0.15)';
+                ctx.strokeStyle = '#60a5fa';
                 for (let r = 25; r <= 70; r += 15) {
                     ctx.beginPath(); ctx.arc(cx, y + 45, r, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
                 }
-                ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(cx, y + 30, 6, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath(); ctx.arc(cx, y + 30, 6, 0, Math.PI * 2); ctx.fill();
             } else if (state.sourcePreset === 'piano') {
-                ctx.strokeStyle = '#e2e8f0'; ctx.fillStyle = '#1e293b';
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.fillStyle = '#1e293b';
                 ctx.beginPath();
-                ctx.moveTo(cx - 35, y - 20); ctx.lineTo(cx + 35, y - 20); ctx.lineTo(cx + 42, y + 15);
-                ctx.quadraticCurveTo(cx + 30, y + 40, cx - 7, y + 30); ctx.quadraticCurveTo(cx - 35, y + 25, cx - 35, y - 20);
-                ctx.closePath(); ctx.fill(); ctx.stroke();
-                ctx.fillStyle = '#cbd5e1'; ctx.fillRect(cx - 33, y - 18, 66, 6);
+                ctx.moveTo(cx - 35, y - 20);
+                ctx.lineTo(cx + 35, y - 20);
+                ctx.lineTo(cx + 42, y + 15);
+                ctx.quadraticCurveTo(cx + 30, y + 40, cx - 7, y + 30);
+                ctx.quadraticCurveTo(cx - 35, y + 25, cx - 35, y - 20);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillRect(cx - 33, y - 18, 66, 6);
+            } else if (state.sourcePreset === 'choir') {
+                ctx.fillStyle = '#38bdf8';
+                for (let row = -1; row <= 1; row++) {
+                    for (let col = -3; col <= 3; col++) {
+                        ctx.beginPath();
+                        ctx.arc(cx + col * 18, y + row * 16, 5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            } else if (state.sourcePreset === 'acoustic') {
+                ctx.strokeStyle = '#f59e0b';
+                ctx.fillStyle = 'rgba(245, 158, 11, 0.15)';
+                ctx.beginPath(); ctx.ellipse(cx - 12, y, 18, 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.ellipse(cx + 12, y, 14, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.arc(cx + 4, y, 5, 0, Math.PI * 2); ctx.stroke();
             } else {
                 ctx.strokeStyle = '#38bdf8';
-                for (let ring = 1; ring <= 3; ring++) { ctx.beginPath(); ctx.arc(cx, y, ring * 18, 0, Math.PI * 2); ctx.stroke(); }
+                for (let ring = 1; ring <= 3; ring++) {
+                    ctx.beginPath(); ctx.arc(cx, y, ring * 18, 0, Math.PI * 2); ctx.stroke();
+                }
             }
             ctx.restore();
         }
 
-        // Dynamically draw the mic shape and polar lobe based on the polar pattern and view mode
+        // Dynamic Microphone & Polar Lobe Rendering
         function drawDynamicMicrophone(x, y, angleRad, colorHex, label, pattern, isPerspective) {
             ctx.save();
             ctx.translate(x, y);
             ctx.rotate(angleRad);
 
-            // Draw Polar Lobe
             if (state.showLobes) {
                 ctx.save();
                 ctx.fillStyle = `${colorHex}1A`;
@@ -1045,46 +2052,47 @@
                 ctx.setLineDash([4, 3]);
                 ctx.beginPath();
                 for (let a = -Math.PI; a <= Math.PI; a += 0.05) {
-                    let rFactor = 0.5 + 0.5 * Math.cos(a); // Cardioid Default
-                    if (pattern === 'Omni') rFactor = 1.0;
-                    else if (pattern === 'Figure8') rFactor = Math.abs(Math.cos(a));
-                    else if (pattern === 'Supercardioid') rFactor = Math.abs(0.37 + 0.63 * Math.cos(a));
-                    else if (pattern === 'Hypercardioid') rFactor = Math.abs(0.25 + 0.75 * Math.cos(a));
-                    else if (pattern === 'Wide-Cardioid') rFactor = 0.7 + 0.3 * Math.cos(a);
-                    
-                    const r = 120 * rFactor; // Larger lobes
+                    const rFactor = evalPolarResponse(pattern, a);
+                    const r = 120 * rFactor;
                     const px = r * Math.sin(a);
                     const py = -r * Math.cos(a);
                     if (a === -Math.PI) ctx.moveTo(px, py);
                     else ctx.lineTo(px, py);
                 }
-                ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
                 ctx.restore();
             }
 
             if (isPerspective) {
-                // Perspective Front-facing 3D rendering
-                ctx.fillStyle = '#1e293b'; ctx.strokeStyle = colorHex; ctx.lineWidth = 2.0;
-                // Stick
-                ctx.fillRect(-8, -50, 16, 50); ctx.strokeRect(-8, -50, 16, 50);
-                // Grille Head (Angle Handle)
+                // Perspective Front-Facing 3D Rendering
+                ctx.fillStyle = '#1e293b';
+                ctx.strokeStyle = colorHex;
+                ctx.lineWidth = 2.0;
+                ctx.fillRect(-8, -50, 16, 50);
+                ctx.strokeRect(-8, -50, 16, 50);
+
                 ctx.fillStyle = '#f59e0b';
-                ctx.beginPath(); 
+                ctx.beginPath();
                 if (pattern === 'Omni') {
-                    ctx.arc(0, -50, 12, 0, Math.PI*2); // Round head
+                    ctx.arc(0, -50, 12, 0, Math.PI * 2);
                 } else if (pattern === 'Figure8') {
-                    ctx.fillRect(-15, -60, 30, 15); // Side address look
-                    ctx.strokeRect(-15, -60, 30, 15);
+                    ctx.rect(-15, -60, 30, 15);
                 } else {
-                    ctx.arc(0, -50, 10, Math.PI, 0); // Flat-ish dome
+                    ctx.arc(0, -50, 10, Math.PI, 0);
                 }
-                ctx.fill(); ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5; ctx.stroke();
-                // Base
-                ctx.fillStyle = '#64748b'; ctx.fillRect(-6, 0, 12, 12);
-                ctx.strokeStyle = '#34d399'; ctx.strokeRect(-6, 0, 12, 12); // Emerald outline for base handle
+                ctx.fill();
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+
+                ctx.fillStyle = '#64748b';
+                ctx.fillRect(-6, 0, 12, 12);
+                ctx.strokeStyle = '#34d399';
+                ctx.strokeRect(-6, 0, 12, 12);
             } else {
-                // Flat Top-Down rendering
-                // Grille Head (Angle Handle)
+                // Flat Top-Down Rendering
                 ctx.beginPath();
                 ctx.fillStyle = colorHex;
                 if (pattern === 'Omni') {
@@ -1095,23 +2103,31 @@
                     ctx.rect(-10, -48, 20, 12);
                 }
                 ctx.fill();
-                ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5; ctx.stroke(); // Amber outline for head handle
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
 
-                // Stick Body
-                ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.0;
-                ctx.fillRect(-7, -36, 14, 36); ctx.strokeRect(-7, -36, 14, 36);
+                ctx.fillStyle = '#1e293b';
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 2.0;
+                ctx.fillRect(-7, -36, 14, 36);
+                ctx.strokeRect(-7, -36, 14, 36);
 
-                // Base/Stem (Spacing Handle)
-                ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2);
-                ctx.fillStyle = '#475569'; ctx.fill();
-                ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.5; ctx.stroke(); // Emerald outline for base handle
+                ctx.beginPath();
+                ctx.arc(0, 0, 12, 0, Math.PI * 2);
+                ctx.fillStyle = '#475569';
+                ctx.fill();
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
             }
-            
+
             ctx.restore();
 
-            // Label
-            ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText(label, x, y + (isPerspective ? 35 : 45));
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = 'bold 12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(label, x, y + (isPerspective ? 35 : 46));
         }
 
         function toggleLobes() {
