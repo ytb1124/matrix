@@ -95,20 +95,17 @@ export async function ResourceDirectory({ kind, search }: { kind: "resources" | 
                           <h3>{tool.name}</h3>
                           {tool.subtitle && <small className={styles.toolSubtitle}>{tool.subtitle}</small>}
                         </div>
-                        {tutorialHref && actions}
+                        {actions}
                       </div>
                       <div className={styles.toolDescription}>
                         <p>{tool.description}</p>
                         {tutorialHref && <a href={tutorialHref} target="_blank" rel="noopener noreferrer" className={styles.toolTutorial}>튜토리얼 동영상 보기 <ArrowUpRight aria-hidden="true" /></a>}
                       </div>
-                      <div className={styles.toolFooter}>
-                        <div className={styles.toolDeveloper}>
-                          <span>개발자</span>
-                          {tool.developerHref
-                            ? <a href={tool.developerHref} aria-label={`${tool.developerName} 엔지니어 프로필`}>{tool.developerName}<ArrowRight aria-hidden="true" /></a>
-                            : <strong>{tool.developerName}</strong>}
-                        </div>
-                        {!tutorialHref && actions}
+                      <div className={styles.toolDeveloper}>
+                        <span>개발자</span>
+                        {tool.developerHref
+                          ? <a href={tool.developerHref} aria-label={`${tool.developerName} 엔지니어 프로필`}>{tool.developerName}<ArrowRight aria-hidden="true" /></a>
+                          : <strong>{tool.developerName}</strong>}
                       </div>
                     </div>
                   </li>
