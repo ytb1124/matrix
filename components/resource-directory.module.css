@@ -25,26 +25,26 @@
 .toolPhoto:has(> img) { background: #15181e; }
 .toolCard .toolPhoto > img { object-fit: contain; }
 .toolCard:hover .toolPhoto > img { transform: none; }
-.toolCopy { display: flex; flex: 1; flex-direction: column; padding-top: 14px; }
-.toolHeading { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.toolHeading .toolActions { margin-inline-start: auto; }
+.toolCopy { display: flex; flex-direction: column; padding-top: 14px; }
+.toolHeading { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(65%); align-items: start; gap: 8px; }
 .toolCopy h3 { font-size: 17px; font-weight: 750; line-height: 1.5; letter-spacing: -.025em; overflow-wrap: anywhere; }
 .toolSubtitle { display: block; margin-top: 4px; color: #8a867f; font-size: 11px; line-height: 1.6; }
 .toolTutorial { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-inline-start: auto; color: #242321; font-size: 12px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
 .toolTutorial:focus-visible { outline: 2px solid #242321; outline-offset: 2px; }
-.toolDescription { display: flex; flex: 1; flex-wrap: wrap; align-items: center; align-content: start; column-gap: 12px; margin-top: 8px; }
+.toolDescription { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; margin-top: 8px; }
 .toolDescription > p { flex: 1 1 175px; min-width: 0; color: #706d67; font-size: 12px; line-height: 1.8; word-break: keep-all; }
-.toolDeveloper { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; margin-top: 12px; font-size: 12px; }
+.toolDeveloper { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; margin-top: 4px; font-size: 12px; }
 .toolDeveloper > span { color: #8a867f; }
-.toolDeveloper a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #242321; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.toolDeveloper a { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; color: #242321; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
 .toolDeveloper svg, .toolLaunch svg, .toolDownload svg, .toolTutorial svg { width: 15px; height: 15px; flex: none; }
-.toolActions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; max-width: 174px; }
-.toolActions:has(.toolDownload) > :is(a, button) { padding-inline: 10px; font-size: 11px; white-space: nowrap; }
-.toolLaunch, .toolDownload { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border: 1px solid #171717; border-radius: 6px; padding: 0 14px; font-size: 12px; font-weight: 650; }
+.toolActions { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: flex-end; gap: 6px; min-width: 0; }
+.toolActions:has(.toolDownload) > :is(a, button) { padding-inline: 10px; font-size: 11px; }
+.toolLaunch, .toolDownload { display: inline-flex; align-items: center; justify-content: center; gap: 6px; max-width: 100%; min-height: 44px; border: 1px solid #171717; border-radius: 6px; padding: 0 14px; font-size: 12px; font-weight: 650; text-align: center; overflow-wrap: anywhere; }
 .toolLaunch { background: #171717; color: #fff; }
 .toolLaunch:hover, .toolLaunch:focus-visible { background: #383632; }
 .toolDownload { border-color: #bbb9b4; color: #242321; }
 .toolDownload:hover, .toolDownload:focus-visible { border-color: #171717; background: #f6f6f4; }
+@media (pointer: coarse) { .toolDeveloper a { min-height: 44px; } }
 .directory button:is(.visit, .toolLaunch, .toolDownload), .toolPhoto > button { cursor: pointer; }
 .directory button:is(.visit, .toolLaunch, .toolDownload):disabled, .toolPhoto > button:disabled { cursor: wait; }
 .backToTop { display: inline-flex; justify-self: start; align-items: center; gap: 8px; min-height: 44px; font-size: 13px; }
