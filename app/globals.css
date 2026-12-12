@@ -880,7 +880,10 @@ body { background: var(--background); color: var(--foreground); letter-spacing: 
   border-bottom: 1px solid #deddd9;
   padding: 14px 0;
 }
-[data-collection]:has(.collection-view-toggle[data-layout="list"]) .market-card-photo { min-height: 104px; }
+[data-collection]:has(.collection-view-toggle[data-layout="list"]) .market-card-photo {
+  width: 100%;
+  min-width: 0;
+}
 [data-collection]:has(.collection-view-toggle[data-layout="list"]) .market-card-verified { bottom: 4px; left: 4px; right: 4px; width: fit-content; max-width: calc(100% - 8px); }
 [data-collection]:has(.collection-view-toggle[data-layout="list"]) .market-card-compare { top: 8px; left: 8px; right: auto; bottom: auto; }
 [data-collection]:has(.collection-view-toggle[data-layout="list"]) .market-card-copy { min-width: 0; padding: 0; }
