@@ -23,9 +23,11 @@ export default async function AboutPage() {
     ...data,
     venues: data.venues.map(venue => {
       const variants = imageManifest[venue.imageUrls[0]];
-      if (!variants?.length) return venue;
+      // Every listed photo is sent to the browser; the rest are only fallbacks.
+      if (!variants?.length) return { ...venue, imageUrls: venue.imageUrls.slice(0, 2) };
       return {
         ...venue,
+        imageUrls: venue.imageUrls.slice(0, 1),
         thumbnailUrl: variants[0].src,
         coverUrl: (variants.find(image => image.width >= 480) ?? variants.at(-1))?.src,
       };

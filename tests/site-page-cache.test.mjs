@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { publicPageCacheKey, servePublicPage, storePublicPage } from "../workers/site-page-cache.ts";
+import { publicPageCacheKey, serveCachedPage, servePublicPage, storePublicPage } from "../workers/site-page-cache.ts";
 
 const origin = "https://stagematrix.site";
 const documentRequest = (path, headers = {}, method = "GET") =>
@@ -26,7 +26,10 @@ test("only eligible public documents share a versioned cache across language pre
   ]) {
     assert.equal(publicPageCacheKey(documentRequest("/venues", headers), "new-version"), undefined);
   }
-  assert.equal(publicPageCacheKey(documentRequest("/", {}, "HEAD"), "new-version"), undefined);
+  for (const request of [documentRequest("/", {}, "HEAD"), documentRequest("/", { accept: "*/*" }), new Request(origin + "/")]) {
+    assert.equal(publicPageCacheKey(request, "new-version").url, origin + "/?__matrix_document=new-version");
+  }
+  assert.equal(publicPageCacheKey(documentRequest("/", {}, "POST"), "new-version"), undefined);
   assert.equal(publicPageCacheKey(documentRequest("/")), undefined);
 });
 
@@ -36,7 +39,7 @@ test("cache stores no cookies and restores only the path's language preference",
   });
   const stored = storePublicPage(html);
   assert.equal(stored.headers.has("set-cookie"), false);
-  assert.equal(stored.headers.get("cache-control"), "public, max-age=60");
+  assert.equal(stored.headers.get("cache-control"), "public, max-age=86400");
   assert.equal(html.headers.get("set-cookie"), "matrix_locale=en; Path=/");
   const hit = servePublicPage(stored, true);
   assert.equal(hit.headers.get("cache-control"), "no-store, must-revalidate");
@@ -50,4 +53,67 @@ test("cache stores no cookies and restores only the path's language preference",
   assert.equal(storePublicPage(new Response("HTML", { headers: privateHeaders })), undefined);
   assert.equal(storePublicPage(new Response("Flight", { headers: { "content-type": "text/x-component", "content-language": "en" } })), undefined);
   assert.doesNotMatch(servePublicPage(storePublicPage(new Response("<html></html>", { headers: html.headers })), false).headers.get("set-cookie"), /; Secure/i);
+});
+
+function site(render) {
+  const saved = new Map(), pending = [];
+  const state = { time: 1_000_000, renders: 0, render };
+  const cache = {
+    match: async key => saved.get(key.url)?.clone(),
+    put: async (key, response) => { saved.set(key.url, new Response(await response.arrayBuffer(), response)); },
+  };
+  state.get = async (method = "GET") => {
+    const request = documentRequest("/", {}, method);
+    const response = await serveCachedPage(request, publicPageCacheKey(request, "v"), {
+      cache, now: () => state.time, waitUntil: promise => pending.push(promise),
+      render: async page => { assert.equal(page.method, "GET"); state.renders++; return state.render(state.renders); },
+    });
+    const result = { status: response.status, body: await response.text(), cache: response.headers.get("x-matrix-document-cache"), headers: response.headers };
+    while (pending.length) await pending.shift();
+    return result;
+  };
+  return state;
+}
+const html = body => new Response(body, { headers: { "content-type": "text/html", "content-language": "ko" } });
+const cpuLimit = () => { throw new Error("Worker exceeded CPU time limit."); };
+
+test("recent copies are reused, then refreshed in the background, then rendered live", async () => {
+  const page = site(n => html(`page ${n}`));
+  assert.equal((await page.get()).body, "page 1");
+  page.time += 59_000;
+  assert.deepEqual([(await page.get()).cache, page.renders], ["hit", 1]);
+  page.time += 2_000;
+  const stale = await page.get();
+  assert.deepEqual([stale.body, stale.cache, stale.headers.has("x-matrix-rendered-at")], ["page 1", "stale", false]);
+  assert.equal((await page.get()).body, "page 2");
+  page.time += 601_000;
+  const live = await page.get();
+  assert.deepEqual([live.body, live.cache], ["page 3", null]);
+  const head = await page.get("HEAD");
+  assert.deepEqual([head.status, head.body, page.renders], [200, "", 3]);
+});
+
+test("a render stopped by the CPU limit falls back to the saved copy", async () => {
+  const page = site(() => html("saved"));
+  await page.get();
+  for (const failure of [cpuLimit, () => new Response("1102", { status: 503 }), () => new Response(new ReadableStream({
+    start(controller) { controller.enqueue(new TextEncoder().encode("<html>")); }, pull(controller) { controller.error(new Error("cut off")); },
+  }), { headers: html("").headers })]) {
+    page.render = failure;
+    for (const seconds of [61, 601]) {
+      const before = page.time;
+      page.time += seconds * 1000;
+      const response = await page.get();
+      assert.deepEqual([response.status, response.body, response.cache], [200, "saved", seconds === 61 ? "stale" : "fallback"]);
+      page.time = before;
+    }
+  }
+});
+
+test("without a saved copy a failed render is retried once", async () => {
+  const page = site(n => n === 1 ? cpuLimit() : html("second try"));
+  assert.deepEqual([(await page.get()).body, page.renders], ["second try", 2]);
+  const down = site(cpuLimit);
+  const response = await down.get();
+  assert.deepEqual([response.status, response.headers.get("retry-after"), down.renders], [503, "5", 2]);
 });
