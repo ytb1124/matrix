@@ -47,14 +47,19 @@ export function publicVenueImages(): Plugin {
           return;
         }
         const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-        const { data, error } = await client.from("venues").select("venue_images(storage_path,public_url)")
+        const { data, error } = await client.from("venues").select("venue_images(storage_path,public_url,sort_order,created_at)").order("id")
           .abortSignal(AbortSignal.timeout(15_000));
         if (error) {
           config.logger.warn("[public-images] Public photo list unavailable; using original images.");
           return;
         }
         const sources = new Map<string, Set<string>>();
-        for (const venue of data ?? []) for (const photo of venue.venue_images ?? []) {
+        // Covers come first, then second photos, so the limit below never drops a cover.
+        const galleries = (data ?? []).map(venue => [...venue.venue_images ?? []].sort((a, b) =>
+          (a.sort_order ?? 0) - (b.sort_order ?? 0) || String(a.created_at ?? "").localeCompare(String(b.created_at ?? ""))));
+        const photos = galleries.flatMap(gallery => gallery.map((photo, position) => ({ photo, position })))
+          .sort((a, b) => a.position - b.position);
+        for (const { photo } of photos) {
           const aliases = [photo.public_url, photo.storage_path ? `${url.replace(/\/$/, "")}${prefix}${photo.storage_path.split("/").map(encodeURIComponent).join("/")}` : null];
           for (const raw of aliases) {
             if (!raw) continue;
